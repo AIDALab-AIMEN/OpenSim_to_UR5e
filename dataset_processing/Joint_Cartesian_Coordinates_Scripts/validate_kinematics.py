@@ -3,9 +3,8 @@ import datetime
 import numpy as np
 import pandas as pd
 import optuna
-import roboticstoolbox as rtb
+import torch
 import scipy.optimize as opt
-from spatialmath import SE3
 import matplotlib.pyplot as plt
 
 import threading
@@ -84,7 +83,7 @@ def calculate_sparc(v_profile, fs, padlevel=4, fc=10.0):
     
     # Espectro de magnitud normalizado
     V_mag = np.abs(V)
-    if V_mag[0] == 0: return -np.inf # Evitar división por cero
+    if V_mag[0] == 0: return 0.0 # Evitar división por cero y devolver suavidad perfecta
     V_mag = V_mag / V_mag[0]
     
     # Filtrar frecuencias de interés
@@ -151,17 +150,56 @@ def calculate_power_law(positions, dt):
 
 
 # ---------------------------------------------------------------------------
-# 2. ENTORNO DEL ROBOT Y DATOS
+# 2. ENTORNO DEL ROBOT Y DATOS (PyTorch Batched Kinematics)
 # ---------------------------------------------------------------------------
-ur5e_dh = [
-    rtb.RevoluteDH(d=0.1625,  a=0,       alpha=np.pi/2),
-    rtb.RevoluteDH(d=0,       a=-0.425,  alpha=0),
-    rtb.RevoluteDH(d=0,       a=-0.3922, alpha=0),
-    rtb.RevoluteDH(d=0.1333,  a=0,       alpha=np.pi/2),
-    rtb.RevoluteDH(d=0.0997,  a=0,       alpha=-np.pi/2),
-    rtb.RevoluteDH(d=0.0996,  a=0,       alpha=0)
-]
-robot = rtb.DHRobot(ur5e_dh, name="UR5e")
+def ur5e_fkine_batched(q):
+    """
+    Computes batched Forward Kinematics for UR5e using standard DH parameters.
+    q: torch.Tensor of shape (N, 6)
+    Returns: List of 7 tensors of shape (N, 4, 4)
+             [T_base, T_shoulder, T_elbow, T_w1, T_w2, T_w3, T_tool0]
+    """
+    device = q.device
+    N = q.shape[0]
+    dtype = q.dtype
+    
+    d = torch.tensor([0.1625, 0, 0, 0.1333, 0.0997, 0.0996], device=device, dtype=dtype)
+    a = torch.tensor([0, -0.425, -0.3922, 0, 0, 0], device=device, dtype=dtype)
+    alpha = torch.tensor([np.pi/2, 0, 0, np.pi/2, -np.pi/2, 0], device=device, dtype=dtype)
+    
+    cos_q = torch.cos(q)
+    sin_q = torch.sin(q)
+    cos_alpha = torch.cos(alpha)
+    sin_alpha = torch.sin(alpha)
+    
+    T_list = []
+    
+    T_base = torch.eye(4, device=device, dtype=dtype).unsqueeze(0).repeat(N, 1, 1)
+    T_list.append(T_base)
+    
+    T_current = T_base
+    for i in range(6):
+        T_i = torch.zeros((N, 4, 4), device=device, dtype=dtype)
+        T_i[:, 0, 0] = cos_q[:, i]
+        T_i[:, 0, 1] = -sin_q[:, i] * cos_alpha[i]
+        T_i[:, 0, 2] = sin_q[:, i] * sin_alpha[i]
+        T_i[:, 0, 3] = a[i] * cos_q[:, i]
+        
+        T_i[:, 1, 0] = sin_q[:, i]
+        T_i[:, 1, 1] = cos_q[:, i] * cos_alpha[i]
+        T_i[:, 1, 2] = -cos_q[:, i] * sin_alpha[i]
+        T_i[:, 1, 3] = a[i] * sin_q[:, i]
+        
+        T_i[:, 2, 1] = sin_alpha[i]
+        T_i[:, 2, 2] = cos_alpha[i]
+        T_i[:, 2, 3] = d[i]
+        
+        T_i[:, 3, 3] = 1.0
+        
+        T_current = torch.bmm(T_current, T_i)
+        T_list.append(T_current)
+        
+    return T_list
 
 def extract_trajectory_data(csv_path):
     df = pd.read_csv(csv_path)
@@ -184,50 +222,71 @@ def extract_trajectory_data(csv_path):
 # ---------------------------------------------------------------------------
 # 3. SELECTOR DE RAMA CINEMÁTICA (Encuentra la mejor postura inicial)
 # ---------------------------------------------------------------------------
-def encontrar_mejor_postura_inicial(robot, row_inicial, w_codo, w_w1, w_tcp):
-    C_target = np.array([row_inicial['codo_robot_def_x'], row_inicial['codo_robot_def_y'], row_inicial['codo_robot_def_z']])
-    W1_target = np.array([row_inicial['muñeca_1_gripper_x'], row_inicial['muñeca_1_gripper_y'], row_inicial['muñeca_1_gripper_z']])
-    W2_target = np.array([row_inicial['muñeca_2_gripper_x'], row_inicial['muñeca_2_gripper_y'], row_inicial['muñeca_2_gripper_z']])
-    W3_target = np.array([row_inicial['muñeca_3_gripper_x'], row_inicial['muñeca_3_gripper_y'], row_inicial['muñeca_3_gripper_z']])
-    TCP_target = np.array([row_inicial['tcp_robot_objetivo_x'], row_inicial['tcp_robot_objetivo_y'], row_inicial['tcp_robot_objetivo_z']])
+def encontrar_mejor_postura_inicial_pt(row_inicial, w_codo, w_w1, w_tcp, device):
+    C_target = torch.tensor([row_inicial['codo_robot_def_x'], row_inicial['codo_robot_def_y'], row_inicial['codo_robot_def_z']], device=device, dtype=torch.float32)
+    W1_target = torch.tensor([row_inicial['muñeca_1_gripper_x'], row_inicial['muñeca_1_gripper_y'], row_inicial['muñeca_1_gripper_z']], device=device, dtype=torch.float32)
+    W2_target = torch.tensor([row_inicial['muñeca_2_gripper_x'], row_inicial['muñeca_2_gripper_y'], row_inicial['muñeca_2_gripper_z']], device=device, dtype=torch.float32)
+    W3_target = torch.tensor([row_inicial['muñeca_3_gripper_x'], row_inicial['muñeca_3_gripper_y'], row_inicial['muñeca_3_gripper_z']], device=device, dtype=torch.float32)
+    TCP_target = torch.tensor([row_inicial['tcp_robot_objetivo_x'], row_inicial['tcp_robot_objetivo_y'], row_inicial['tcp_robot_objetivo_z']], device=device, dtype=torch.float32)
     
-    # Orientamos la base hacia el objetivo
-    base_angle = np.arctan2(TCP_target[1], TCP_target[0])
+    base_angle = torch.atan2(TCP_target[1], TCP_target[0]).item()
     
-    # 4 Configuraciones clásicas del UR5e
-    semillas = [
-        np.array([base_angle, -np.pi/2, np.pi/2, -np.pi/2, -np.pi/2, 0]),         # Normal, Codo Arriba
-        np.array([base_angle, -np.pi/2, -np.pi/2, -np.pi/2, np.pi/2, 0]),         # Normal, Codo Abajo
-        np.array([base_angle + np.pi, -np.pi/2, np.pi/2, -np.pi/2, -np.pi/2, 0]), # Hombro Invertido, Codo Arriba
-        np.array([base_angle + np.pi, -np.pi/2, -np.pi/2, -np.pi/2, np.pi/2, 0])  # Hombro Invertido, Codo Abajo
-    ]
+    semillas = torch.tensor([
+        [base_angle, -np.pi/2, np.pi/2, -np.pi/2, -np.pi/2, 0],
+        [base_angle, -np.pi/2, -np.pi/2, -np.pi/2, np.pi/2, 0],
+        [base_angle + np.pi, -np.pi/2, np.pi/2, -np.pi/2, -np.pi/2, 0],
+        [base_angle + np.pi, -np.pi/2, -np.pi/2, -np.pi/2, np.pi/2, 0]
+    ], device=device, dtype=torch.float32)
     
-    mejor_q = None
-    mejor_error = float('inf')
+    q = torch.nn.Parameter(semillas.clone())
+    optimizer = torch.optim.LBFGS([q], max_iter=100, line_search_fn="strong_wolfe")
     
-    # Función de coste sin regularizador temporal (porque es el primer frame estático)
-    def coste_inicial(q):
-        links = robot.fkine_all(q)
-        w3_pos = links[5].t
-        tool0_pos = links[6].t
-        dist_w3_t0 = np.linalg.norm(tool0_pos - w3_pos)
-        z_vec = (tool0_pos - w3_pos) / dist_w3_t0 if dist_w3_t0 > 1e-9 else np.array([0.0, 0.0, 1.0])
-        tcp_gripper = tool0_pos + 0.1386 * z_vec
-
-        err = np.sum((links[2].t - C_target)**2) * w_codo
-        err += np.sum((links[3].t - W1_target)**2) * w_w1
-        err += np.sum((links[4].t - W2_target)**2) * w_w1
-        err += np.sum((links[5].t - W3_target)**2) * w_w1
-        err += np.sum((tcp_gripper - TCP_target)**2) * w_tcp
-        return err
-
-    # Probar las 4 semillas y quedarnos con la ganadora
-    for semilla in semillas:
-        res = opt.minimize(coste_inicial, semilla, method='L-BFGS-B')
-        if res.fun < mejor_error:
-            mejor_error = res.fun
-            mejor_q = res.x
-            
+    def closure():
+        optimizer.zero_grad()
+        links = ur5e_fkine_batched(q)
+        C_real = links[2][:, :3, 3]
+        W1_real = links[3][:, :3, 3]
+        W2_real = links[4][:, :3, 3]
+        W3_real = links[5][:, :3, 3]
+        Tool0_real = links[6][:, :3, 3]
+        
+        dist_w3_t0 = torch.norm(Tool0_real - W3_real, dim=1, keepdim=True)
+        z_vec = (Tool0_real - W3_real) / torch.clamp(dist_w3_t0, min=1e-9)
+        tcp_gripper = Tool0_real + 0.1386 * z_vec
+        
+        err = torch.sum((C_real - C_target)**2, dim=1) * w_codo
+        err += torch.sum((W1_real - W1_target)**2, dim=1) * w_w1
+        err += torch.sum((W2_real - W2_target)**2, dim=1) * w_w1
+        err += torch.sum((W3_real - W3_target)**2, dim=1) * w_w1
+        err += torch.sum((tcp_gripper - TCP_target)**2, dim=1) * w_tcp
+        
+        loss = err.sum()
+        loss.backward()
+        return loss
+        
+    optimizer.step(closure)
+    
+    with torch.no_grad():
+        links = ur5e_fkine_batched(q)
+        C_real = links[2][:, :3, 3]
+        W1_real = links[3][:, :3, 3]
+        W2_real = links[4][:, :3, 3]
+        W3_real = links[5][:, :3, 3]
+        Tool0_real = links[6][:, :3, 3]
+        
+        dist_w3_t0 = torch.norm(Tool0_real - W3_real, dim=1, keepdim=True)
+        z_vec = (Tool0_real - W3_real) / torch.clamp(dist_w3_t0, min=1e-9)
+        tcp_gripper = Tool0_real + 0.1386 * z_vec
+        
+        err = torch.sum((C_real - C_target)**2, dim=1) * w_codo
+        err += torch.sum((W1_real - W1_target)**2, dim=1) * w_w1
+        err += torch.sum((W2_real - W2_target)**2, dim=1) * w_w1
+        err += torch.sum((W3_real - W3_target)**2, dim=1) * w_w1
+        err += torch.sum((tcp_gripper - TCP_target)**2, dim=1) * w_tcp
+        
+        best_idx = torch.argmin(err)
+        mejor_q = q[best_idx].cpu().numpy()
+        
     return mejor_q
 
 
@@ -244,63 +303,76 @@ def objective(trial, csv_path):
     w_reg = trial.suggest_float('w_reg', 0.001, 0.5) 
     
     # 2. Exploración inicial de la rama correcta
-    q_prev = encontrar_mejor_postura_inicial(robot, df.iloc[0], w_codo, w_w1, w_tcp)
+    device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
+    q_prev = encontrar_mejor_postura_inicial_pt(df.iloc[0], w_codo, w_w1, w_tcp, device)
     
-    tcp_robot = []
-    q_robot = []
-    error_espacial_total = 0
-    error_codo_total = 0
-    error_w1_total = 0
-    error_w2_total = 0
-    error_w3_total = 0
+    # 3. Generar trayectoria completa con estos pesos en batch (PyTorch)
+    N = len(df)
+    C_target = torch.tensor(df[['codo_robot_def_x', 'codo_robot_def_y', 'codo_robot_def_z']].values, device=device, dtype=torch.float32)
+    W1_target = torch.tensor(df[['muñeca_1_gripper_x', 'muñeca_1_gripper_y', 'muñeca_1_gripper_z']].values, device=device, dtype=torch.float32)
+    W2_target = torch.tensor(df[['muñeca_2_gripper_x', 'muñeca_2_gripper_y', 'muñeca_2_gripper_z']].values, device=device, dtype=torch.float32)
+    W3_target = torch.tensor(df[['muñeca_3_gripper_x', 'muñeca_3_gripper_y', 'muñeca_3_gripper_z']].values, device=device, dtype=torch.float32)
+    TCP_target = torch.tensor(df[['tcp_robot_objetivo_x', 'tcp_robot_objetivo_y', 'tcp_robot_objetivo_z']].values, device=device, dtype=torch.float32)
     
-    # 3. Generar trayectoria completa con estos pesos
-    for index, row in df.iterrows():
-        C_target = np.array([row['codo_robot_def_x'], row['codo_robot_def_y'], row['codo_robot_def_z']])
-        W1_target = np.array([row['muñeca_1_gripper_x'], row['muñeca_1_gripper_y'], row['muñeca_1_gripper_z']])
-        W2_target = np.array([row['muñeca_2_gripper_x'], row['muñeca_2_gripper_y'], row['muñeca_2_gripper_z']])
-        W3_target = np.array([row['muñeca_3_gripper_x'], row['muñeca_3_gripper_y'], row['muñeca_3_gripper_z']])
-        TCP_target = np.array([row['tcp_robot_objetivo_x'], row['tcp_robot_objetivo_y'], row['tcp_robot_objetivo_z']])
+    q = torch.tensor(q_prev, device=device, dtype=torch.float32).unsqueeze(0).repeat(N, 1)
+    q = torch.nn.Parameter(q)
+    
+    optimizer = torch.optim.LBFGS([q], max_iter=150, line_search_fn="strong_wolfe")
+    
+    def closure():
+        optimizer.zero_grad()
+        links = ur5e_fkine_batched(q)
+        C_real = links[2][:, :3, 3]
+        W1_real = links[3][:, :3, 3]
+        W2_real = links[4][:, :3, 3]
+        W3_real = links[5][:, :3, 3]
+        Tool0_real = links[6][:, :3, 3]
         
-        def skeleton_loss(q):
-            links = robot.fkine_all(q)
-            w3_pos = links[5].t
-            tool0_pos = links[6].t
-            dist_w3_t0 = np.linalg.norm(tool0_pos - w3_pos)
-            z_vec = (tool0_pos - w3_pos) / dist_w3_t0 if dist_w3_t0 > 1e-9 else np.array([0.0, 0.0, 1.0])
-            tcp_gripper = tool0_pos + 0.1386 * z_vec
-
-            err = np.sum((links[2].t - C_target)**2) * w_codo
-            err += np.sum((links[3].t - W1_target)**2) * w_w1
-            err += np.sum((links[4].t - W2_target)**2) * w_w1
-            err += np.sum((links[5].t - W3_target)**2) * w_w1
-            err += np.sum((tcp_gripper - TCP_target)**2) * w_tcp
-            err += np.sum((q - q_prev)**2) * w_reg
-            return err
-
-        res = opt.minimize(skeleton_loss, q_prev, method='L-BFGS-B', options={'maxiter': 1000})
-        q_prev = res.x
-        q_robot.append(q_prev)
+        dist_w3_t0 = torch.norm(Tool0_real - W3_real, dim=1, keepdim=True)
+        z_vec = (Tool0_real - W3_real) / torch.clamp(dist_w3_t0, min=1e-9)
+        tcp_gripper = Tool0_real + 0.1386 * z_vec
         
-        links = robot.fkine_all(q_prev)
-        C_real = links[2].t
-        W1_real = links[3].t
-        W2_real = links[4].t
-        w3_pos = links[5].t
-        tool0_pos = links[6].t
-        dist_w3_t0 = np.linalg.norm(tool0_pos - w3_pos)
-        z_vec = (tool0_pos - w3_pos) / dist_w3_t0 if dist_w3_t0 > 1e-9 else np.array([0.0, 0.0, 1.0])
-        tcp_gripper = tool0_pos + 0.1386 * z_vec
+        err = torch.sum((C_real - C_target)**2, dim=1) * w_codo
+        err += torch.sum((W1_real - W1_target)**2, dim=1) * w_w1
+        err += torch.sum((W2_real - W2_target)**2, dim=1) * w_w1
+        err += torch.sum((W3_real - W3_target)**2, dim=1) * w_w1
+        err += torch.sum((tcp_gripper - TCP_target)**2, dim=1) * w_tcp
         
-        tcp_robot.append(tcp_gripper)
-        error_espacial_total += np.linalg.norm(tcp_gripper - TCP_target)
-        error_codo_total += np.linalg.norm(C_real - C_target)
-        error_w1_total += np.linalg.norm(W1_real - W1_target)
-        error_w2_total += np.linalg.norm(W2_real - W2_target)
-        error_w3_total += np.linalg.norm(w3_pos - W3_target)
+        if N > 1:
+            diff = q[1:] - q[:-1]
+            reg = torch.sum(diff**2, dim=1) * w_reg
+            loss = torch.sum(err) + torch.sum(reg)
+            loss += torch.sum((q[0] - torch.tensor(q_prev, device=device))**2) * w_reg
+        else:
+            loss = torch.sum(err) + torch.sum((q[0] - torch.tensor(q_prev, device=device))**2) * w_reg
+            
+        loss.backward()
+        return loss
+        
+    optimizer.step(closure)
+    
+    with torch.no_grad():
+        links = ur5e_fkine_batched(q)
+        C_real = links[2][:, :3, 3]
+        W1_real = links[3][:, :3, 3]
+        W2_real = links[4][:, :3, 3]
+        W3_real = links[5][:, :3, 3]
+        Tool0_real = links[6][:, :3, 3]
+        
+        dist_w3_t0 = torch.norm(Tool0_real - W3_real, dim=1, keepdim=True)
+        z_vec = (Tool0_real - W3_real) / torch.clamp(dist_w3_t0, min=1e-9)
+        tcp_gripper = Tool0_real + 0.1386 * z_vec
+        
+        error_espacial_total = torch.sum(torch.norm(tcp_gripper - TCP_target, dim=1)).item()
+        error_codo_total = torch.sum(torch.norm(C_real - C_target, dim=1)).item()
+        error_w1_total = torch.sum(torch.norm(W1_real - W1_target, dim=1)).item()
+        error_w2_total = torch.sum(torch.norm(W2_real - W2_target, dim=1)).item()
+        error_w3_total = torch.sum(torch.norm(W3_real - W3_target, dim=1)).item()
+        
+        tcp_robot = tcp_gripper.cpu().numpy()
+        q_robot_arr = q.cpu().numpy()
         
     # 4. Evaluar la calidad natural de la trayectoria resultante
-    tcp_robot = np.array(tcp_robot)
     vel_robot = np.gradient(tcp_robot, dt, axis=0)
     speed_robot = np.linalg.norm(vel_robot, axis=1)
     
@@ -314,7 +386,6 @@ def objective(trial, csv_path):
     error_perfil_velocidad = np.mean((vel_robot_norm - vel_humano_norm)**2)
     
     # Joint Space Smoothness (SPARC Articular Promedio)
-    q_robot_arr = np.array(q_robot)
     vel_q = np.gradient(q_robot_arr, dt, axis=0)
     sparc_articular = 0
     for j in range(6):
@@ -378,78 +449,103 @@ def evaluate_best_weights(csv_path, best_params, best_loss, best_custom_trial=No
     w_reg = best_params['w_reg']
     
     # Calculamos la mejor postura inicial
-    q_prev = encontrar_mejor_postura_inicial(robot, df.iloc[0], w_codo, w_w1, w_tcp)
-    
-    errores_hombro = []
-    errores_codo = []
-    errores_w1 = []
-    errores_w2 = []
-    errores_w3 = []
-    errores_tcp = []
-    trayectoria_datos = []
+    device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
+    q_prev = encontrar_mejor_postura_inicial_pt(df.iloc[0], w_codo, w_w1, w_tcp, device)
     
     print("\nEvaluando trayectoria con los mejores pesos encontrados...")
     
-    for index, row in df.iterrows():
-        C_target = np.array([row['codo_robot_def_x'], row['codo_robot_def_y'], row['codo_robot_def_z']])
-        W1_target = np.array([row['muñeca_1_gripper_x'], row['muñeca_1_gripper_y'], row['muñeca_1_gripper_z']])
-        W2_target = np.array([row['muñeca_2_gripper_x'], row['muñeca_2_gripper_y'], row['muñeca_2_gripper_z']])
-        W3_target = np.array([row['muñeca_3_gripper_x'], row['muñeca_3_gripper_y'], row['muñeca_3_gripper_z']])
-        TCP_target = np.array([row['tcp_robot_objetivo_x'], row['tcp_robot_objetivo_y'], row['tcp_robot_objetivo_z']])
-        H_target = np.array([row['hombro_robot_x'], row['hombro_robot_y'], row['hombro_robot_z']])
+    N = len(df)
+    C_target = torch.tensor(df[['codo_robot_def_x', 'codo_robot_def_y', 'codo_robot_def_z']].values, device=device, dtype=torch.float32)
+    W1_target = torch.tensor(df[['muñeca_1_gripper_x', 'muñeca_1_gripper_y', 'muñeca_1_gripper_z']].values, device=device, dtype=torch.float32)
+    W2_target = torch.tensor(df[['muñeca_2_gripper_x', 'muñeca_2_gripper_y', 'muñeca_2_gripper_z']].values, device=device, dtype=torch.float32)
+    W3_target = torch.tensor(df[['muñeca_3_gripper_x', 'muñeca_3_gripper_y', 'muñeca_3_gripper_z']].values, device=device, dtype=torch.float32)
+    TCP_target = torch.tensor(df[['tcp_robot_objetivo_x', 'tcp_robot_objetivo_y', 'tcp_robot_objetivo_z']].values, device=device, dtype=torch.float32)
+    H_target = torch.tensor(df[['hombro_robot_x', 'hombro_robot_y', 'hombro_robot_z']].values, device=device, dtype=torch.float32)
+    
+    q = torch.tensor(q_prev, device=device, dtype=torch.float32).unsqueeze(0).repeat(N, 1)
+    q = torch.nn.Parameter(q)
+    
+    optimizer = torch.optim.LBFGS([q], max_iter=200, line_search_fn="strong_wolfe")
+    
+    def closure():
+        optimizer.zero_grad()
+        links = ur5e_fkine_batched(q)
+        C_real = links[2][:, :3, 3]
+        W1_real = links[3][:, :3, 3]
+        W2_real = links[4][:, :3, 3]
+        W3_real = links[5][:, :3, 3]
+        Tool0_real = links[6][:, :3, 3]
         
-        def skeleton_loss(q):
-            links = robot.fkine_all(q)
-            w3_pos = links[5].t
-            tool0_pos = links[6].t
-            dist_w3_t0 = np.linalg.norm(tool0_pos - w3_pos)
-            z_vec = (tool0_pos - w3_pos) / dist_w3_t0 if dist_w3_t0 > 1e-9 else np.array([0.0, 0.0, 1.0])
-            tcp_gripper = tool0_pos + 0.1386 * z_vec
+        dist_w3_t0 = torch.norm(Tool0_real - W3_real, dim=1, keepdim=True)
+        z_vec = (Tool0_real - W3_real) / torch.clamp(dist_w3_t0, min=1e-9)
+        tcp_gripper = Tool0_real + 0.1386 * z_vec
+        
+        err = torch.sum((C_real - C_target)**2, dim=1) * w_codo
+        err += torch.sum((W1_real - W1_target)**2, dim=1) * w_w1
+        err += torch.sum((W2_real - W2_target)**2, dim=1) * w_w1
+        err += torch.sum((W3_real - W3_target)**2, dim=1) * w_w1
+        err += torch.sum((tcp_gripper - TCP_target)**2, dim=1) * w_tcp
+        
+        if N > 1:
+            diff = q[1:] - q[:-1]
+            reg = torch.sum(diff**2, dim=1) * w_reg
+            loss = torch.sum(err) + torch.sum(reg)
+            loss += torch.sum((q[0] - torch.tensor(q_prev, device=device))**2) * w_reg
+        else:
+            loss = torch.sum(err) + torch.sum((q[0] - torch.tensor(q_prev, device=device))**2) * w_reg
+            
+        loss.backward()
+        return loss
+        
+    optimizer.step(closure)
+    
+    with torch.no_grad():
+        links = ur5e_fkine_batched(q)
+        Base_real = links[0][:, :3, 3]
+        H_real = links[1][:, :3, 3]
+        C_real = links[2][:, :3, 3]
+        W1_real = links[3][:, :3, 3]
+        W2_real = links[4][:, :3, 3]
+        W3_real = links[5][:, :3, 3]
+        Tool0_real = links[6][:, :3, 3]
+        
+        dist_w3_t0 = torch.norm(Tool0_real - W3_real, dim=1, keepdim=True)
+        z_vec = (Tool0_real - W3_real) / torch.clamp(dist_w3_t0, min=1e-9)
+        tcp_gripper = Tool0_real + 0.1386 * z_vec
+        
+        errores_hombro = torch.norm(H_real - H_target, dim=1).cpu().numpy().tolist()
+        errores_codo = torch.norm(C_real - C_target, dim=1).cpu().numpy().tolist()
+        errores_w1 = torch.norm(W1_real - W1_target, dim=1).cpu().numpy().tolist()
+        errores_w2 = torch.norm(W2_real - W2_target, dim=1).cpu().numpy().tolist()
+        errores_w3 = torch.norm(W3_real - W3_target, dim=1).cpu().numpy().tolist()
+        errores_tcp = torch.norm(tcp_gripper - TCP_target, dim=1).cpu().numpy().tolist()
+        
+        q_np = q.cpu().numpy()
+        Base_np = Base_real.cpu().numpy()
+        H_np = H_real.cpu().numpy()
+        C_np = C_real.cpu().numpy()
+        W1_np = W1_real.cpu().numpy()
+        W2_np = W2_real.cpu().numpy()
+        W3_np = W3_real.cpu().numpy()
+        Tool0_np = Tool0_real.cpu().numpy()
+        TCP_np = tcp_gripper.cpu().numpy()
 
-            err = np.sum((links[2].t - C_target)**2) * w_codo
-            err += np.sum((links[3].t - W1_target)**2) * w_w1
-            err += np.sum((links[4].t - W2_target)**2) * w_w1
-            err += np.sum((links[5].t - W3_target)**2) * w_w1
-            err += np.sum((tcp_gripper - TCP_target)**2) * w_tcp
-            err += np.sum((q - q_prev)**2) * w_reg
-            return err
-
-        res = opt.minimize(skeleton_loss, q_prev, method='L-BFGS-B', options={'maxiter': 1000})
-        q_prev = res.x
-        
-        links = robot.fkine_all(q_prev)
-        H_real = links[1].t
-        C_real = links[2].t
-        W1_real = links[3].t
-        W2_real = links[4].t
-        w3_pos = links[5].t
-        tool0_pos = links[6].t
-        
-        dist_w3_t0 = np.linalg.norm(tool0_pos - w3_pos)
-        z_vec = (tool0_pos - w3_pos) / dist_w3_t0 if dist_w3_t0 > 1e-9 else np.array([0.0, 0.0, 1.0])
-        tcp_gripper = tool0_pos + 0.1386 * z_vec
-        
-        errores_hombro.append(np.linalg.norm(H_real - H_target))
-        errores_codo.append(np.linalg.norm(C_real - C_target))
-        errores_w1.append(np.linalg.norm(W1_real - W1_target))
-        errores_w2.append(np.linalg.norm(W2_real - W2_target))
-        errores_w3.append(np.linalg.norm(w3_pos - W3_target))
-        errores_tcp.append(np.linalg.norm(tcp_gripper - TCP_target))
-
-        # Guardar posiciones articulares y cartesianas
+    trayectoria_datos = []
+    for index in range(N):
+        row = df.iloc[index]
         frame_data = {
             'Frame': index,
             'Time': row.get('Time', index * dt),
-            'q0': q_prev[0], 'q1': q_prev[1], 'q2': q_prev[2],
-            'q3': q_prev[3], 'q4': q_prev[4], 'q5': q_prev[5],
-            'Base_X': links[0].t[0], 'Base_Y': links[0].t[1], 'Base_Z': links[0].t[2],
-            'Shoulder_X': links[1].t[0], 'Shoulder_Y': links[1].t[1], 'Shoulder_Z': links[1].t[2],
-            'Elbow_X': links[2].t[0], 'Elbow_Y': links[2].t[1], 'Elbow_Z': links[2].t[2],
-            'Wrist1_X': links[3].t[0], 'Wrist1_Y': links[3].t[1], 'Wrist1_Z': links[3].t[2],
-            'Wrist2_X': links[4].t[0], 'Wrist2_Y': links[4].t[1], 'Wrist2_Z': links[4].t[2],
-            'Wrist3_X': links[5].t[0], 'Wrist3_Y': links[5].t[1], 'Wrist3_Z': links[5].t[2],
-            'Tool0_X': tool0_pos[0], 'Tool0_Y': tool0_pos[1], 'Tool0_Z': tool0_pos[2],
-            'TCP_X': tcp_gripper[0], 'TCP_Y': tcp_gripper[1], 'TCP_Z': tcp_gripper[2]
+            'q0': q_np[index][0], 'q1': q_np[index][1], 'q2': q_np[index][2],
+            'q3': q_np[index][3], 'q4': q_np[index][4], 'q5': q_np[index][5],
+            'Base_X': Base_np[index][0], 'Base_Y': Base_np[index][1], 'Base_Z': Base_np[index][2],
+            'Shoulder_X': H_np[index][0], 'Shoulder_Y': H_np[index][1], 'Shoulder_Z': H_np[index][2],
+            'Elbow_X': C_np[index][0], 'Elbow_Y': C_np[index][1], 'Elbow_Z': C_np[index][2],
+            'Wrist1_X': W1_np[index][0], 'Wrist1_Y': W1_np[index][1], 'Wrist1_Z': W1_np[index][2],
+            'Wrist2_X': W2_np[index][0], 'Wrist2_Y': W2_np[index][1], 'Wrist2_Z': W2_np[index][2],
+            'Wrist3_X': W3_np[index][0], 'Wrist3_Y': W3_np[index][1], 'Wrist3_Z': W3_np[index][2],
+            'Tool0_X': Tool0_np[index][0], 'Tool0_Y': Tool0_np[index][1], 'Tool0_Z': Tool0_np[index][2],
+            'TCP_X': TCP_np[index][0], 'TCP_Y': TCP_np[index][1], 'TCP_Z': TCP_np[index][2]
         }
         trayectoria_datos.append(frame_data)
 

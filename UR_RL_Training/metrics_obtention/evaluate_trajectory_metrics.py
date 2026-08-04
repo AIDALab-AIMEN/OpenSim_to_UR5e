@@ -34,7 +34,10 @@ import mujoco
 from scipy.signal import butter, filtfilt, savgol_filter
 from scipy.fft import fft, fftfreq
 from scipy.stats import linregress
-from tabulate import tabulate
+try:
+    from tabulate import tabulate
+except ImportError:
+    tabulate = None
 
 # -----------------------------------------------------------------------------
 # 0. FILTRADO PASA-BAJO (ANCHO DE BANDA MOTOR HUMANO)
@@ -519,7 +522,14 @@ def evaluate_all(dir_final: str, dir_definitivo: str, xml_path: str, save_csv: s
     print(f" Filtro Pasa-Bajo Butterworth Aplicado: fc = {filter_cutoff} Hz (Ancho de Banda Motor Humano)")
     print("=" * 95)
     headers = ["Métrica de Evaluación", "Caso 1: Ground Truth FK (Humano/Retargeted)", "Caso 2: Cinemática Inversa Libre (IK)"]
-    print(tabulate(summary_table_data, headers=headers, tablefmt="fancy_grid"))
+    if tabulate:
+        print(tabulate(summary_table_data, headers=headers, tablefmt="fancy_grid"))
+    else:
+        row_format = "{:<45} | {:<35} | {:<35}"
+        print(row_format.format(*headers))
+        print("-" * 120)
+        for row in summary_table_data:
+            print(row_format.format(*row))
     print("=" * 95)
     
     # -------------------------------------------------------------------------
@@ -548,13 +558,14 @@ def evaluate_all(dir_final: str, dir_definitivo: str, xml_path: str, save_csv: s
 # -----------------------------------------------------------------------------
 
 def main():
-    base_dir = os.path.dirname(os.path.abspath(__file__))
+    script_dir = os.path.dirname(os.path.abspath(__file__))
+    repo_root = os.path.abspath(os.path.join(script_dir, "../.."))
     
-    default_dir_final = os.path.join(base_dir, "data", "IRL_Final_Dataset")
-    default_dir_definitivo = os.path.join(base_dir, "data", "IRL_Dataset_Definitivo")
-    default_xml = os.path.join(base_dir, "UR_RL_Training", "src", "right_ur5e_gripper_2fg7.xml")
-    default_out_csv = os.path.join(base_dir, "evaluate_trajectory_metrics_results.csv")
-    default_out_tex = os.path.join(base_dir, "UR_RL_Training", "trajectory_metrics_table.tex")
+    default_dir_final = os.path.join(repo_root, "data", "IRL_Final_Dataset")
+    default_dir_definitivo = os.path.join(repo_root, "data", "IRL_Dataset_Definitivo")
+    default_xml = os.path.join(script_dir, "../src/environment_definition/right_ur5e_gripper_2fg7.xml")
+    default_out_csv = os.path.join(script_dir, "evaluate_trajectory_metrics_results.csv")
+    default_out_tex = os.path.join(script_dir, "trajectory_metrics_table.tex")
     
     parser = argparse.ArgumentParser(description="Genera el resumen de métricas de trayectoria y la tabla LaTeX para el paper.")
     parser.add_argument("--dir_final", type=str, default=default_dir_final, help="Ruta al directorio IRL_Final_Dataset")

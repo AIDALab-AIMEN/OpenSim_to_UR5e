@@ -12,7 +12,7 @@ import torch
 from ur5e_rl_env import Ur5eRLEnv
 from hybrid_reward_wrapper import HybridRewardWrapper
 
-MODEL_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "right_ur5e_gripper_2fg7.xml")
+MODEL_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "environment_definition", "right_ur5e_gripper_2fg7.xml")
 ACTION_MODE = "velocity"
 ALGORITHM = "PPO"
 TRAIN_STEPS = 2_000_000

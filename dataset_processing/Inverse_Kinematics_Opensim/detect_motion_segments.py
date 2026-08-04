@@ -40,7 +40,7 @@ IK_BASE = os.path.join(
     WORKSPACE,
     "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory_csv"
 )
-CONFIG_PATH = os.path.join(WORKSPACE, "config_real.json")
+CONFIG_PATH = os.path.join(SCRIPT_DIR, "config_real.json")
 CSV_FILENAME = "ik_kinematics_v3.csv"
 
 SEGMENT_NAMES = ["picking", "displacing", "placing"]
@@ -258,7 +258,7 @@ def main():
         if segs is None:
             skipped.append(csv_path)
         else:
-            results.append(build_entry(csv_path, WORKSPACE, segs))
+            results.append(build_entry(csv_path, SCRIPT_DIR, segs))
 
     print(f"\n{'='*60}")
     print(f"Successfully processed : {len(results)}")

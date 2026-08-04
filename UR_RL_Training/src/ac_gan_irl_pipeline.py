@@ -21,7 +21,7 @@ from ur5e_rl_env import Ur5eRLEnv
 from trajectory_dataset import load_expert_trajectories
 
 # ── Configuración de Directorios ──────────────────────────────────────────────
-MODEL_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "right_ur5e_gripper_2fg7.xml")
+MODEL_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "environment_definition", "right_ur5e_gripper_2fg7.xml")
 ACTION_MODE = "velocity"
 RESULTS_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "results")
 os.makedirs(RESULTS_DIR, exist_ok=True)

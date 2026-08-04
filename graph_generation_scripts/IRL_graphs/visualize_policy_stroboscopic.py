@@ -1,13 +1,46 @@
 import os
+import sys
+import glob
 import argparse
 import numpy as np
 import mujoco
 from stable_baselines3 import PPO
 from PIL import Image
 
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+REPO_ROOT  = os.path.abspath(os.path.join(SCRIPT_DIR, "../.."))
+UR_RL_SRC  = os.path.join(REPO_ROOT, "UR_RL_Training", "src")
+DEFAULT_RESULTS_BASE = os.path.join(REPO_ROOT, "UR_RL_Training", "results")
+sys.path.insert(0, UR_RL_SRC)
+
 from ur5e_rl_env import Ur5eRLEnv
 from train_irl_imitation import RandomTargetWrapper
 from trajectory_dataset import load_expert_trajectories
+
+def get_results_folders(base_dir=DEFAULT_RESULTS_BASE):
+    if not os.path.exists(base_dir):
+        return []
+    entries = [os.path.join(base_dir, d) for d in os.listdir(base_dir)]
+    folders = [d for d in entries if os.path.isdir(d)]
+    folders.sort(key=lambda x: os.path.getmtime(x), reverse=True)
+    return folders
+
+def auto_find_policy(phase="displacing"):
+    """Busca automáticamente el modelo .zip más reciente en UR_RL_Training/results/."""
+    folders = get_results_folders()
+    for fdir in folders:
+        pattern = os.path.join(fdir, f"*{phase}*.zip")
+        zips = sorted(glob.glob(pattern), key=os.path.getmtime, reverse=True)
+        if zips:
+            return zips[0]
+        zips_all = sorted(glob.glob(os.path.join(fdir, "*.zip")), key=os.path.getmtime, reverse=True)
+        if zips_all:
+            return zips_all[0]
+            
+    zips_base = sorted(glob.glob(os.path.join(DEFAULT_RESULTS_BASE, "*.zip")), key=os.path.getmtime, reverse=True)
+    if zips_base:
+        return zips_base[0]
+    return None
 
 def composite_frame(final_rgba, img, bg_img, alpha):
     """Mezcla el nuevo frame con la imagen final usando alpha blending sobre las partes que no son fondo."""
@@ -102,11 +135,9 @@ def generate_stroboscopic_image(model, data, renderer, qpos_history, out_path, m
     # ---------------------------------------------------------
     # 2. GENERAR IMAGEN DEL ROBOT (MOTION TRAIL)
     # ---------------------------------------------------------
-    # Restaurar opacidad de todo (excepto suelo/mesa vacía que se ocultaron en original_alphas)
     for i in range(model.ngeom):
         model.geom_rgba[i][3] = original_alphas[i]
     
-    # Inicializamos la imagen final con el entorno base
     final_rgba_robot = np.zeros((1080, 1920, 4), dtype=np.float32)
     final_rgba_robot[mask_env, :3] = bg_img_env[mask_env]
     final_rgba_robot[mask_env, 3] = 255.0
@@ -115,7 +146,6 @@ def generate_stroboscopic_image(model, data, renderer, qpos_history, out_path, m
         is_last = (i >= num_steps - step_size)
         idx = num_steps - 1 if is_last else i
             
-        # Asignar los qpos guardados
         data.qpos[:] = qpos_history[idx]
         mujoco.mj_forward(model, data)
         
@@ -124,33 +154,47 @@ def generate_stroboscopic_image(model, data, renderer, qpos_history, out_path, m
         img = renderer.render()
         alpha = min_alpha + (max_alpha - min_alpha) * (idx / max(1, num_steps - 1))
         
-        # Mezclamos usando bg_img_env como referencia para sacar solo el robot
         final_rgba_robot = composite_frame(final_rgba_robot, img, bg_img_env, alpha)
         
         if is_last: break
 
-    # Guardar resultado
     final_rgba_robot_uint8 = np.clip(final_rgba_robot, 0, 255).astype(np.uint8)
-    Image.fromarray(final_rgba_robot_uint8).save(out_path)
-    print(f"✓ Imagen estroboscópica guardada en: {out_path}")
+    img_out = Image.fromarray(final_rgba_robot_uint8)
+    
+    try:
+        img_out.save(out_path)
+        print(f"✓ Imagen estroboscópica guardada en: {out_path}")
+    except PermissionError:
+        fallback_path = os.path.abspath(os.path.basename(out_path))
+        print(f"⚠️ Sin permisos de escritura en '{out_path}'. Guardando en directorio local: {fallback_path}")
+        img_out.save(fallback_path)
+        print(f"✓ Imagen estroboscópica guardada en: {fallback_path}")
 
 def main():
     parser = argparse.ArgumentParser(description="Simula una política y genera una imagen estroboscópica nativa en MuJoCo.")
-    parser.add_argument("--policy", type=str, required=True, help="Ruta al modelo .zip de la política")
+    parser.add_argument("--policy", type=str, default=None, help="Ruta al modelo .zip. Si no se especifica, busca la política más reciente automáticamente.")
     parser.add_argument("--phase", type=str, default="displacing", choices=['picking', 'displacing', 'placing'])
     parser.add_argument("--output", type=str, default=None, help="Ruta para guardar la imagen PNG resultante")
     parser.add_argument("--demo_csv", type=str, default=None, help="Ruta a un CSV específico para replicar exactamente su inicio y fin")
     parser.add_argument("--base_offset", type=float, default=0.0, help="Offset a añadir a la base (q0) en grados (ej. 90 o -90)")
     args = parser.parse_args()
 
-    print(f"Cargando modelo: {args.policy}")
+    policy_path = args.policy
+    if policy_path is None:
+        policy_path = auto_find_policy(args.phase)
+        if policy_path is None:
+            print("Error: No se especificó --policy y no se encontró ningún modelo .zip en UR_RL_Training/results/")
+            sys.exit(1)
+        print(f"Política seleccionada automáticamente: {policy_path}")
+
+    print(f"Cargando modelo: {policy_path}")
     
     # 1. Cargar datos expertos para inicio
     if args.demo_csv:
         csv_pattern = args.demo_csv
         print(f"Forzando configuración inicial y objetivo para replicar: {args.demo_csv}")
     else:
-        base_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../data/IRL_Final_Dataset/")
+        base_dir = os.path.join(REPO_ROOT, "data", "IRL_Final_Dataset")
         csv_pattern = os.path.join(base_dir, "**", f"{args.phase}_*.csv")
     
     trajectories = load_expert_trajectories(csv_pattern)
@@ -174,17 +218,17 @@ def main():
                 "target_tcp": obs_0[9:12]
             })
     
-    # 2. Configurar el entorno (sin renderizar en pantalla)
-    model_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "right_ur5e_gripper_2fg7.xml")
+    # 2. Configurar el entorno
+    model_path = os.path.join(UR_RL_SRC, "environment_definition", "right_ur5e_gripper_2fg7.xml")
     env = Ur5eRLEnv(model_path=model_path, action_mode="velocity", dt=0.01, render=False, terminate_on_collision=False)
     if expert_initials:
         env = RandomTargetWrapper(env, expert_initials)
 
     # 3. Cargar el agente
     try:
-        model = PPO.load(args.policy)
+        model = PPO.load(policy_path)
     except Exception as e:
-        print(f"Error al cargar el modelo {args.policy}: {e}")
+        print(f"Error al cargar el modelo {policy_path}: {e}")
         return
 
     # Inicializar el renderizador offline en alta resolución
@@ -203,25 +247,22 @@ def main():
     qpos_history = []
     
     while not (done or truncated):
-        # Guardar estado articular
         qpos_history.append(env.unwrapped.data.qpos.copy())
-        
-        # El agente decide qué movimiento hacer
         action, _states = model.predict(obs, deterministic=True)
         obs, reward, done, truncated, info = env.step(action)
 
-    # Guardar el estado final también
     qpos_history.append(env.unwrapped.data.qpos.copy())
     
     print(f"Episodio finalizado. {len(qpos_history)} estados articulares capturados.")
 
     # 5. Generar imagen estroboscópica
-    if args.output is None:
-        base_name = os.path.basename(args.policy).replace('.zip', '')
-        output_dir = os.path.dirname(args.policy)
-        args.output = os.path.join(output_dir, f"{base_name}_stroboscopic.png")
+    out_path = args.output
+    if out_path is None:
+        base_name = os.path.basename(policy_path).replace('.zip', '')
+        output_dir = os.path.dirname(policy_path)
+        out_path = os.path.join(output_dir, f"{base_name}_stroboscopic.png")
         
-    generate_stroboscopic_image(env.unwrapped.model, env.unwrapped.data, renderer, qpos_history, args.output)
+    generate_stroboscopic_image(env.unwrapped.model, env.unwrapped.data, renderer, qpos_history, out_path)
 
     env.close()
     try:

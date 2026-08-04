@@ -237,7 +237,7 @@ for PHASE in "${PHASES[@]}"; do
     # ── Paso 4: Evaluación de Métricas (Train vs Validation) ──────────────────
     if $RUN_EVAL && $PHASE_OK; then
         log_step "[$PHASE] Paso 4/4 — Evaluación de Métricas (Train vs Validation Split)"
-        if python3 "$SRC/evaluate_metrics.py" --results_dir "$RUN_DIR" --phase "$PHASE"; then
+        if python3 "$SCRIPT_DIR/metrics_obtention/evaluate_metrics.py" --results_dir "$RUN_DIR" --phase "$PHASE"; then
             echo -e "${GREEN}  ✓ Evaluación de Métricas completada para $PHASE${NC}"
         else
             log_error "Evaluación de Métricas — fase $PHASE"

@@ -9,8 +9,10 @@ from stable_baselines3 import PPO
 from stable_baselines3.common.evaluation import evaluate_policy
 import gymnasium as gym
 
-# Asegurarnos de que puede importar el entorno
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+# Asegurarnos de que puede importar el entorno desde src
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+SRC_DIR = os.path.abspath(os.path.join(SCRIPT_DIR, "../src"))
+sys.path.insert(0, SRC_DIR)
 from ur5e_rl_env import Ur5eRLEnv
 from train_irl_imitation import make_env
 from trajectory_dataset import load_expert_trajectories
@@ -42,7 +44,7 @@ def compute_kl_divergence(expert_states, agent_states):
     
     return scipy.stats.entropy(P, Q)
 
-MODEL_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "right_ur5e_gripper_2fg7.xml")
+MODEL_PATH = os.path.join(SRC_DIR, "environment_definition", "right_ur5e_gripper_2fg7.xml")
 
 class StateLoggingWrapper(gym.Wrapper):
     def __init__(self, env):

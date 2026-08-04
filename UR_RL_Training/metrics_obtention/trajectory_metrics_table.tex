@@ -1,0 +1,31 @@
+% Springer LNCS Format Table: Comparative Trajectory Quality and Naturalness Metrics
+\begin{table}[t]
+\centering
+\caption{Comparative evaluation of trajectory naturalness, smoothness, and path fidelity ($\mu \pm \sigma$) across all episodes: Ground Truth FK (Case 1) vs. Free Inverse Kinematics (Case 2). Signals low-pass filtered at $f_c = 5.0\text{ Hz}$ (human voluntary movement bandwidth).}
+\label{tab:trajectory_metrics}
+\begin{tabular}{l cc}
+\hline
+\textbf{Evaluation Metric} & \textbf{Ground Truth FK (Case 1)} & \textbf{Free IK (Case 2)} \\
+\hline
+\multicolumn{3}{l}{\textit{End-Effector (TCP) Space Metrics}} \\
+SPARC (Spectral Arc Length) $\uparrow$         & $-2.3327 \pm 0.5266$ & $-1.4948 \pm 0.2292$ \\
+LDLJ (Log Dimensionless Jerk) $\uparrow$        & $-6.8954 \pm 0.8292$ & $-7.0786 \pm 0.4774$ \\
+Power Law Exponent ($\beta \approx 0.333$)    & $0.4118 \pm 0.1430$ & $0.4548 \pm 0.0401$ \\
+Power Law Fit ($R^2$) $\uparrow$               & \textbf{$0.7289 \pm 0.1945$} & $0.7086 \pm 0.0751$ \\
+Mean Cross-Track Error (cm) $\downarrow$        & \textbf{$4.2279 \pm 2.9755$} & $7.0795 \pm 4.0841$ \\
+Max Cross-Track Error (cm) $\downarrow$         & \textbf{$7.4511 \pm 5.3100$} & $20.9190 \pm 11.2584$ \\
+\hline
+\multicolumn{3}{l}{\textit{Joint-Space Metrics ($q_0 \dots q_4$)}} \\
+Joint $q_0$ (Shoulder Pan) SPARC                & $-1.9483 \pm 0.3013$ & $-1.5415 \pm 0.3043$ \\
+Joint $q_1$ (Shoulder Lift) SPARC               & $-1.9464 \pm 0.5191$ & $-1.5238 \pm 0.4412$ \\
+Joint $q_2$ (Elbow) SPARC                       & $-2.3170 \pm 0.5462$ & $-1.7816 \pm 0.6693$ \\
+Joint $q_3$ (Wrist 1) SPARC                     & $-2.4100 \pm 0.5878$ & $-1.7890 \pm 0.6194$ \\
+Joint $q_4$ (Wrist 2) SPARC                     & $-2.5974 \pm 0.5848$ & $-1.6276 \pm 0.5189$ \\
+Joint $q_0$ CTE (rad) $\downarrow$              & \textbf{$0.1361 \pm 0.0624$} & $1.0212 \pm 1.2547$ \\
+Joint $q_1$ CTE (rad) $\downarrow$              & \textbf{$0.0636 \pm 0.0359$} & $1.0802 \pm 1.0395$ \\
+Joint $q_2$ CTE (rad) $\downarrow$              & \textbf{$0.0537 \pm 0.0362$} & $0.8093 \pm 1.0070$ \\
+Joint $q_3$ CTE (rad) $\downarrow$              & \textbf{$0.1010 \pm 0.0758$} & $0.6267 \pm 1.0801$ \\
+Joint $q_4$ CTE (rad) $\downarrow$              & \textbf{$0.0740 \pm 0.0420$} & $0.8003 \pm 1.3029$ \\
+\hline
+\end{tabular}
+\end{table}
