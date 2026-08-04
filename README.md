@@ -81,13 +81,13 @@ The raw sensor measurements are transformed through a 7-stage processing pipelin
 
 ### Stage 6: Minimum Z Offset & Clearance (`dataset_processing/kinematic_retargeting/calculate_min_z.py`)
 - **Description**: Prevents robot workspace collisions with the workbench surface by identifying the minimum TCP Z height and applying a smooth, reachability-preserving elevation offset.
-- **Output**: Cleaned joint and Cartesian trajectory CSVs written to `data/intermediate_retargeted_dataset/clean_retargeted/session_[date]/V[N]/[phase].csv`.
+- **Output**: Cleaned joint and Cartesian trajectory CSVs written to `data/intermediate_retargeted_dataset/clean_retargeted/session_[date]/v[NN]/[phase].csv`.
 
 ### Stage 7: Robot Kinematic Optimization & Dataset Finalization (`dataset_processing/kinematic_retargeting/validate_kinematics.py`)
 - **Description**: Solves inverse kinematics for the full UR5e robot model ($q_0 \dots q_5$) across all trajectory frames using Optuna optimization (supporting both `roboticstoolbox` and PyTorch backends).
 - **Objective Function**: Minimizes end-effector spatial tracking error while preserving human motor smoothness (SPARC and LDLJ metrics).
 - **Output**: Generates final, ready-to-train expert trajectories in `data/expert_trajectories_dataset/`:
-  - `[phase]_trayectoria_robot_[timestamp].csv`: Robot joint angles ($q_0..q_5$) and Cartesian positions.
+  - `[phase]_robot_trajectory_[timestamp].csv`: Robot joint angles ($q_0..q_5$) and Cartesian positions.
   - `tcp_initial_cartesian_[phase].txt` & `tcp_objective_cartesian_[phase].txt`: Initial and goal Cartesian waypoints.
 
 ---
@@ -138,7 +138,7 @@ All scripts in this directory feature **smart CLI defaults**, **automatic policy
 ## 🤖 MuJoCo Environment & Multi-Phase Training Pipeline (`training_pipeline/`)
 
 ### Environment Setup (`Ur5eRLEnv`)
-- **Implementation**: Defined in `training_pipeline/src/ur5e_rl_env.py` using `Class_Mujoco.py` and Gymnasium.
+- **Implementation**: Defined in `training_pipeline/src/ur5e_rl_env.py` using `mujoco_environment_handler.py` (`MujocoEnvironmentHandler`) and Gymnasium.
 - **Robot XML Models**: Stored in `training_pipeline/src/environment_definition/` (`right_ur5e_gripper_2fg7.xml`, `left_ur5e_gripper_2fg7.xml`, `right_ur5e_gripper_3fg15.xml`, `left_ur5e_gripper_3fg15.xml`).
 - **Observation Space (Dim 12)**:
   $$\mathcal{O} = \left[ q_0, q_1, q_2, q_3, q_4, q_5, x_{\text{tcp}}, y_{\text{tcp}}, z_{\text{tcp}}, x_{\text{target}}, y_{\text{target}}, z_{\text{target}} \right]$$
@@ -165,7 +165,7 @@ When training is launched, `train.sh` generates a timestamped experiment directo
 
 ```
 training_pipeline/results/
-├── [DD]_[month]-prueba_[N]/            # Timestamped training run directory
+├── run_[MM]_[DD]_trial_[N]/           # Timestamped training run directory
 │   ├── dataset_split_info_[phase].json # Train/Val split indices and seed
 │   ├── AIRL_[phase]_reward_net.pt      # Saved AIRL PyTorch reward network
 │   ├── AIRL_[phase]_velocity_policy.zip# AIRL policy checkpoint

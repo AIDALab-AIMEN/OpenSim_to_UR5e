@@ -1,3 +1,11 @@
+#!/usr/bin/env python3
+"""
+train_rl_agent.py
+=================
+Trains PPO/SAC reinforcement learning policies using the hybrid reward wrapper
+combining task-objective, smoothness, predictability, and AIRL naturalness.
+"""
+
 import os
 import sys
 import argparse
@@ -21,22 +29,13 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RESULTS_DIR = os.environ.get("UR_RL_RESULTS_DIR", os.path.join(BASE_DIR, "results"))
 os.makedirs(RESULTS_DIR, exist_ok=True)
 
-# ── Early Stopping config ─────────────────────────────────────────────────────
-EVAL_FREQ          = 5_000
-N_EVAL_EPISODES    = 10
-PATIENCE           = 20
-MIN_DELTA          = 0.5
+EVAL_FREQ = 5_000
+N_EVAL_EPISODES = 10
+PATIENCE = 20
+MIN_DELTA = 0.5
 
-
-# =============================================================================
-# Funciones auxiliares de métricas
-# =============================================================================
 def jerk_sequence(tcp_pos: np.ndarray, dt: float) -> np.ndarray:
-    """
-    Jerk = 3ª derivada numérica usando diferencias centrales finitas:
-        j[t] = (p[t+2] - 2*p[t+1] + 2*p[t-1] - p[t-2]) / (2 * dt^3)
-    Válido para t en [2, N-3]. Fuera de ese rango devuelve 0.
-    """
+    """Computes 3rd-order central finite differences jerk sequence."""
     N = len(tcp_pos)
     jerk = np.zeros_like(tcp_pos)
     if N < 5:
@@ -46,34 +45,23 @@ def jerk_sequence(tcp_pos: np.ndarray, dt: float) -> np.ndarray:
                    + 2*tcp_pos[t-1] - tcp_pos[t-2]) / (2.0 * dt**3)
     return jerk
 
-
-# =============================================================================
-# SPARC (Spectral Arc Length) — smoothness metric in frequency domain
-# Reference: Balasubramanian et al. 2012
-# =============================================================================
 def compute_sparc(tcp_positions: np.ndarray, dt: float = 0.01,
                   fc: float = 10.0, amp_th: float = 0.05) -> float:
-    """
-    Computes SPARC smoothness metric on the TCP velocity profile.
-    Returns a value in (-inf, 0]: closer to 0 = smoother.
-    """
+    """Computes Spectral Arc Length (SPARC) smoothness metric on velocity profile."""
     if len(tcp_positions) < 4:
         return 0.0
-    velocity = np.diff(tcp_positions, axis=0) / dt          # (N-1, 3)
-    speed    = np.linalg.norm(velocity, axis=1)              # scalar speed profile
+    velocity = np.diff(tcp_positions, axis=0) / dt
+    speed = np.linalg.norm(velocity, axis=1)
 
-    N  = len(speed)
-    Fs = 1.0 / dt
+    N = len(speed)
     spectrum = np.abs(fft.rfft(speed)) / N
-    freqs    = fft.rfftfreq(N, d=dt)
+    freqs = fft.rfftfreq(N, d=dt)
 
-    # Normalise by peak amplitude
     max_amp = np.max(spectrum)
     if max_amp < 1e-8:
         return 0.0
     spectrum_norm = spectrum / max_amp
 
-    # Truncate at fc and amplitude threshold
     mask = (freqs <= fc) & (spectrum_norm >= amp_th)
     if not np.any(mask):
         return 0.0
@@ -81,40 +69,27 @@ def compute_sparc(tcp_positions: np.ndarray, dt: float = 0.01,
     spec_filtered = spectrum_norm[mask]
     freq_filtered = freqs[mask]
 
-    # Spectral arc length
     d_freq = np.diff(freq_filtered)
-    d_amp  = np.diff(spec_filtered)
+    d_amp = np.diff(spec_filtered)
     arc_len = -np.sum(np.sqrt(d_freq**2 + d_amp**2))
     return float(arc_len)
 
-
-# =============================================================================
-# Metrics Callback — records per-episode quality metrics
-# =============================================================================
 class MetricsCallback(BaseCallback):
-    """
-    At the end of each episode, computes and logs:
-      - Distance to target (final)
-      - SPARC smoothness of the TCP trajectory
-      - Jerk (Raw magnitude)
-      - Cross-track error (predictability)
-    Also triggers an early-stop check via EarlyStopping helper.
-    """
+    """Callback recording per-episode distance, SPARC, jerk, cross-track error, and total reward."""
 
     def __init__(self, dt: float = 0.01, verbose: int = 0):
         super().__init__(verbose)
         self.dt = dt
-        # Per-episode buffers
         self._tcp_positions: list = []
         self._joint_positions: list = []
         self._initial_tcp: np.ndarray | None = None
-        self._target_tcp: np.ndarray | None  = None
-        # Metric histories (one value per episode)
-        self.ep_distances:    list = []
-        self.ep_sparc:        list = []
-        self.ep_jerk:         list = []
-        self.ep_cross_track:  list = []
-        self.ep_rewards:      list = []  # Added to track total episode reward
+        self._target_tcp: np.ndarray | None = None
+        
+        self.ep_distances: list = []
+        self.ep_sparc: list = []
+        self.ep_jerk: list = []
+        self.ep_cross_track: list = []
+        self.ep_rewards: list = []
         self._current_ep_reward: float = 0.0
 
     def _on_step(self) -> bool:
@@ -123,11 +98,10 @@ class MetricsCallback(BaseCallback):
         current_tcp = np.array(info["current_tcp"], dtype=np.float32)
         current_joints = np.array(info["current_joints"], dtype=np.float32)
 
-        # Inicializar en el primer step de cada episodio
         if self._initial_tcp is None:
-            self._initial_tcp    = current_tcp.copy()
-            self._target_tcp     = current_tcp.copy()   # se actualizará cuando llegue el done
-            self._tcp_positions  = [current_tcp.copy()]
+            self._initial_tcp = current_tcp.copy()
+            self._target_tcp = current_tcp.copy()
+            self._tcp_positions = [current_tcp.copy()]
             self._joint_positions = [current_joints.copy()]
             self._current_ep_reward = 0.0
         else:
@@ -138,33 +112,23 @@ class MetricsCallback(BaseCallback):
 
         done = self.locals["dones"][0]
         if done:
-            positions = np.array(self._tcp_positions)   # (T, 3)
+            positions = np.array(self._tcp_positions)
             T = len(positions)
 
-            # El objetivo es el TCP del Último instante grabado en la demo experta.
-            # En el entorno RL, target_tcp se pasa externamente antes del episodio;
-            # aqui lo recuperamos del info dict si está disponible, si no usamos
-            # la posición final del episodio como proxy.
             target = info.get("target_tcp", positions[-1])
-
-            # 1. Distancia final al objetivo
             final_dist = float(np.linalg.norm(positions[-1] - target))
 
-            # 2. SPARC (en espacio articular)
             joint_positions = np.array(self._joint_positions)
             sparc = compute_sparc(joint_positions, dt=self.dt)
 
-            # 3. Jerk medio (en espacio articular)
-            jerk_arr = jerk_sequence(joint_positions, self.dt)  # (T, 6)
-            jerk_mags = np.linalg.norm(jerk_arr, axis=1)  # (T,)
-            # Solo promediar los instantes donde el jerk fue calculable (t in [2, T-3])
+            jerk_arr = jerk_sequence(joint_positions, self.dt)
+            jerk_mags = np.linalg.norm(jerk_arr, axis=1)
             if T >= 5:
                 valid_jerk = jerk_mags[2:T-2]
                 mean_jerk = float(np.mean(valid_jerk))
             else:
                 mean_jerk = 0.0
 
-            # 4. Cross-track error medio (predictibilidad)
             line_vec = target - self._initial_tcp
             line_len = np.linalg.norm(line_vec)
             if line_len > 1e-5:
@@ -187,17 +151,15 @@ class MetricsCallback(BaseCallback):
                 print(f"  [Ep {ep:4d}] R={self._current_ep_reward:.1f} | dist={final_dist:.4f}m | SPARC={sparc:.3f} | "
                       f"jerk_mean={mean_jerk:.3f} | CTE={mean_cross_track:.4f}m")
 
-            # Reset
             self._tcp_positions = []
             self._joint_positions = []
-            self._initial_tcp   = None
-            self._target_tcp    = None
+            self._initial_tcp = None
+            self._target_tcp = None
 
         return True
 
-    # ------------------------------------------------------------------
     def save_plots(self, phase: str):
-        """Generate and save all metric plots after training."""
+        """Generates and saves summary evaluation metrics plot after training."""
         if not self.ep_distances:
             return
 
@@ -211,149 +173,124 @@ class MetricsCallback(BaseCallback):
                 return y
             return np.convolve(y, np.ones(w) / w, mode="valid")
 
-        # ── Distance to target ─────────────────────────────────────────
+        # Distance to Target
         ax = axes[0, 0]
         ax.plot(episodes, self.ep_distances, alpha=0.3, color="steelblue", linewidth=0.8)
         sm = smooth(self.ep_distances)
         ax.plot(np.arange(1, len(sm) + 1) + (len(episodes) - len(sm)),
-                sm, color="steelblue", linewidth=2, label="Moving avg (20 ep)")
-        ax.axhline(0.02, color="green", linestyle="--", linewidth=1, label="Success threshold (2cm)")
-        ax.set_title("Distance to Target (final)")
+                sm, color="steelblue", linewidth=2, label="Moving Avg (20 ep)")
+        ax.axhline(0.02, color="green", linestyle="--", linewidth=1, label="Success Threshold (2cm)")
+        ax.set_title("Distance to Target (Final)")
         ax.set_xlabel("Episode")
-        ax.set_ylabel("Distance [m]")
+        ax.set_ylabel("Distance (m)")
         ax.legend(fontsize=8)
         ax.grid(True, alpha=0.3)
 
-        # ── SPARC smoothness ──────────────────────────────────────────
+        # SPARC Smoothness
         ax = axes[0, 1]
         ax.plot(episodes, self.ep_sparc, alpha=0.3, color="darkorange", linewidth=0.8)
         sm = smooth(self.ep_sparc)
         ax.plot(np.arange(1, len(sm) + 1) + (len(episodes) - len(sm)),
-                sm, color="darkorange", linewidth=2, label="Moving avg (20 ep)")
+                sm, color="darkorange", linewidth=2, label="Moving Avg (20 ep)")
         ax.set_title("SPARC Smoothness\n(closer to 0 = smoother)")
         ax.set_xlabel("Episode")
         ax.set_ylabel("SPARC")
         ax.legend(fontsize=8)
         ax.grid(True, alpha=0.3)
 
-        # ── Jerk (raw form) ─────────────────────────────────────────
+        # Mean Jerk
         ax = axes[1, 0]
         ax.plot(episodes, self.ep_jerk, alpha=0.3, color="crimson", linewidth=0.8)
         sm = smooth(self.ep_jerk)
         ax.plot(np.arange(1, len(sm) + 1) + (len(episodes) - len(sm)),
-                sm, color="crimson", linewidth=2, label="Moving avg (20 ep)")
+                sm, color="crimson", linewidth=2, label="Moving Avg (20 ep)")
         ax.set_title("Mean Jerk — Raw Magnitude\n(lower = smoother)")
         ax.set_xlabel("Episode")
-        ax.set_ylabel("Jerk magnitude")
+        ax.set_ylabel("Jerk Magnitude")
         ax.legend(fontsize=8)
         ax.grid(True, alpha=0.3)
 
-        # ── Cross-Track Error ─────────────────────────────────────────
+        # Cross-Track Error
         ax = axes[1, 1]
         ax.plot(episodes, self.ep_cross_track, alpha=0.3, color="mediumpurple", linewidth=0.8)
         sm = smooth(self.ep_cross_track)
         ax.plot(np.arange(1, len(sm) + 1) + (len(episodes) - len(sm)),
-                sm, color="mediumpurple", linewidth=2, label="Moving avg (20 ep)")
-        ax.set_title("Mean Cross-Track Error\n(predictability, lower = more linear path)")
+                sm, color="mediumpurple", linewidth=2, label="Moving Avg (20 ep)")
+        ax.set_title("Mean Cross-Track Error\n(predictability, lower = linear path)")
         ax.set_xlabel("Episode")
-        ax.set_ylabel("CTE [m]")
+        ax.set_ylabel("CTE (m)")
         ax.legend(fontsize=8)
         ax.grid(True, alpha=0.3)
 
-        # ── Episode Reward ────────────────────────────────────────────
+        # Episode Reward
         ax = axes[2, 0]
         ax.plot(episodes, self.ep_rewards, alpha=0.3, color="forestgreen", linewidth=0.8)
         sm = smooth(self.ep_rewards)
         ax.plot(np.arange(1, len(sm) + 1) + (len(episodes) - len(sm)),
-                sm, color="forestgreen", linewidth=2, label="Moving avg (20 ep)")
+                sm, color="forestgreen", linewidth=2, label="Moving Avg (20 ep)")
         ax.set_title("Total Episode Reward")
         ax.set_xlabel("Episode")
         ax.set_ylabel("Reward")
         ax.legend(fontsize=8)
         ax.grid(True, alpha=0.3)
-        
-        # Ocultar el subplot vacío si hay impar
+
         axes[2, 1].axis("off")
 
         plt.tight_layout()
         plot_path = os.path.join(RESULTS_DIR, f"rl_metrics_{phase}.png")
         plt.savefig(plot_path, dpi=150)
         plt.close()
-        print(f"  Gráficas de métricas guardadas en: {plot_path}")
+        print(f"  Saved metrics plots to: {plot_path}")
 
-
-# =============================================================================
-# Helpers
-# =============================================================================
 def load_ga_weights(filepath):
     if os.path.exists(filepath):
         try:
             weights = np.loadtxt(filepath, skiprows=1)
             return weights
         except Exception as e:
-            print(f"Error cargando pesos GA desde {filepath}: {e}")
+            print(f"Error loading GA weights from {filepath}: {e}")
     return None
 
-
-# =============================================================================
-# Main
-# =============================================================================
 def main():
     parser = argparse.ArgumentParser(description="Train RL agent with Hybrid Reward")
-    parser.add_argument("--phase", type=str, required=True,
-                        choices=["picking", "displacing", "placing"])
-    parser.add_argument("--steps", type=int, default=TRAIN_STEPS,
-                        help=f"Número de pasos de entrenamiento (default: {TRAIN_STEPS})")
+    parser.add_argument("--phase", type=str, required=True, choices=["picking", "displacing", "placing"])
+    parser.add_argument("--steps", type=int, default=TRAIN_STEPS)
     args = parser.parse_args()
 
     phase = args.phase
     total_steps = args.steps
-    print(f"--- Entrenando agente RL ({ALGORITHM}) para fase: {phase.upper()} ---")
+    print(f"--- Training RL agent ({ALGORITHM}) for phase: {phase.upper()} ---")
 
-    weights_path  = os.path.join(RESULTS_DIR, f"best_reward_weights_ga_{phase}.txt")
+    weights_path = os.path.join(RESULTS_DIR, f"best_reward_weights_ga_{phase}.txt")
     reward_weights = load_ga_weights(weights_path)
 
     if reward_weights is not None:
-        print(f"Pesos GA cargados: w_obj={reward_weights[0]:.4f}  w_smooth={reward_weights[1]:.4f}  "
+        print(f"Loaded GA weights: w_obj={reward_weights[0]:.4f}  w_smooth={reward_weights[1]:.4f}  "
               f"w_pred={reward_weights[2]:.4f}  w_irl={reward_weights[3]:.4f}")
     else:
-        print("No se encontraron pesos GA. Usando función de recompensa por defecto.")
+        print("No GA weights found. Using default reward function weights.")
 
-    # ── Entorno de entrenamiento ──────────────────────────────────────────────
     def make_env():
-        env = Ur5eRLEnv(model_path=MODEL_PATH, action_mode=ACTION_MODE,
-                        dt=0.01, reward_weights=reward_weights)
+        env = Ur5eRLEnv(model_path=MODEL_PATH, action_mode=ACTION_MODE, dt=0.01, reward_weights=reward_weights)
         if reward_weights is not None and len(reward_weights) >= 4 and reward_weights[3] > 0:
             w_irl = reward_weights[3]
-            reward_net_path  = os.path.join(RESULTS_DIR, f"AIRL_{phase}_reward_net.pt")
-            irl_stats_path   = os.path.join(RESULTS_DIR, f"irl_stats_{phase}.json")
+            reward_net_path = os.path.join(RESULTS_DIR, f"AIRL_{phase}_reward_net.pt")
+            irl_stats_path = os.path.join(RESULTS_DIR, f"irl_stats_{phase}.json")
             if os.path.exists(reward_net_path):
                 try:
-                    reward_net = torch.load(
-                        reward_net_path,
-                        weights_only=False,
-                        map_location=torch.device('cpu')   # Fix: compatibilidad GPU→CPU
-                    )
-                    env = HybridRewardWrapper(env, reward_net, w_irl=w_irl,
-                                             irl_stats_path=irl_stats_path)
-                    print(f"  Wrapper IRL activado (w_irl={w_irl:.4f})")
+                    reward_net = torch.load(reward_net_path, weights_only=False, map_location=torch.device('cpu'))
+                    env = HybridRewardWrapper(env, reward_net, w_irl=w_irl, irl_stats_path=irl_stats_path)
+                    print(f"  Activated Hybrid IRL Wrapper (w_irl={w_irl:.4f})")
                 except Exception as e:
-                    print(f"  No se pudo cargar red IRL: {e}")
+                    print(f"  Could not load IRL reward network: {e}")
         return env
 
-    venv      = DummyVecEnv([make_env])
-    eval_env  = DummyVecEnv([make_env])   # env separado para evaluación
+    venv = DummyVecEnv([make_env])
+    eval_env = DummyVecEnv([make_env])
 
-    # ── Callbacks ─────────────────────────────────────────────────────────────
     metrics_cb = MetricsCallback(dt=0.01, verbose=0)
-
-    # EvalCallback + StopTrainingOnNoModelImprovement (early stopping nativo SB3)
-    stop_cb = StopTrainingOnNoModelImprovement(
-        max_no_improvement_evals=PATIENCE,
-        min_evals=5,                   # evaluar al menos 5 veces antes de poder parar
-        verbose=1
-    )
-    # Subdirectorio por fase: evita que fases posteriores sobreescriban best_model.zip
+    stop_cb = StopTrainingOnNoModelImprovement(max_no_improvement_evals=PATIENCE, min_evals=5, verbose=1)
+    
     best_model_dir = os.path.join(RESULTS_DIR, f"best_{phase}")
     os.makedirs(best_model_dir, exist_ok=True)
 
@@ -369,38 +306,24 @@ def main():
         verbose=1
     )
 
-    # ── Modelo ────────────────────────────────────────────────────────────────
     tb_log = os.path.join(RESULTS_DIR, f"tb_logs_RL_{phase}")
     if ALGORITHM == "PPO":
-        model = PPO("MlpPolicy", venv, verbose=0,
-                    tensorboard_log=tb_log,
-                    n_steps=2048, batch_size=64, n_epochs=10)
+        model = PPO("MlpPolicy", venv, verbose=0, tensorboard_log=tb_log, n_steps=2048, batch_size=64, n_epochs=10)
     elif ALGORITHM == "SAC":
-        model = SAC("MlpPolicy", venv, verbose=0,
-                    tensorboard_log=tb_log)
+        model = SAC("MlpPolicy", venv, verbose=0, tensorboard_log=tb_log)
     else:
-        raise ValueError("Unknown algorithm")
+        raise ValueError("Unknown algorithm specified.")
 
-    # ── Entrenamiento ─────────────────────────────────────────────────────────
-    print(f"Entrenando {ALGORITHM} por hasta {total_steps} steps "
-          f"(early stop si no mejora en {PATIENCE} evaluaciones)...")
-    model.learn(
-        total_timesteps=total_steps,
-        callback=[metrics_cb, eval_cb],
-        tb_log_name=f"{ALGORITHM}_{phase}"
-    )
+    print(f"Training {ALGORITHM} for up to {total_steps} steps...")
+    model.learn(total_timesteps=total_steps, callback=[metrics_cb, eval_cb], tb_log_name=f"{ALGORITHM}_{phase}")
 
-    # ── Guardar política final ────────────────────────────────────────────────
     policy_path = os.path.join(RESULTS_DIR, f"{ALGORITHM}_{phase}_{ACTION_MODE}_agent")
     model.save(policy_path)
-    print(f"Modelo final guardado en: {policy_path}.zip")
-    print(f"Mejor modelo guardado en: {best_model_dir}/best_model.zip")
+    print(f"Final policy saved to: {policy_path}.zip")
+    print(f"Best model saved to: {best_model_dir}/best_model.zip")
 
-    # ── Gráficas de métricas ──────────────────────────────────────────────────
     metrics_cb.save_plots(phase)
-
-    print("\n=== Entrenamiento finalizado ===")
-
+    print("\n=== RL Agent Training Completed ===")
 
 if __name__ == "__main__":
     main()

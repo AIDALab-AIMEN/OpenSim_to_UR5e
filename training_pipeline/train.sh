@@ -26,7 +26,7 @@
 
 set -euo pipefail
 
-# ── Colores para logs ─────────────────────────────────────────────────────────
+# ── Colors for logs ─────────────────────────────────────────────────────────
 RED='\033[0;31m'
 GREEN='\033[0;32m'
 YELLOW='\033[1;33m'
@@ -37,7 +37,7 @@ NC='\033[0m' # No Color
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SRC="$SCRIPT_DIR/src"
 
-# ── Parsear argumentos ────────────────────────────────────────────────────────
+# ── Argument Parsing ────────────────────────────────────────────────────────
 RUN_IRL=false
 RUN_GA=false
 RUN_RL=false
@@ -63,8 +63,8 @@ while [[ $# -gt 0 ]]; do
         --results_dir) CUSTOM_RESULTS_DIR="$2"; shift 2 ;;
         picking|displacing|placing) PHASES+=("$1"); shift ;;
         *)
-            echo -e "${RED}ERROR: Argumento desconocido '$1'${NC}"
-            echo "Uso: ./train.sh [--irl] [--ga] [--rl] [--eval] [--results_dir DIR] [--train_ratio RATIO] [--seed SEED] [picking] [displacing] [placing]"
+            echo -e "${RED}ERROR: Unknown argument '$1'${NC}"
+            echo "Usage: ./train.sh [--irl] [--ga] [--rl] [--eval] [--results_dir DIR] [--train_ratio RATIO] [--seed SEED] [picking] [displacing] [placing]"
             exit 1
             ;;
     esac
@@ -77,52 +77,40 @@ if [ "$HAS_MODE" = false ]; then
     RUN_EVAL=true
 fi
 
-# Si no se especifican fases, usar las tres
 if [ ${#PHASES[@]} -eq 0 ]; then
     PHASES=("picking" "displacing" "placing")
 fi
 
-# ── Generar Directorio Único de Resultados o Resolver Existente ─────────────
+# ── Generate Unique Results Directory or Resolve Existing ─────────────────
 RESULTS_BASE="$SCRIPT_DIR/results"
 mkdir -p "$RESULTS_BASE"
 
 if [ -n "$CUSTOM_RESULTS_DIR" ]; then
     RUN_DIR="$CUSTOM_RESULTS_DIR"
 elif [ "$RUN_EVAL" = true ] && [ "$RUN_IRL" = false ] && [ "$RUN_GA" = false ] && [ "$RUN_RL" = false ]; then
-    # Buscar la última carpeta prueba_X que contenga modelos guardados
-    LATEST_DIR=$(ls -td "$RESULTS_BASE"/*/ 2>/dev/null | grep "prueba_" | while read d; do
+    LATEST_DIR=$(ls -td "$RESULTS_BASE"/*/ 2>/dev/null | grep "run_" | while read d; do
         if [ -n "$(ls "$d"*.zip 2>/dev/null)" ]; then echo "$d"; break; fi
     done | head -n 1)
     if [ -n "$LATEST_DIR" ]; then
         RUN_DIR="${LATEST_DIR%/}"
-        echo -e "${YELLOW}  [Auto-Detect] Usando directorio más reciente con modelos: $(basename "$RUN_DIR")${NC}"
+        echo -e "${YELLOW}  [Auto-Detect] Using most recent directory with models: $(basename "$RUN_DIR")${NC}"
     else
         day=$(date +%d)
         month=$(date +%m)
-        case $month in
-          01) m="enero" ;; 02) m="febrero" ;; 03) m="marzo" ;; 04) m="abril" ;;
-          05) m="mayo" ;; 06) m="junio" ;; 07) m="julio" ;; 08) m="agosto" ;;
-          09) m="septiembre" ;; 10) m="octubre" ;; 11) m="noviembre" ;; 12) m="diciembre" ;;
-        esac
         day=$((10#$day))
-        prefix="${day}_de_${m}"
+        prefix="run_${month}_${day}"
         N=1
-        while [ -d "$RESULTS_BASE/${prefix}-prueba_${N}" ]; do N=$((N+1)); done
-        RUN_DIR="$RESULTS_BASE/${prefix}-prueba_${N}"
+        while [ -d "$RESULTS_BASE/${prefix}_trial_${N}" ]; do N=$((N+1)); done
+        RUN_DIR="$RESULTS_BASE/${prefix}_trial_${N}"
     fi
 else
     day=$(date +%d)
     month=$(date +%m)
-    case $month in
-      01) m="enero" ;; 02) m="febrero" ;; 03) m="marzo" ;; 04) m="abril" ;;
-      05) m="mayo" ;; 06) m="junio" ;; 07) m="julio" ;; 08) m="agosto" ;;
-      09) m="septiembre" ;; 10) m="octubre" ;; 11) m="noviembre" ;; 12) m="diciembre" ;;
-    esac
     day=$((10#$day))
-    prefix="${day}_de_${m}"
+    prefix="run_${month}_${day}"
     N=1
-    while [ -d "$RESULTS_BASE/${prefix}-prueba_${N}" ]; do N=$((N+1)); done
-    RUN_DIR="$RESULTS_BASE/${prefix}-prueba_${N}"
+    while [ -d "$RESULTS_BASE/${prefix}_trial_${N}" ]; do N=$((N+1)); done
+    RUN_DIR="$RESULTS_BASE/${prefix}_trial_${N}"
 fi
 
 mkdir -p "$RUN_DIR"
@@ -133,26 +121,23 @@ echo -e ""
 echo -e "${BOLD}${CYAN}╔══════════════════════════════════════════════════════════════╗${NC}"
 echo -e "${BOLD}${CYAN}║   UR5e Multi-Phase Training Pipeline (src: Train/Val) ║${NC}"
 echo -e "${BOLD}${CYAN}╚══════════════════════════════════════════════════════════════╝${NC}"
-echo -e "${YELLOW}  Carpetas:     ${BOLD}$RUN_DIR${NC}"
-echo -e "${YELLOW}  Fases:        ${BOLD}${PHASES[*]}${NC}"
+echo -e "${YELLOW}  Results Dir:  ${BOLD}$RUN_DIR${NC}"
+echo -e "${YELLOW}  Phases:       ${BOLD}${PHASES[*]}${NC}"
 echo -e "${YELLOW}  Train Ratio:  ${BOLD}$TRAIN_RATIO${NC}"
 echo -e "${YELLOW}  Random Seed:  ${BOLD}$SEED${NC}"
 echo -e ""
 
-# Lanzar TensorBoard automáticamente en segundo plano
-echo -e "${GREEN}Iniciando TensorBoard en background (http://localhost:6006)...${NC}"
+echo -e "${GREEN}Starting TensorBoard background process (http://localhost:6006)...${NC}"
 tensorboard --logdir="$RESULTS_BASE" --port=6006 > /dev/null 2>&1 &
 TB_PID=$!
-echo -e "${YELLOW}TensorBoard PID: $TB_PID (se cerrará al terminar el script)${NC}"
+echo -e "${YELLOW}TensorBoard PID: $TB_PID (will terminate on script exit)${NC}"
 
-# Función para matar TensorBoard al salir
 cleanup() {
-    echo -e "${YELLOW}Deteniendo TensorBoard ($TB_PID)...${NC}"
+    echo -e "${YELLOW}Stopping TensorBoard ($TB_PID)...${NC}"
     kill $TB_PID 2>/dev/null || true
 }
 trap cleanup EXIT
 
-# ── Función auxiliar de logging ───────────────────────────────────────────────
 log_step() {
     echo -e ""
     echo -e "${BOLD}${GREEN}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
@@ -163,89 +148,85 @@ log_step() {
 
 log_error() {
     echo -e ""
-    echo -e "${BOLD}${RED}✗ ERROR en: $1${NC}"
-    echo -e "${RED}  Revisa el error anterior y corrige antes de continuar.${NC}"
+    echo -e "${BOLD}${RED}✗ ERROR in: $1${NC}"
+    echo -e "${RED}  Check log output before proceeding.${NC}"
     echo -e ""
 }
 
-# ── Registro de tiempos ───────────────────────────────────────────────────────
 PIPELINE_START=$(date +%s)
 declare -A PHASE_STATUS
 
-# ── Loop principal ────────────────────────────────────────────────────────────
 for PHASE in "${PHASES[@]}"; do
     echo -e ""
     echo -e "${BOLD}${CYAN}┌─────────────────────────────────────────────┐${NC}"
-    echo -e "${BOLD}${CYAN}│  FASE: $(echo $PHASE | tr '[:lower:]' '[:upper:]')$(printf '%*s' $((38 - ${#PHASE})) '')│${NC}"
+    echo -e "${BOLD}${CYAN}│  PHASE: $(echo $PHASE | tr '[:lower:]' '[:upper:]')$(printf '%*s' $((38 - ${#PHASE})) '')│${NC}"
     echo -e "${BOLD}${CYAN}└─────────────────────────────────────────────┘${NC}"
 
     PHASE_START=$(date +%s)
     PHASE_OK=true
 
-    # ── Paso 1: IRL (AIRL con Train/Val Split) ────────────────────────────────
+    # Step 1: AIRL Training
     if $RUN_IRL; then
-        log_step "[$PHASE] Paso 1/4 — Entrenamiento AIRL (Imitación con Train/Val Split)"
+        log_step "[$PHASE] Step 1/4 — AIRL Training (Imitation with Train/Val Split)"
         if python3 "$SRC/train_irl_imitation.py" --phase "$PHASE" --train_ratio "$TRAIN_RATIO" --seed "$SEED"; then
-            echo -e "${GREEN}  ✓ AIRL (Train/Val) completado para $PHASE${NC}"
+            echo -e "${GREEN}  ✓ AIRL (Train/Val) completed for $PHASE${NC}"
         else
-            log_error "AIRL — fase $PHASE"
+            log_error "AIRL — phase $PHASE"
             PHASE_OK=false
         fi
     fi
 
-    # ── Auto-Importar dependencias si faltan ──────────────────────────────────
     import_latest() {
         local file_pattern=$1
         if [ ! -f "$RUN_DIR/$file_pattern" ]; then
-            local latest=$(ls -td "$RESULTS_BASE"/*/ 2>/dev/null | grep "prueba_" | while read d; do
+            local latest=$(ls -td "$RESULTS_BASE"/*/ 2>/dev/null | grep "run_" | while read d; do
                 if [ -f "${d}${file_pattern}" ]; then echo "$d"; break; fi
             done | head -n 1)
             if [ -n "$latest" ]; then
                 cp "${latest}${file_pattern}" "$RUN_DIR/"
-                echo -e "${YELLOW}  [Auto-Import] Cargado $file_pattern de $(basename "$latest")${NC}"
+                echo -e "${YELLOW}  [Auto-Import] Loaded $file_pattern from $(basename "$latest")${NC}"
             fi
         fi
     }
 
-    # ── Paso 2: GA Reward Calibration ─────────────────────────────────────────
+    # Step 2: GA Reward Calibration
     if $RUN_GA && $PHASE_OK; then
         import_latest "AIRL_${PHASE}_reward_net.pt"
-        log_step "[$PHASE] Paso 2/4 — Calibración de Recompensa (GA)"
+        log_step "[$PHASE] Step 2/4 — Reward Calibration (GA)"
         if python3 "$SRC/train_ga_reward.py" --phase "$PHASE"; then
-            echo -e "${GREEN}  ✓ GA completado para $PHASE${NC}"
+            echo -e "${GREEN}  ✓ GA completed for $PHASE${NC}"
         else
-            log_error "GA Reward — fase $PHASE"
+            log_error "GA Reward — phase $PHASE"
             PHASE_OK=false
         fi
     fi
 
-    # ── Paso 3: RL Agent ──────────────────────────────────────────────────────
+    # Step 3: RL Agent Training
     if $RUN_RL && $PHASE_OK; then
         import_latest "AIRL_${PHASE}_reward_net.pt"
         import_latest "best_reward_weights_ga_${PHASE}.txt"
         import_latest "irl_stats_${PHASE}.json"
         
-        log_step "[$PHASE] Paso 3/4 — Entrenamiento del Agente RL (PPO)"
+        log_step "[$PHASE] Step 3/4 — RL Agent Training (PPO)"
         if python3 "$SRC/train_rl_agent.py" --phase "$PHASE"; then
-            echo -e "${GREEN}  ✓ Agente RL completado para $PHASE${NC}"
+            echo -e "${GREEN}  ✓ RL Agent completed for $PHASE${NC}"
         else
-            log_error "RL Agent — fase $PHASE"
+            log_error "RL Agent — phase $PHASE"
             PHASE_OK=false
         fi
     fi
 
-    # ── Paso 4: Evaluación de Métricas (Train vs Validation) ──────────────────
+    # Step 4: Metrics Evaluation
     if $RUN_EVAL && $PHASE_OK; then
-        log_step "[$PHASE] Paso 4/4 — Evaluación de Métricas (Train vs Validation Split)"
-        if python3 "$SCRIPT_DIR/metrics_obtention/evaluate_metrics.py" --results_dir "$RUN_DIR" --phase "$PHASE"; then
-            echo -e "${GREEN}  ✓ Evaluación de Métricas completada para $PHASE${NC}"
+        log_step "[$PHASE] Step 4/4 — Metrics Evaluation (Train vs Validation Split)"
+        if python3 "$SCRIPT_DIR/metrics_evaluation/evaluate_metrics.py" --results_dir "$RUN_DIR" --phase "$PHASE"; then
+            echo -e "${GREEN}  ✓ Metrics Evaluation completed for $PHASE${NC}"
         else
-            log_error "Evaluación de Métricas — fase $PHASE"
+            log_error "Metrics Evaluation — phase $PHASE"
             PHASE_OK=false
         fi
     fi
 
-    # ── Resumen de fase ───────────────────────────────────────────────────────
     PHASE_END=$(date +%s)
     PHASE_ELAPSED=$(( PHASE_END - PHASE_START ))
     PHASE_MM=$(( PHASE_ELAPSED / 60 ))
@@ -254,11 +235,10 @@ for PHASE in "${PHASES[@]}"; do
     if $PHASE_OK; then
         PHASE_STATUS[$PHASE]="✓ OK  (${PHASE_MM}m ${PHASE_SS}s)"
     else
-        PHASE_STATUS[$PHASE]="✗ FALLO"
+        PHASE_STATUS[$PHASE]="✗ FAILED"
     fi
 done
 
-# ── Resumen final ─────────────────────────────────────────────────────────────
 PIPELINE_END=$(date +%s)
 PIPELINE_ELAPSED=$(( PIPELINE_END - PIPELINE_START ))
 PIPELINE_MM=$(( PIPELINE_ELAPSED / 60 ))
@@ -266,7 +246,7 @@ PIPELINE_SS=$(( PIPELINE_ELAPSED % 60 ))
 
 echo -e ""
 echo -e "${BOLD}${CYAN}╔══════════════════════════════════════════════╗${NC}"
-echo -e "${BOLD}${CYAN}║     RESUMEN DEL ENTRENAMIENTO (src)   ║${NC}"
+echo -e "${BOLD}${CYAN}║         TRAINING PIPELINE SUMMARY            ║${NC}"
 echo -e "${BOLD}${CYAN}╚══════════════════════════════════════════════╝${NC}"
 for PHASE in "${PHASES[@]}"; do
     STATUS="${PHASE_STATUS[$PHASE]}"
@@ -277,5 +257,5 @@ for PHASE in "${PHASES[@]}"; do
     fi
 done
 echo -e ""
-echo -e "  Tiempo total: ${BOLD}${PIPELINE_MM}m ${PIPELINE_SS}s${NC}"
+echo -e "  Total execution time: ${BOLD}${PIPELINE_MM}m ${PIPELINE_SS}s${NC}"
 echo -e ""

@@ -1,8 +1,17 @@
+#!/usr/bin/env python3
+"""
+ac_gan_irl_pipeline.py
+======================
+Executes the multi-stage AC-GAN / AIRL imitation learning pipeline
+for specified functional task phases (picking, displacing, placing).
+"""
+
 import os
 import argparse
 import numpy as np
 import matplotlib.pyplot as plt
 import torch
+
 from stable_baselines3 import DDPG, PPO
 from stable_baselines3.common.noise import NormalActionNoise
 from stable_baselines3.common.vec_env import DummyVecEnv
@@ -14,21 +23,20 @@ try:
     from imitation.util.networks import RunningNorm
     from imitation.data import rollout
 except ImportError:
-    print("Error: la librería 'imitation' es obligatoria. Ejecuta `pip install imitation`")
+    print("Error: 'imitation' package is required. Install via `pip install imitation`.")
     exit(1)
 
 from ur5e_rl_env import Ur5eRLEnv
 from trajectory_dataset import load_expert_trajectories
 
-# ── Configuración de Directorios ──────────────────────────────────────────────
+# Directory and Environment Configurations
 MODEL_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "environment_definition", "right_ur5e_gripper_2fg7.xml")
 ACTION_MODE = "velocity"
 RESULTS_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "results")
 os.makedirs(RESULTS_DIR, exist_ok=True)
 
-# ── Callbacks y Gráficas ──────────────────────────────────────────────────────
 class ImitationCallback:
-    """Callback compatible con imitation para registrar recompensas medias por ronda."""
+    """Callback for tracking mean episodic reward during adversarial imitation training."""
     def __init__(self, learner):
         self.learner = learner
         self.rewards = []
@@ -41,39 +49,38 @@ class ImitationCallback:
             self.rewards.append(self.rewards[-1] if self.rewards else 0.0)
 
 def plot_pipeline_results(phase, acgan_rewards, irl_rewards):
-    """Genera una imagen con la evolución de la recompensa."""
+    """Plots and saves mean episode reward curves for AC-GAN and AIRL training stages."""
     plt.style.use('dark_background')
     fig, axes = plt.subplots(1, 2, figsize=(15, 6))
-    fig.suptitle(f"Progreso del Pipeline AC-GAN-IRL — Fase: {phase.upper()}", fontsize=14, fontweight='bold')
+    fig.suptitle(f"AC-GAN-IRL Pipeline Progress — Phase: {phase.upper()}", fontsize=14, fontweight='bold')
 
     def smooth(y, w=20):
         return np.convolve(y, np.ones(w)/w, mode='valid') if len(y) > w else y
 
-    # Subplot 1: Fase AC-GAN
+    # Subplot 1: AC-GAN Stage
     axes[0].plot(acgan_rewards, color='#4FC3F7', alpha=0.4)
     if len(acgan_rewards) > 20:
         axes[0].plot(np.arange(len(smooth(acgan_rewards))) + 20, smooth(acgan_rewards), color='#4FC3F7', linewidth=2)
-    axes[0].set_title("Fase 1: Generador AC-GAN (DDPG) - Recompensa")
-    axes[0].set_xlabel("Rondas de entrenamiento")
-    axes[0].set_ylabel("Recompensa media del episodio")
+    axes[0].set_title("Phase 1: AC-GAN Generator (DDPG) - Reward")
+    axes[0].set_xlabel("Training Rounds")
+    axes[0].set_ylabel("Mean Episode Reward")
     axes[0].grid(alpha=0.2)
 
-    # Subplot 2: Fase AIRL
+    # Subplot 2: AIRL Stage
     axes[1].plot(irl_rewards, color='#FFD54F', alpha=0.4)
     if len(irl_rewards) > 20:
         axes[1].plot(np.arange(len(smooth(irl_rewards))) + 20, smooth(irl_rewards), color='#FFD54F', linewidth=2)
-    axes[1].set_title("Fase 3: Refinamiento AIRL - Recompensa")
-    axes[1].set_xlabel("Rondas de entrenamiento")
-    axes[1].set_ylabel("Recompensa media del episodio")
+    axes[1].set_title("Phase 3: AIRL Refinement - Reward")
+    axes[1].set_xlabel("Training Rounds")
+    axes[1].set_ylabel("Mean Episode Reward")
     axes[1].grid(alpha=0.2)
 
     plt.tight_layout()
     path = os.path.join(RESULTS_DIR, f"training_pipeline_{phase}.png")
     plt.savefig(path, dpi=150)
     plt.close()
-    print(f"  ✓ Gráfica del pipeline guardada en: {path}")
+    print(f"  ✓ Pipeline reward plot saved to: {path}")
 
-# ── Main ──────────────────────────────────────────────────────────────────────
 def make_env():
     return Ur5eRLEnv(model_path=MODEL_PATH, action_mode=ACTION_MODE, dt=0.01)
 
@@ -83,25 +90,24 @@ def main():
     args = parser.parse_args()
     
     phase = args.phase
-    print(f"--- Ejecutando pipeline AC-GAN-IRL para fase: {phase.upper()} ---")
+    print(f"--- Running AC-GAN-IRL pipeline for phase: {phase.upper()} ---")
     
-    # Instanciar el Generador de números aleatorios para imitation
     rng = np.random.default_rng(42)
 
-    # 0. Cargar trayectorias reales
+    # 0. Load expert trajectories
     base_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../data/expert_trajectories_dataset/")
     csv_pattern = os.path.join(base_dir, "**", f"{phase}_*.csv")
     real_trajectories = load_expert_trajectories(csv_pattern)
     
     if not real_trajectories:
-        print(f"No se encontraron trayectorias expertas en {csv_pattern}")
+        print(f"No expert trajectories found matching pattern: {csv_pattern}")
         return
-    print(f"[{phase.upper()}] Cargadas {len(real_trajectories)} trayectorias expertas reales.")
+    print(f"[{phase.upper()}] Loaded {len(real_trajectories)} real expert trajectories.")
 
     venv = DummyVecEnv([make_env])
 
-    # 1. FASE 1: AC-GAN (Entrenamiento del Generador DDPG)
-    print("\n=== FASE 1: Entrenando Generador DDPG (AC-GAN) ===")
+    # 1. PHASE 1: AC-GAN (DDPG Generator Training)
+    print("\n=== PHASE 1: Training DDPG Generator (AC-GAN) ===")
     n_actions = venv.action_space.shape[-1]
     action_noise = NormalActionNoise(mean=np.zeros(n_actions), sigma=0.1 * np.ones(n_actions))
     
@@ -121,13 +127,11 @@ def main():
     
     acgan_cb = ImitationCallback(learner_ddpg)
     
-    AC_GAN_TRAIN_STEPS = 50 # Cambia este valor a lo que uses para pruebas (ej. 1500)
+    AC_GAN_TRAIN_STEPS = 50
     ac_gan_trainer.train(AC_GAN_TRAIN_STEPS, callback=acgan_cb)
 
-    # 2. FASE 2: Dataset Mixto
-    print("\n=== FASE 2: Extrayendo Muestras Expertas Virtuales ===")
-    
-    # ¡AQUÍ ESTÁ LA CORRECCIÓN! Pasamos el parámetro rng explícitamente
+    # 2. PHASE 2: Synthetic Dataset Augmentation
+    print("\n=== PHASE 2: Sampling Synthetic Demonstrations ===")
     virtual_trajectories = rollout.generate_trajectories(
         policy=learner_ddpg,
         venv=venv,
@@ -135,12 +139,12 @@ def main():
         rng=rng
     )
     
-    print(f"Generadas {len(virtual_trajectories)} trayectorias virtuales.")
+    print(f"Generated {len(virtual_trajectories)} synthetic trajectories.")
     mixed_trajectories = real_trajectories + virtual_trajectories
-    print(f"Dataset Mixto listo. Total de muestras: {len(mixed_trajectories)}")
+    print(f"Augmented dataset ready. Total trajectories: {len(mixed_trajectories)}")
 
-    # 3. FASE 3: IRL Probabilístico (AIRL) sobre Dataset Mixto
-    print("\n=== FASE 3: Modelando la Función de Recompensa (IRL) ===")
+    # 3. PHASE 3: Probabilistic Inverse Reinforcement Learning (AIRL)
+    print("\n=== PHASE 3: Learning Reward Function (AIRL) ===")
     learner_irl = PPO("MlpPolicy", venv, batch_size=64, learning_rate=3e-4, n_epochs=10)
     final_reward_net = BasicRewardNet(venv.observation_space, venv.action_space, normalize_input_layer=RunningNorm, use_state=True, use_action=False)
 
@@ -157,14 +161,14 @@ def main():
 
     irl_cb = ImitationCallback(learner_irl)
 
-    IRL_TRAIN_STEPS = 500_000 # Cambia esto para tus pruebas cortas
+    IRL_TRAIN_STEPS = 500_000
     irl_trainer.train(IRL_TRAIN_STEPS, callback=irl_cb)
 
-    # 4. Guardar resultados
+    # 4. Save results
     plot_pipeline_results(phase, acgan_cb.rewards, irl_cb.rewards)
     reward_net_path = os.path.join(RESULTS_DIR, f"AIRL_{phase}_reward_net.pt")
     torch.save(final_reward_net, reward_net_path)
-    print(f"\n[ÉXITO] Red de recompensa AC-GAN-IRL guardada en: {reward_net_path}")
+    print(f"\n[SUCCESS] Saved AC-GAN-IRL reward network to: {reward_net_path}")
 
 if __name__ == "__main__":
     main()

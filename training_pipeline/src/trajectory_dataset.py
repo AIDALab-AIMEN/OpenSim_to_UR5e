@@ -1,3 +1,11 @@
+#!/usr/bin/env python3
+"""
+trajectory_dataset.py
+=====================
+Loads joint and Cartesian expert trajectory datasets from CSV/TXT files
+and constructs imitation-compatible Trajectory objects.
+"""
+
 import csv
 import numpy as np
 import glob
@@ -6,19 +14,18 @@ import os
 try:
     from imitation.data.types import Trajectory
 except ImportError:
-    print("Warning: imitation library not installed. Trajectory objects won't be available.")
+    print("Warning: 'imitation' package not installed. Trajectory objects won't be created.")
     Trajectory = None
 
 def load_expert_trajectories(csv_pattern: str):
     """
-    Loads expert trajectories from joint CSV files and Cartesian txt files.
-    Returns a list of Trajectory objects compatible with the imitation library.
-    Configured for State-Only Imitation (dummy actions).
+    Loads expert trajectories from joint space CSV files and Cartesian endpoint TXT files.
+    Returns a list of Trajectory objects for state-only/velocity-control imitation learning.
     """
     csv_files = sorted(glob.glob(csv_pattern, recursive=True))
     
     if len(csv_files) == 0:
-        print(f"Warning: No CSV files found matching {csv_pattern}")
+        print(f"Warning: No CSV files found matching pattern: {csv_pattern}")
         return []
         
     trajectories = []
@@ -29,9 +36,12 @@ def load_expert_trajectories(csv_pattern: str):
         file_name = os.path.basename(file_path)
         
         task_type = None
-        if file_name.startswith("displacing"): task_type = "displacing"
-        elif file_name.startswith("placing"): task_type = "placing"
-        elif file_name.startswith("picking"): task_type = "picking"
+        if file_name.startswith("displacing"):
+            task_type = "displacing"
+        elif file_name.startswith("placing"):
+            task_type = "placing"
+        elif file_name.startswith("picking"):
+            task_type = "picking"
         
         if not task_type:
             continue
@@ -40,7 +50,7 @@ def load_expert_trajectories(csv_pattern: str):
         txt_final = os.path.join(file_dir, f"tcp_objective_cartesian_{task_type}.txt")
         
         if not os.path.exists(txt_init) or not os.path.exists(txt_final):
-            print(f"Warning: Missing txt files for {file_name}")
+            print(f"Warning: Missing endpoint TXT files for {file_name}")
             continue
             
         try:
@@ -51,7 +61,7 @@ def load_expert_trajectories(csv_pattern: str):
                 parts = f.read().strip().split(',')
                 final_tcp = [float(p) for p in parts]
         except Exception as e:
-            print(f"Error reading txt for {file_name}: {e}")
+            print(f"Error reading TXT files for {file_name}: {e}")
             continue
             
         with open(file_path, 'r') as f_csv:
@@ -77,8 +87,6 @@ def load_expert_trajectories(csv_pattern: str):
                 obs_list.append(obs)
                 
             for i in range(n_steps - 1):
-                # Calcular la velocidad necesaria para llegar al siguiente estado en dt=0.01s
-                # Esto cancela la integración del entorno y reconstruye exactamente la trayectoria
                 act = (obs_list[i+1][:6] - obs_list[i][:6]) / 0.01
                 acts_list.append(act)
                     
@@ -100,7 +108,7 @@ def load_expert_trajectories(csv_pattern: str):
 
 def split_trajectories(trajectories, train_ratio: float = 0.8, seed: int = 42):
     """
-    Splits a list of trajectories into train and validation subsets reproducibly.
+    Splits trajectories into train and validation subsets reproducibly.
     Returns (train_trajectories, val_trajectories, train_indices, val_indices).
     """
     n_trajs = len(trajectories)
@@ -112,7 +120,6 @@ def split_trajectories(trajectories, train_ratio: float = 0.8, seed: int = 42):
     rng.shuffle(shuffled_indices)
     
     n_train = int(np.round(n_trajs * train_ratio))
-    # Ensure at least 1 train trajectory if trajectories exist
     n_train = max(1, min(n_train, n_trajs - 1)) if n_trajs > 1 else n_trajs
     
     train_indices = shuffled_indices[:n_train].tolist()
@@ -124,14 +131,11 @@ def split_trajectories(trajectories, train_ratio: float = 0.8, seed: int = 42):
     return train_trajectories, val_trajectories, train_indices, val_indices
 
 if __name__ == "__main__":
-    # Test script locally
-    import os
-    base_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../data/expert_trajectories_dataset/session_20260504/V1")
+    base_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../data/expert_trajectories_dataset/session_20260504/v01")
     csv_pattern = os.path.join(base_dir, "picking_*.csv")
     
     trajs = load_expert_trajectories(csv_pattern)
     print(f"Loaded {len(trajs)} trajectories.")
-    if len(trajs) > 0:
-        if Trajectory is not None:
-            print(f"Obs shape: {trajs[0].obs.shape}")
-            print(f"Acts shape: {trajs[0].acts.shape}")
+    if len(trajs) > 0 and Trajectory is not None:
+        print(f"Obs shape: {trajs[0].obs.shape}")
+        print(f"Acts shape: {trajs[0].acts.shape}")
