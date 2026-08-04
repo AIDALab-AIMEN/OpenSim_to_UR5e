@@ -3,15 +3,15 @@ import os
 import matplotlib.pyplot as plt
 from mpl_toolkits.mplot3d import Axes3D
 
-# fechas = {"8-abr-2026": range(1, 16)}
-# fechas = {"4-may-2026": range(1, 86)}
-fechas = {"8-abr-2026": range(1, 16), "4-may-2026": range(1, 86)}
+# fechas = {"session_20260408": range(1, 16)}
+# fechas = {"session_20260504": range(1, 86)}
+fechas = {"session_20260408": range(1, 16), "session_20260504": range(1, 86)}
 segments = ["picking", "displacing", "placing"]
 
 for fecha, versions in fechas.items():
     for idx in versions:
         # Cargar datos
-        df = pd.read_csv(f'dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory_csv/{fecha}/V{idx}/ik_kinematics_v3.csv')
+        df = pd.read_csv(f'dataset_processing/Inverse_Kinematics_Opensim/full_trajectories/joint_csv/{fecha}/V{idx}/ik_kinematics_v3.csv')
 
         # Crear figura 3D
         fig = plt.figure(figsize=(14, 10))
@@ -62,7 +62,7 @@ for fecha, versions in fechas.items():
         plt.close()
 
 # # Cargar datos
-# df = pd.read_csv('drims_ws/simulation_projects/IRL_Dataset/IK_and_Movements/8-abr-2026/V1/calibrated_model_kinematics_trajectory.csv')
+# df = pd.read_csv('drims_ws/simulation_projects/IRL_Dataset/IK_and_Movements/session_20260408/V1/calibrated_model_kinematics_trajectory.csv')
 
 # # Crear figura 3D
 # fig = plt.figure(figsize=(14, 10))

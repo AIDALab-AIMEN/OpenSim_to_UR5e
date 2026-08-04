@@ -70,7 +70,7 @@ def load_expert_obs(phase: str, max_rows: int = 5000) -> np.ndarray | None:
     import glob
     from trajectory_dataset import load_expert_trajectories
     
-    base = os.path.join(BASE_DIR, "data", "IRL_Final_Dataset")
+    base = os.path.join(BASE_DIR, "data", "expert_trajectories_dataset")
     pattern = os.path.join(base, "**", f"{phase}_*.csv")
     
     trajectories = load_expert_trajectories(pattern)

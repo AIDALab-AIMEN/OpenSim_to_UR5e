@@ -71,13 +71,13 @@ def find_latest_trajectory_file(base_dir, traj_name):
     return max(files, key=os.path.getmtime)
 
 if __name__ == '__main__':
-    fechas_grabacion = {"8-abr-2026": range(1, 16), "4-may-2026": range(1, 86)}
+    fechas_grabacion = {"session_20260408": range(1, 16), "session_20260504": range(1, 86)}
     trayectorias = ["picking", "displacing", "placing"]
 
     for fecha, versions in fechas_grabacion.items():
         for i in versions:
             for traj in trayectorias:
-                folder_dir = f"data/IRL_Dataset/{fecha}/V{i}"
+                folder_dir = f"data/intermediate_retargeted_dataset/optuna_runs/{fecha}/V{i}"
                 
                 ref_file = os.path.join(folder_dir, f'{traj}.csv')
                 opt_file = find_latest_trajectory_file(folder_dir, traj)

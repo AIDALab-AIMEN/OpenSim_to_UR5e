@@ -36,7 +36,7 @@ The pipeline bridges human motor control biomechanics and robotic manipulation:
 [Min-Z Elevation & Collision Clearance] ──► Cleaned Dataset (IRL_Dataset)
        │
        ▼
-[Kinematic Optimization (Optuna)] ──► Final Joint Trajectories (IRL_Final_Dataset)
+[Kinematic Optimization (Optuna)] ──► Final Joint Trajectories (expert_trajectories_dataset)
        │
        ▼
 [AIRL + GA + RL Pipeline (MuJoCo)] ──► Trained Robotic Control Policies
@@ -48,9 +48,9 @@ The pipeline bridges human motor control biomechanics and robotic manipulation:
 
 The raw sensor measurements are transformed through a 7-stage processing pipeline into clean, optimal expert trajectories ready for Inverse Reinforcement Learning:
 
-### Stage 1: Raw Sensor Capture (`data/sensors_data/`)
+### Stage 1: Raw Sensor Capture (`data/raw_xsens_data/`)
 - **Input**: Raw inertial sensor data (`.txt`, `.mtb`) recorded using Xsens motion capture systems.
-- **Organization**: Grouped into session folders by date (e.g., `4-may-2026`, `8-abr-2026`) and recording version (`V1` to `V85`).
+- **Organization**: Grouped into session folders by date (e.g., `session_20260504`, `session_20260408`) and recording version (`V1` to `V85`).
 
 ### Stage 2: OpenSim Inverse Kinematics (`dataset_processing/Inverse_Kinematics_Opensim/`)
 - **Script**: OpenSim IK engine using `Rajagopal_Unificado.osim`.
@@ -81,12 +81,12 @@ The raw sensor measurements are transformed through a 7-stage processing pipelin
 
 ### Stage 6: Minimum Z Offset & Clearance (`dataset_processing/Joint_Cartesian_Coordinates_Scripts/calculate_min_z.py`)
 - **Description**: Prevents robot workspace collisions with the workbench surface by identifying the minimum TCP Z height and applying a smooth, reachability-preserving elevation offset.
-- **Output**: Cleaned joint and Cartesian trajectory CSVs written to `data/IRL_Dataset/[date]/V[N]/[phase].csv`.
+- **Output**: Cleaned joint and Cartesian trajectory CSVs written to `data/intermediate_retargeted_dataset/[date]/V[N]/[phase].csv`.
 
 ### Stage 7: Robot Kinematic Optimization & Dataset Finalization (`dataset_processing/Joint_Cartesian_Coordinates_Scripts/validate_kinematics.py` & `validate_kinematics_pytorch.py`)
 - **Description**: Solves inverse kinematics for the full UR5e robot model ($q_0 \dots q_5$) across all trajectory frames using Optuna optimization (supporting both `roboticstoolbox` and PyTorch backends).
 - **Objective Function**: Minimizes end-effector spatial tracking error while preserving human motor smoothness (SPARC and LDLJ metrics).
-- **Output**: Generates final, ready-to-train expert trajectories in `data/IRL_Final_Dataset/`:
+- **Output**: Generates final, ready-to-train expert trajectories in `data/expert_trajectories_dataset/`:
   - `[phase]_trayectoria_robot_[timestamp].csv`: Robot joint angles ($q_0..q_5$) and Cartesian positions.
   - `tcp_initial_cartesian_[phase].txt` & `tcp_objective_cartesian_[phase].txt`: Initial and goal Cartesian waypoints.
 

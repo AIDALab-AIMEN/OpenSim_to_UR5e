@@ -351,17 +351,17 @@ if __name__=='__main__':
     
     segmented = True
     
-    fechas = {"8-abr-2026": range(1, 16), "4-may-2026": range(1, 86)}
+    fechas = {"session_20260408": range(1, 16), "session_20260504": range(1, 86)}
     for fecha, versions in fechas.items():
         if segmented:
-            base_input_path = f"dataset_processing/Inverse_Kinematics_Opensim/Segmented_Trajectory/IK_segmented_trajectory_csv/{fecha}"
-            auxiliar_path = f"dataset_processing/Inverse_Kinematics_Opensim/Segmented_Trajectory/IK_segmented_trajectory_csv_transformed/{fecha}"
+            base_input_path = f"dataset_processing/Inverse_Kinematics_Opensim/segmented_trajectories/joint_csv/{fecha}"
+            auxiliar_path = f"dataset_processing/Inverse_Kinematics_Opensim/segmented_trajectories/joint_csv_transformed/{fecha}"
             os.makedirs(auxiliar_path, exist_ok=True)
-            output_path = f"data/IRL_Dataset/{fecha}"
+            output_path = f"data/intermediate_retargeted_dataset/optuna_runs/{fecha}"
             os.makedirs(output_path, exist_ok=True)
         else: 
-            base_input_path = f"dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory_csv/{fecha}"
-            auxiliar_path = f"dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory_csv_transformed/{fecha}"
+            base_input_path = f"dataset_processing/Inverse_Kinematics_Opensim/full_trajectories/joint_csv/{fecha}"
+            auxiliar_path = f"dataset_processing/Inverse_Kinematics_Opensim/full_trajectories/joint_csv_transformed/{fecha}"
             os.makedirs(auxiliar_path, exist_ok=True)
         
         for idx in versions:
@@ -402,5 +402,5 @@ if __name__=='__main__':
 
 
         # calculate_correction(
-        #     os.path.join(sd,'/home/drims/drims_ws/simulation_projects/IRL_Dataset/Inverse_Kinematics_Opensim/8-abr-2026/V1/calibrated_model_kinematics_trajectory.csv'),
-        #     os.path.join(sd,'/home/drims/drims_ws/simulation_projects/IRL_Dataset/Inverse_Kinematics_Opensim/8-abr-2026/V1/calibrated_model_kinematics_trajectory_corrected.csv'))
+        #     os.path.join(sd,'/home/drims/drims_ws/simulation_projects/IRL_Dataset/Inverse_Kinematics_Opensim/session_20260408/V1/calibrated_model_kinematics_trajectory.csv'),
+        #     os.path.join(sd,'/home/drims/drims_ws/simulation_projects/IRL_Dataset/Inverse_Kinematics_Opensim/session_20260408/V1/calibrated_model_kinematics_trajectory_corrected.csv'))

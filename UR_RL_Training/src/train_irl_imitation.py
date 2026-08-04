@@ -79,7 +79,7 @@ def main():
     print(f"--- Dataset Split Config: Train Ratio = {args.train_ratio}, Seed = {args.seed} ---")
     
     # 1. Cargar trayectorias expertas
-    base_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../data/IRL_Final_Dataset/")
+    base_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../data/expert_trajectories_dataset/")
     csv_pattern = os.path.join(base_dir, "**", f"{phase}_*.csv")
     
     trajectories = load_expert_trajectories(csv_pattern)

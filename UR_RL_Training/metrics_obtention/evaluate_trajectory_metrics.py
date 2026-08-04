@@ -12,11 +12,11 @@ Se aplica un Filtro Pasa-Bajo Butterworth (4º orden, fc = 5.0 Hz) para eliminar
 de cuantización y muestreo numérico de sensores (>5 Hz) fuera del ancho de banda motor humano.
 
 Se evalúa sobre todas las grabaciones para:
-  - Caso 1: Trayectorias presentes en IRL_Final_Dataset (especificando la posición instante a instante
+  - Caso 1: Trayectorias presentes en expert_trajectories_dataset (especificando la posición instante a instante
             del robot a partir de los ángulos articulares grabados q0..q5).
   - Caso 2: Trayectorias obtenidas si el robot simulado sigue con su propia cinemática inversa (IK)
             de forma "libre" los puntos en cartesianas del TCP descritos en las tres últimas columnas
-            (tcp_robot_objetivo_x, y, z) de los archivos displacing.csv en IRL_Dataset_Definitivo.
+            (tcp_robot_objetivo_x, y, z) de los archivos displacing.csv en intermediate_retargeted_dataset/clean_retargeted.
 
 Output:
   - Resumen estadístico (Media ± Desviación Típica) en consola.
@@ -561,15 +561,15 @@ def main():
     script_dir = os.path.dirname(os.path.abspath(__file__))
     repo_root = os.path.abspath(os.path.join(script_dir, "../.."))
     
-    default_dir_final = os.path.join(repo_root, "data", "IRL_Final_Dataset")
-    default_dir_definitivo = os.path.join(repo_root, "data", "IRL_Dataset_Definitivo")
+    default_dir_final = os.path.join(repo_root, "data", "expert_trajectories_dataset")
+    default_dir_definitivo = os.path.join(repo_root, "data", "intermediate_retargeted_dataset/clean_retargeted")
     default_xml = os.path.join(script_dir, "../src/environment_definition/right_ur5e_gripper_2fg7.xml")
     default_out_csv = os.path.join(script_dir, "evaluate_trajectory_metrics_results.csv")
     default_out_tex = os.path.join(script_dir, "trajectory_metrics_table.tex")
     
     parser = argparse.ArgumentParser(description="Genera el resumen de métricas de trayectoria y la tabla LaTeX para el paper.")
-    parser.add_argument("--dir_final", type=str, default=default_dir_final, help="Ruta al directorio IRL_Final_Dataset")
-    parser.add_argument("--dir_definitivo", type=str, default=default_dir_definitivo, help="Ruta al directorio IRL_Dataset_Definitivo")
+    parser.add_argument("--dir_final", type=str, default=default_dir_final, help="Ruta al directorio expert_trajectories_dataset")
+    parser.add_argument("--dir_definitivo", type=str, default=default_dir_definitivo, help="Ruta al directorio intermediate_retargeted_dataset/clean_retargeted")
     parser.add_argument("--xml_path", type=str, default=default_xml, help="Ruta al archivo XML del modelo MuJoCo")
     parser.add_argument("--save_csv", type=str, default=default_out_csv, help="Ruta para guardar los resultados detallados en CSV")
     parser.add_argument("--save_tex", type=str, default=default_out_tex, help="Ruta para guardar la tabla LaTeX (.tex) del paper")

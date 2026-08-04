@@ -618,10 +618,10 @@ def evaluate_best_weights(csv_path, best_params, best_loss, best_custom_trial=No
 if __name__ == "__main__":
     sd = os.path.dirname(os.path.abspath(__file__))
     
-    fechas = {"8-abr-2026": range(1, 16), "4-may-2026": range(1, 86)}
+    fechas = {"session_20260408": range(1, 16), "session_20260504": range(1, 86)}
     
     for fecha, versions in fechas.items():
-        base_input_path = f"data/IRL_Dataset/{fecha}"
+        base_input_path = f"data/intermediate_retargeted_dataset/optuna_runs/{fecha}"
 
         for idx in versions:
             file_names = [

@@ -4,16 +4,16 @@ import matplotlib.pyplot as plt
 from mpl_toolkits.mplot3d import Axes3D
 from matplotlib.animation import FuncAnimation, PillowWriter
 
-# fechas = {"8-abr-2026": range(1, 16)}
-# fechas = {"4-may-2026": range(1, 86)}
-fechas = {"8-abr-2026": range(1, 16), "4-may-2026": range(1, 86)}
+# fechas = {"session_20260408": range(1, 16)}
+# fechas = {"session_20260504": range(1, 86)}
+fechas = {"session_20260408": range(1, 16), "session_20260504": range(1, 86)}
 segments = ["picking", "displacing", "placing"]
 
 for fecha, versions in fechas.items():
     for idx in versions:
         for part in segments:
             # Comprobar si el archivo de origen existe antes de leerlo
-            archivo_csv = f'dataset_processing/Inverse_Kinematics_Opensim/Segmented_Trajectory/IK_segmented_trajectory_csv/{fecha}/V{idx}/{part}.csv'
+            archivo_csv = f'dataset_processing/Inverse_Kinematics_Opensim/segmented_trajectories/joint_csv/{fecha}/V{idx}/{part}.csv'
             file_name = f'{fecha}/V{idx}/{part}.csv'
 
             if not os.path.exists(archivo_csv):
@@ -98,7 +98,7 @@ for fecha, versions in fechas.items():
 # for fecha, versions in fechas.items():
 #     for idx in versions:
 #         # Cargar datos
-#         df = pd.read_csv(f'data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory_csv/{fecha}/V{idx}/ik_kinematics_v3.csv')
+#         df = pd.read_csv(f'data/dataset_processing/Inverse_Kinematics_Opensim/full_trajectories/joint_csv/{fecha}/V{idx}/ik_kinematics_v3.csv')
 
 #         fig = plt.figure(figsize=(12, 10))
 #         ax = fig.add_subplot(111, projection='3d')
