@@ -12,21 +12,18 @@ segments = ["picking", "displacing", "placing"]
 for fecha, versions in fechas.items():
     for idx in versions:
         for part in segments:
-            # Comprobar si el archivo de origen existe antes de leerlo
-            archivo_csv = f'dataset_processing/Inverse_Kinematics_Opensim/segmented_trajectories/joint_csv/{fecha}/V{idx}/{part}.csv'
-            file_name = f'{fecha}/V{idx}/{part}.csv'
+            archivo_csv = f'dataset_processing/opensim_ik/segmented_trajectories/joint_csv/{fecha}/v{idx:02d}/{part}.csv'
+            file_name = f'{fecha}/v{idx:02d}/{part}.csv'
 
             if not os.path.exists(archivo_csv):
                 print(f"⚠️ Aviso: Se salta {file_name} porque no existe en origen ({archivo_csv})")
                 continue
 
-            # Cargar datos
             df = pd.read_csv(archivo_csv)
 
             fig = plt.figure(figsize=(12, 10))
             ax = fig.add_subplot(111, projection='3d')
 
-            # Puntos
             puntos = {
                 'Pelvis': ('Pelvis_Robot_X', 'Pelvis_Robot_Y', 'Pelvis_Robot_Z', 'red', 'o'),
                 'Hombro': ('Hombro_R_Robot_X', 'Hombro_R_Robot_Y', 'Hombro_R_Robot_Z', 'blue', 's'),
@@ -35,17 +32,13 @@ for fecha, versions in fechas.items():
                 'TCP': ('TCP_R_Robot_X', 'TCP_R_Robot_Y', 'TCP_R_Robot_Z', 'purple', 'x')
             }
 
-            # Inicializar trazadores
             trazadores = {}
             for nombre, (x, y, z, color, marker) in puntos.items():
                 trazadores[nombre], = ax.plot([], [], [], color=color, linewidth=2, alpha=0.7, label=nombre)
                 trazadores[nombre + '_punto'], = ax.plot([], [], [], marker=marker, color=color, 
                                                         markersize=8, linestyle='none')
 
-            # Configurar límites considerando todos los puntos
-            todas_x = []
-            todas_y = []
-            todas_z = []
+            todas_x, todas_y, todas_z = [], [], []
             for nombre, (x, y, z, color, marker) in puntos.items():
                 todas_x.extend(df[x])
                 todas_y.extend(df[y])
@@ -64,7 +57,6 @@ for fecha, versions in fechas.items():
 
             def animate(frame):
                 for nombre, (x, y, z, color, marker) in puntos.items():
-                    # Trayectoria hasta el momento
                     x_data = df[x].iloc[:frame+1]
                     y_data = df[y].iloc[:frame+1]
                     z_data = df[z].iloc[:frame+1]
@@ -72,33 +64,29 @@ for fecha, versions in fechas.items():
                     trazadores[nombre].set_data(x_data, y_data)
                     trazadores[nombre].set_3d_properties(z_data)
 
-                    # Posición actual
                     trazadores[nombre + '_punto'].set_data([x_data.iloc[-1]], [y_data.iloc[-1]])
                     trazadores[nombre + '_punto'].set_3d_properties([z_data.iloc[-1]])
 
                 time_text.set_text(f'Tiempo: {df["Time"].iloc[frame]:.3f} s')
                 return list(trazadores.values()) + [time_text]
 
-            # Calcular el fps basado en los tiempos reales del CSV
             tiempo_total = df['Time'].iloc[-1] - df['Time'].iloc[0]
             num_frames = len(df)
             fps_calculado = num_frames / tiempo_total if tiempo_total > 0 else 20
 
-            print(f"Duración total: {tiempo_total:.2f}s")
-            print(f"Frames: {num_frames}")
-            print(f"FPS calculado: {fps_calculado:.2f}")
-            print("Generando GIF...")
+            print(f"Duración total: {tiempo_total:.2f}s | Frames: {num_frames} | FPS: {fps_calculado:.2f}")
 
             anim = FuncAnimation(fig, animate, frames=len(df), interval=1000/fps_calculado, blit=False, repeat=True)
-            os.makedirs(f'graphs/{fecha}/V{idx}', exist_ok=True)
-            anim.save(f'graphs/{fecha}/V{idx}/trayectoria_{part}.gif', writer=PillowWriter(fps=fps_calculado))
-            print(f"✅ GIF guardado como 'graphs/{fecha}/V{idx}/trayectoria_{part}.gif'")
+            out_dir = f'generated_figures/sessions/{fecha}/v{idx:02d}'
+            os.makedirs(out_dir, exist_ok=True)
+            anim.save(f'{out_dir}/trayectoria_{part}.gif', writer=PillowWriter(fps=fps_calculado))
+            print(f"✅ GIF guardado en '{out_dir}/trayectoria_{part}.gif'")
             plt.close()
 
 # for fecha, versions in fechas.items():
 #     for idx in versions:
 #         # Cargar datos
-#         df = pd.read_csv(f'data/dataset_processing/Inverse_Kinematics_Opensim/full_trajectories/joint_csv/{fecha}/V{idx}/ik_kinematics_v3.csv')
+#         df = pd.read_csv(f'data/dataset_processing/opensim_ik/full_trajectories/joint_csv/{fecha}/V{idx}/ik_kinematics_v3.csv')
 
 #         fig = plt.figure(figsize=(12, 10))
 #         ax = fig.add_subplot(111, projection='3d')

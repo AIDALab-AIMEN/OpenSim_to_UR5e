@@ -7,9 +7,11 @@ segments = ["picking", "displacing", "placing"]
 
 for fecha, versions in fechas.items():
     for idx in versions:
-        df = pd.read_csv(f'dataset_processing/Inverse_Kinematics_Opensim/full_trajectories/joint_csv/{fecha}/V{idx}/ik_kinematics_v3.csv')
+        csv_path = f'dataset_processing/opensim_ik/full_trajectories/joint_csv/{fecha}/v{idx:02d}/ik_kinematics_v3.csv'
+        if not os.path.exists(csv_path):
+            continue
+        df = pd.read_csv(csv_path)
 
-        # Puntos a visualizar
         puntos = {
             'Pelvis': ('Pelvis_Robot_X', 'Pelvis_Robot_Y', 'Pelvis_Robot_Z'),
             'Hombro Derecho': ('Hombro_R_Robot_X', 'Hombro_R_Robot_Y', 'Hombro_R_Robot_Z'),
@@ -17,7 +19,6 @@ for fecha, versions in fechas.items():
             'Muñeca Derecha': ('Muneca_R_Robot_X', 'Muneca_R_Robot_Y', 'Muneca_R_Robot_Z')
         }
 
-        # Crear figura
         fig = go.Figure()
 
         for nombre, (x, y, z) in puntos.items():
@@ -42,11 +43,10 @@ for fecha, versions in fechas.items():
             height=800
         )
 
-        os.makedirs(f"graphs/{fecha}/V{idx}", exist_ok=True)
+        out_dir = f"generated_figures/sessions/{fecha}/v{idx:02d}"
+        os.makedirs(out_dir, exist_ok=True)
             
-        # Guardar como HTML interactivo
-        fig.write_html(f"graphs/{fecha}/V{idx}/trayectorias_3d_interactivo.html")
-        print("Archivo HTML guardado como 'trayectorias_3d_interactivo.html'")
+        fig.write_html(f"{out_dir}/trayectorias_3d_interactivo.html")
 
         # También puedes guardar como imagen estática (requiere kaleido)
         # fig.write_image("trayectorias_3d.png")

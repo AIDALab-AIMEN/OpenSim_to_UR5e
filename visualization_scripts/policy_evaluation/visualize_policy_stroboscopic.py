@@ -9,8 +9,8 @@ from PIL import Image
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 REPO_ROOT  = os.path.abspath(os.path.join(SCRIPT_DIR, "../.."))
-UR_RL_SRC  = os.path.join(REPO_ROOT, "UR_RL_Training", "src")
-DEFAULT_RESULTS_BASE = os.path.join(REPO_ROOT, "UR_RL_Training", "results")
+UR_RL_SRC  = os.path.join(REPO_ROOT, "training_pipeline", "src")
+DEFAULT_RESULTS_BASE = os.path.join(REPO_ROOT, "training_pipeline", "results")
 sys.path.insert(0, UR_RL_SRC)
 
 from ur5e_rl_env import Ur5eRLEnv
@@ -26,7 +26,7 @@ def get_results_folders(base_dir=DEFAULT_RESULTS_BASE):
     return folders
 
 def auto_find_policy(phase="displacing"):
-    """Busca automáticamente el modelo .zip más reciente en UR_RL_Training/results/."""
+    """Busca automáticamente el modelo .zip más reciente en training_pipeline/results/."""
     folders = get_results_folders()
     for fdir in folders:
         pattern = os.path.join(fdir, f"*{phase}*.zip")
@@ -183,7 +183,7 @@ def main():
     if policy_path is None:
         policy_path = auto_find_policy(args.phase)
         if policy_path is None:
-            print("Error: No se especificó --policy y no se encontró ningún modelo .zip en UR_RL_Training/results/")
+            print("Error: No se especificó --policy y no se encontró ningún modelo .zip en training_pipeline/results/")
             sys.exit(1)
         print(f"Política seleccionada automáticamente: {policy_path}")
 

@@ -118,7 +118,7 @@ def select_folders_interactively(folders):
         return []
 
     print("\n" + "="*60)
-    print("Carpetas de resultados disponibles en UR_RL_Training/results:")
+    print("Carpetas de resultados disponibles en training_pipeline/results:")
     print("="*60)
     for idx, folder_path in enumerate(folders, 1):
         name = os.path.basename(folder_path)
@@ -163,11 +163,11 @@ def select_folders_interactively(folders):
 def main():
     script_dir = os.path.dirname(os.path.abspath(__file__))
     repo_root = os.path.abspath(os.path.join(script_dir, ".."))
-    default_results_dir = os.path.join(repo_root, "UR_RL_Training", "results")
+    default_results_dir = os.path.join(repo_root, "training_pipeline", "results")
 
     parser = argparse.ArgumentParser(description="Convertir GIFs en imágenes estroboscópicas sin fondo de simulación.")
     parser.add_argument("--gifs", nargs='+', help="Rutas a los GIFs a procesar directamente", required=False)
-    parser.add_argument("--results-dir", default=default_results_dir, help="Ruta al directorio de resultados (default: UR_RL_Training/results)")
+    parser.add_argument("--results-dir", default=default_results_dir, help="Ruta al directorio de resultados (default: training_pipeline/results)")
     parser.add_argument("--recent", action="store_true", help="Procesar automáticamente solo la carpeta más reciente")
     parser.add_argument("--all", action="store_true", help="Procesar automáticamente TODAS las carpetas de resultados")
     parser.add_argument("--select", type=str, help="Seleccionar índices de carpetas separados por coma (ej. 1,3)")

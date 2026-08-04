@@ -6,7 +6,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 # Añadir el path para poder importar core
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../dataset_processing/Joint_Cartesian_Coordinates_Scripts")))
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../dataset_processing/kinematic_retargeting")))
 from core.calculating_projection import encontrar_punto_en_plano
 
 # ── Utilidades ────────────────────────────────────────────────────────────────
@@ -273,25 +273,25 @@ def generate_comparison_graphs(input_file, out_path_muneca):
 
 
 if __name__=='__main__':
-    fechas = {"8-abr-2026": range(1, 16), "4-may-2026": range(1, 86)}
+    fechas = {"session_20260408": range(1, 16), "session_20260504": range(1, 86)}
     
-    output_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "../graphs/Error_vs_Correct"))
+    output_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../generated_figures/retargeting_error_analysis"))
     os.makedirs(output_dir, exist_ok=True)
     
-    base_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "../dataset_processing/Inverse_Kinematics_Opensim/Segmented_Trajectory/IK_segmented_trajectory_csv"))
+    base_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../dataset_processing/opensim_ik/segmented_trajectories/joint_csv"))
     
     for fecha, versions in fechas.items():
         for idx in versions:
             file_names = ["displacing.csv", "picking.csv", "placing.csv"]
             for file_name in file_names:
-                ruta = os.path.join(base_dir, fecha, f"V{idx}", file_name)
+                ruta = os.path.join(base_dir, fecha, f"v{idx:02d}", file_name)
                 
                 if not os.path.exists(ruta):
                     continue
                 
                 traj_name = file_name.replace('.csv', '')
-                out_name_muneca = f"{traj_name}_V{idx}_{fecha}_muñeca.png"
+                out_name_muneca = f"{traj_name}_v{idx:02d}_{fecha}_muñeca.png"
                 out_path_muneca = os.path.join(output_dir, out_name_muneca)
                 
-                print(f"Generando gráfica para {traj_name} V{idx} {fecha}...")
+                print(f"Generando gráfica para {traj_name} v{idx:02d} {fecha}...")
                 generate_comparison_graphs(ruta, out_path_muneca)

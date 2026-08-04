@@ -5,7 +5,7 @@ plot_airl_reward.py
 Genera gráficas de análisis del BasicRewardNet (AIRL) entrenado para una fase (picking, displacing, placing).
 
 Uso:
-    python3 graph_generation_scripts/IRL_graphs/plot_airl_reward.py --results_dir "UR_RL_Training/results/FAIEMA Results" --phase displacing
+    python3 visualization_scripts/policy_evaluation/plot_airl_reward.py --results_dir "training_pipeline/results/FAIEMA Results" --phase displacing
 """
 
 import os
@@ -22,8 +22,8 @@ from matplotlib.colors import LinearSegmentedColormap
 # ── Rutas ─────────────────────────────────────────────────────────────────────
 SCRIPT_DIR  = os.path.dirname(os.path.abspath(__file__))
 BASE_DIR    = os.path.abspath(os.path.join(SCRIPT_DIR, "../.."))
-UR_RL_SRC   = os.path.join(BASE_DIR, "UR_RL_Training", "src")
-DEFAULT_RESULTS_BASE = os.path.join(BASE_DIR, "UR_RL_Training", "results")
+UR_RL_SRC   = os.path.join(BASE_DIR, "training_pipeline", "src")
+DEFAULT_RESULTS_BASE = os.path.join(BASE_DIR, "training_pipeline", "results")
 sys.path.insert(0, UR_RL_SRC)
 
 def get_results_folders(base_dir=DEFAULT_RESULTS_BASE):
@@ -201,7 +201,7 @@ def fig_reward_distribution(net, ax, phase: str):
 def main():
     parser = argparse.ArgumentParser(description="Visualización Formal de Resultados Experimentales AIRL")
     parser.add_argument("--results_dir", type=str, default=None,
-                        help="Directorio con los resultados (por defecto: carpeta más reciente en UR_RL_Training/results/)")
+                        help="Directorio con los resultados (por defecto: carpeta más reciente en training_pipeline/results/)")
     parser.add_argument("--phase", type=str, default="displacing",
                         choices=["picking", "displacing", "placing"],
                         help="Fase del entrenamiento (default: displacing)")

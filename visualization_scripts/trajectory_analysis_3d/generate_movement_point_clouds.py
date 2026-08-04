@@ -38,9 +38,11 @@ def read_joint_trajectory(csv_file, x_col, y_col, z_col):
 def generate_movement_analysis(base_dir, version_folders, movement_type, num_points=100):
     joint_data = {joint: [] for joint in puntos_info.keys()}
     
-    # for i in range(1, 16):
+    # for i in range(1, 16)def generate_movement_analysis(base_dir, version_folders, movement_type, num_points=100):
+    joint_data = {joint: [] for joint in puntos_info.keys()}
+    
     for i in version_folders:
-        folder = os.path.join(base_dir, f"V{i}")
+        folder = os.path.join(base_dir, f"v{i:02d}")
         csv_file = os.path.join(folder, f"{movement_type}.csv")
         if not os.path.exists(csv_file):
             continue
@@ -48,7 +50,6 @@ def generate_movement_analysis(base_dir, version_folders, movement_type, num_poi
         for joint, (x_col, y_col, z_col, _, _) in puntos_info.items():
             t, x, y, z = read_joint_trajectory(csv_file, x_col, y_col, z_col)
             if len(t) > 1:
-                # Interpolar en una base normalizada de 0 a 1 (porcentaje de trayectoria)
                 t_norm = (t - t[0]) / (t[-1] - t[0])
                 t_target = np.linspace(0, 1, num_points)
                 x_interp = np.interp(t_target, t_norm, x)
@@ -70,32 +71,24 @@ def plot_trajectory_analysis(ax, joint_data):
         color = puntos_info[joint][3]
         marker = puntos_info[joint][4]
         
-        # Convertir lista a array 3D: (num_trayectorias, num_puntos, 3)
         data = np.array(trajectories) 
-        
-        # Promedio
         mean_traj = np.mean(data, axis=0)
         mean_trajectories[joint] = mean_traj
         
-        # Desviación máxima y mínima para "bandas"
         max_traj = np.max(data, axis=0)
         min_traj = np.min(data, axis=0)
         
-        # Dibujar la media con línea gruesa
         ax.plot(mean_traj[:, 0], mean_traj[:, 1], mean_traj[:, 2], 
                 color=color, linewidth=3, label=f'{joint} Promedio')
         
-        # Dibujar marcadores en la media para identificar fácilmente
         ax.scatter(mean_traj[::10, 0], mean_traj[::10, 1], mean_traj[::10, 2], 
                 color=color, marker=marker, s=50)
         
-        # Visualizar las bandas marcando máximas desviaciones con líneas más finas y transparentes
         ax.plot(max_traj[:, 0], max_traj[:, 1], max_traj[:, 2], 
                 color=color, linewidth=1, alpha=0.3, linestyle='--')
         ax.plot(min_traj[:, 0], min_traj[:, 1], min_traj[:, 2], 
                 color=color, linewidth=1, alpha=0.3, linestyle='--')
         
-        # Para mayor claridad visual (banda en 3D), unimos max y min con líneas finas tipo "costillas"
         for j in range(0, len(mean_traj), 5):
             ax.plot([min_traj[j, 0], max_traj[j, 0]], 
                     [min_traj[j, 1], max_traj[j, 1]], 
@@ -115,7 +108,6 @@ def generate_mean_trajectory_gif(mean_trajectories, output_path, mov_name, num_p
     fig = plt.figure(figsize=(12, 10))
     ax = fig.add_subplot(111, projection='3d')
     
-    # Inicializar trazadores
     trazadores = {}
     for nombre in mean_trajectories.keys():
         color = puntos_info[nombre][3]
@@ -124,7 +116,6 @@ def generate_mean_trajectory_gif(mean_trajectories, output_path, mov_name, num_p
         trazadores[nombre + '_punto'], = ax.plot([], [], [], marker=marker, color=color, 
                                                   markersize=8, linestyle='none')
     
-    # Configurar límites considerando todos los puntos
     todas_x, todas_y, todas_z = [], [], []
     for nombre, mean_traj in mean_trajectories.items():
         todas_x.extend(mean_traj[:, 0])
@@ -143,11 +134,10 @@ def generate_mean_trajectory_gif(mean_trajectories, output_path, mov_name, num_p
     ax.grid(True)
     
     progress_text = ax.text2D(0.02, 0.95, '', transform=ax.transAxes, fontsize=12, 
-                               bbox=dict(boxstyle='round', facecolor='white'))
+                                bbox=dict(boxstyle='round', facecolor='white'))
     
     def animate(frame):
         for nombre, mean_traj in mean_trajectories.items():
-            # Trayectoria hasta el momento
             x_data = mean_traj[:frame+1, 0]
             y_data = mean_traj[:frame+1, 1]
             z_data = mean_traj[:frame+1, 2]
@@ -155,7 +145,6 @@ def generate_mean_trajectory_gif(mean_trajectories, output_path, mov_name, num_p
             trazadores[nombre].set_data(x_data, y_data)
             trazadores[nombre].set_3d_properties(z_data)
             
-            # Posición actual
             trazadores[nombre + '_punto'].set_data([x_data[-1]], [y_data[-1]])
             trazadores[nombre + '_punto'].set_3d_properties([z_data[-1]])
         
@@ -171,19 +160,18 @@ def generate_mean_trajectory_gif(mean_trajectories, output_path, mov_name, num_p
 
 if __name__ == "__main__":
     current_dir = os.path.dirname(os.path.abspath(__file__))
-    base_dir = os.path.abspath(os.path.join(current_dir, "../dataset_processing/Inverse_Kinematics_Opensim/Segmented_Trajectory/IK_segmented_trajectory_csv"))
+    base_dir = os.path.abspath(os.path.join(current_dir, "../../dataset_processing/opensim_ik/segmented_trajectories/joint_csv"))
     
     abr_8_pares = [i for i in range(1, 16) if i%2 == 0]
     abr_8_impares = [i for i in range(1, 16) if i%2 == 1]
     may_4_pares = [i for i in range(1, 86) if i%2 == 0]
     may_4_impares = [i for i in range(1, 86) if i%2 == 1]
 
-    # fechas = {"8-abr-2026": [i for i in range(1, 16) if i%2 == 0], "8-abr-2026": [i for i in range(1, 16) if i%2 == 1], "4-may-2026": [i for i in range(1, 86) if i%2 == 0], "4-may-2026": [i for i in range(1, 86) if i%2 == 1]}
-    fechas_pares = {"8-abr-2026": abr_8_pares, "4-may-2026": may_4_pares}
-    fechas_impares = {"8-abr-2026": abr_8_impares, "4-may-2026": may_4_impares}
+    fechas_pares = {"session_20260408": abr_8_pares, "session_20260504": may_4_pares}
+    fechas_impares = {"session_20260408": abr_8_impares, "session_20260504": may_4_impares}
     fechas = [fechas_pares, fechas_impares]
 
-    output_dir = os.path.abspath(os.path.join(current_dir, "../graphs/PointClouds"))
+    output_dir = os.path.abspath(os.path.join(current_dir, "../../generated_figures/3d_point_clouds"))
     os.makedirs(output_dir, exist_ok=True)
     
     movements = ['displacing', 'picking', 'placing']
@@ -192,14 +180,9 @@ if __name__ == "__main__":
         for fecha_dict in fechas:
             for fecha, versions in fecha_dict.items():
                 print(f"--- Generando análisis para: {mov} ---")
-
-                # Aquí pasamos base_dir, ya que generate_movement_analysis se encarga de iterar por V1-V15 internamente
                 os.makedirs(os.path.join(output_dir, fecha), exist_ok=True)
-                joint_data = generate_movement_analysis(base_dir + f"/{fecha}", versions, mov)
+                joint_data = generate_movement_analysis(os.path.join(base_dir, fecha), versions, mov)
                 
-                # ============================================================
-                # 1) Gráfico estático principal (vista por defecto)
-                # ============================================================
                 fig = plt.figure(figsize=(12, 10))
                 ax = fig.add_subplot(111, projection='3d')
                 ax.set_title(f'Trayectoria promedio y envolvente máxima - {mov.capitalize()}')
@@ -212,17 +195,12 @@ if __name__ == "__main__":
                 plt.savefig(output_plot, dpi=300, bbox_inches='tight')
                 print(f"  -> Gráfico guardado en {output_plot}")
                 
-                # ============================================================
-                # 2) Imágenes rotadas (2 ángulos azimutales + vista cenital)
-                # ============================================================
                 for angle in [0, 90]:
-                # for angle in [0, 90, 180, 270]:
                     ax.view_init(elev=20, azim=angle)
                     rotated_path = os.path.join(output_dir, f"{fecha}/{mov}_{left_right}_trajectory_analysis_angulo_{angle}.png")
                     plt.savefig(rotated_path, dpi=300, bbox_inches='tight')
                     print(f"  -> Vista azimut {angle}° guardada en {rotated_path}")
                 
-                # Vista cenital (desde arriba)
                 ax.view_init(elev=90, azim=0)
                 cenital_path = os.path.join(output_dir, f"{fecha}/{mov}_{left_right}_trajectory_analysis_cenital.png")
                 plt.savefig(cenital_path, dpi=300, bbox_inches='tight')
@@ -230,9 +208,6 @@ if __name__ == "__main__":
                 
                 plt.close()
                 
-                # ============================================================
-                # 3) GIF animado de la trayectoria promedio
-                # ============================================================
                 if mean_trajectories:
                     gif_path = os.path.join(output_dir, f"{fecha}/{mov}_{left_right}_trajectory_mean_animation.gif")
                     generate_mean_trajectory_gif(mean_trajectories, gif_path, mov)

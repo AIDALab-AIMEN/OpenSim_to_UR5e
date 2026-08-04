@@ -38,7 +38,7 @@ WORKSPACE = os.path.abspath(os.path.join(SCRIPT_DIR, "../.."))
 
 IK_BASE = os.path.join(
     WORKSPACE,
-    "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory_csv"
+    "dataset_processing/opensim_ik/Full_Trajectory/IK_full_trajectory_csv"
 )
 CONFIG_PATH = os.path.join(SCRIPT_DIR, "config_real.json")
 CSV_FILENAME = "ik_kinematics_v3.csv"

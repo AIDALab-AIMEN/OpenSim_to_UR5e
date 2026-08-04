@@ -112,42 +112,86 @@ def get_points_for_frame(frame):
         Tool0_elevado_d = Tool0_elevado
         TCP_elevado_d = TCP_elevado
 
+    # ── Diccionarios de puntos ──────────────────────────────────────────────
+    # Plano rotado vertical (coordenadas ya en el plano)
+    pts_rot = {
+        'humano_real':  np.vstack([P, H_real_rot, W, TCP_rot]),
+        'humano_falso': np.vstack([P, H_falso_rot, W, TCP_rot]),
+        'robot_inicial':      np.vstack([P, H_rob, C_rob,  W1_rob, W2_rob, W3_rob, TCP_ik]),
+        'robot_final_sin_gripper':      np.vstack([P, H_rob, C_rot,  W1f,    W2f,    W3f,    Tool0]),
+        'robot_final_con_gripper':      np.vstack([P, H_rob, C_final,  W1_gripper,    W2_gripper,    W3_gripper,  Tool0,  TCP_ref]),
+        'robot_final_elevado':          np.vstack([P, H_rob, C_elevado, W1_elevado, W2_elevado, W3_elevado, Tool0_elevado, TCP_elevado]),
+    }
     # Espacio 3D original (des-rotado)
     pts_orig = {
-        'robot_final_elevado': np.vstack([P, H_rob_d, C_elevado_d, W1_elevado_d, W2_elevado_d, W3_elevado_d, Tool0_elevado_d, TCP_elevado_d]),
+        'humano_real':  np.vstack([P, H_real, W, TCP]),
+        'humano_falso': np.vstack([P, H_falso, W, TCP]),
+        'robot_inicial':      np.vstack([P, H_rob_d, C_rob_d,  W1_rob_d, W2_rob_d, W3_rob_d, TCP_ik_d]),
+        'robot_final_sin_gripper':      np.vstack([P, H_rob_d, C_rot_d,  W1f_d,    W2f_d,    W3f_d,    Tool0_d]),
+        'robot_final_con_gripper':      np.vstack([P, H_rob_d, C_final_d,  W1_gripper_d,    W2_gripper_d,    W3_gripper_d,  Tool0_d,  TCP_ref_d]),
+        'robot_final_elevado':          np.vstack([P, H_rob_d, C_elevado_d, W1_elevado_d, W2_elevado_d, W3_elevado_d, Tool0_elevado_d, TCP_elevado_d]),
     }
-    return pts_orig
+    return pts_rot, pts_orig
 
 
-def setup_ax(ax):
+def setup_ax(ax, title, azimuthal=False):
+    ax.set_title('', fontsize=10)
+    ax.set_xlabel('X', fontsize=8); ax.set_ylabel('Y', fontsize=8); ax.set_zlabel('Z', fontsize=8)
     ax.set_xlim([-0.8, 0.8]); ax.set_ylim([-0.8, 0.8]); ax.set_zlim([-0.2, 1.0])
-    ax.set_axis_off() # Elimina fondo, ejes y cuadrícula
+    ax.tick_params(labelsize=7)
+    if azimuthal:
+        ax.view_init(elev=90, azim=-90)
+        ax.set_zlabel('')
 
 
 def make_lines(ax):
-    """Dibuja sólo la línea de la silueta elevada."""
-    # Mantenemos el color y estilo original de la silueta elevada (magenta, 'p', '-')
-    l, = ax.plot([], [], [], marker='p', linestyle='-', color='magenta', linewidth=2.8)
-    return [l]
+    """Plot lines representing human and robot kinematics."""
+    # El orden aquí determina el orden de DIBUJO (el último se dibuja encima)
+    styles = [
+        ('o',  '-',  'steelblue',      1.5, 'Real Human'),
+        ('s',  '--', 'cornflowerblue', 1.2, 'Virtual Human'),
+        ('^',  '-',  'tomato',         1.8, 'Initial Robot'),
+        ('s',  '-',  'sienna',         3.5, 'Robot at Proportional TCP (Arm + Gripper)'),
+        ('D',  '-',  'darkorange',     1.5, 'Robot at Proportional TCP (Arm Only)'),
+        ('p',  '-',  'magenta',        2.8, 'Target Elevated Robot')
+    ]
+    lines = []
+    labels = []
+    for marker, ls, color, lw, label in styles:
+        l, = ax.plot([], [], [], marker=marker, linestyle=ls, color=color,
+                     linewidth=lw, markersize=4, label=label)
+        lines.append(l)
+        labels.append(label)
+        
+    # Cambiamos el orden EXCLUSIVAMENTE para la leyenda:
+    # Mostramos 'Arm Only' (índice 4) antes que 'Arm + Gripper' (índice 3)
+    order = [0, 1, 2, 4, 3, 5]
+    ordered_lines = [lines[idx] for idx in order]
+    ordered_labels = [labels[idx] for idx in order]
+    
+    ax.legend(ordered_lines, ordered_labels, fontsize=9, loc='upper right')
+    return lines
 
 
 def update_lines(lines, pts):
-    # Actualiza sólo la silueta elevada
-    arr = pts['robot_final_elevado']
-    lines[0].set_data(arr[:, 0], arr[:, 1])
-    lines[0].set_3d_properties(arr[:, 2])
+    # El orden debe coincidir con la lista 'styles' original (orden de dibujo)
+    names = ['humano_real', 'humano_falso', 'robot_inicial', 'robot_final_con_gripper', 'robot_final_sin_gripper', 'robot_final_elevado']
+    for line, name in zip(lines, names):
+        arr = pts[name]
+        line.set_data(arr[:, 0], arr[:, 1])
+        line.set_3d_properties(arr[:, 2])
 
 
 # ── Main ────────────────────────────────────────────────────────────────────
 if __name__ == '__main__':
-    fechas_grabacion = {"8-abr-2026": range(1, 16), "4-may-2026": range(1, 86)}
+    fechas_grabacion = {"session_20260408": range(1, 16), "session_20260504": range(1, 86)}
     trayectorias = ["picking", "displacing", "placing"]
     for fecha, versions in fechas_grabacion.items():
         for i in versions:
             for traj in trayectorias:
-                script_dir = f"dataset_processing/Inverse_Kinematics_Opensim/Segmented_Trajectory/IK_segmented_trajectory_csv_transformed/{fecha}/V{i}"
+                script_dir = f"dataset_processing/opensim_ik/segmented_trajectories/cartesian_transformed/{fecha}/v{i:02d}"
                 archivo_csv = os.path.join(script_dir, f'{traj}.csv')
-                file_name = f'{fecha}/V{i}/{traj}.csv'
+                file_name = f'{fecha}/v{i:02d}/{traj}.csv'
 
                 if not os.path.exists(archivo_csv):
                     print(f"⚠️ Aviso: Se salta {file_name} porque no existe en origen ({archivo_csv})")
@@ -156,55 +200,60 @@ if __name__ == '__main__':
                 data = load_data(archivo_csv)
 
                 fig = plt.figure(figsize=(8, 8))
-                
-                # Para un fondo totalmente transparente
-                fig.patch.set_alpha(0.0)
 
-                # Creamos el subplot 3D
                 ax2 = fig.add_subplot(projection='3d')
-                setup_ax(ax2)
+                setup_ax(ax2, '3D Workspace')
 
-                # Ajustamos los márgenes para que no haya espacio en blanco alrededor de la imagen
-                fig.subplots_adjust(left=0, right=1, bottom=0, top=1)
-                
-                print(f"Generando imagen de trayectoria para {file_name}...")
-                
-                num_frames = len(data)
-                min_alpha = 0.05
-                max_alpha = 1.0
+                lines_orig = make_lines(ax2)
 
-                # Para evitar demasiada saturación y lograr el efecto estroboscópico, 
-                # dibujamos un máximo de ~30-40 siluetas a lo largo de la trayectoria.
-                step = max(1, num_frames // 35) 
-                
-                for idx in range(0, num_frames, step):
-                    # Nos aseguramos de que el último frame siempre se dibuje
-                    is_last = (idx >= num_frames - step)
-                    if is_last:
-                        idx = num_frames - 1
+                def animate(i):
+                    _, pts_orig = get_points_for_frame(data[i])
+                    update_lines(lines_orig, pts_orig)
+                    return lines_orig
 
-                    pts_orig = get_points_for_frame(data[idx])
-                    arr = pts_orig['robot_final_elevado']
-                    
-                    # La opacidad (alpha) depende de lo cerca que estemos del frame final
-                    alpha = min_alpha + (max_alpha - min_alpha) * (idx / max(1, num_frames - 1))
-                    
-                    # Hacemos la silueta final un poco más gruesa para que destaque
-                    lw = 3.0 if idx == num_frames - 1 else 1.5
-                    
-                    ax2.plot(arr[:, 0], arr[:, 1], arr[:, 2], 
-                             marker='p', linestyle='-', color='magenta', 
-                             linewidth=lw, alpha=alpha, markersize=4)
-                             
-                    if is_last:
-                        break
-
-                # Respetamos la ruta de guardado original
-                graphs_dir = f"graphs/{fecha}/V{i}"
+                fig.subplots_adjust(left=0.02, right=0.98, bottom=0.02, top=0.98)
+                print("Generando animación GIF...")
+                ani = animation.FuncAnimation(fig, animate, frames=len(data), interval=50, blit=False)
+                graphs_dir = f"generated_figures/sessions/{fecha}/v{i:02d}"
                 os.makedirs(graphs_dir, exist_ok=True)
 
-                out = os.path.join(graphs_dir, f'single_silhouette_{traj}_motion.png')
-                plt.savefig(out, transparent=True, bbox_inches='tight', pad_inches=0, dpi=300)
-                print(f"Imagen guardada en: {out}")
+                out = os.path.join(graphs_dir, f'silhouettes_{traj}_animation.gif')
+                ani.save(out, writer='pillow', fps=20)
+                print(f"Animación guardada en: {out}")
                 
                 plt.close(fig)
+
+# # ── Main ────────────────────────────────────────────────────────────────────
+# if __name__ == '__main__':
+#     script_dir = "/home/drims/drims_ws/simulation_projects/IRL_Dataset/opensim_ik/8-abr-2026/V1"
+#     data = load_data(os.path.join(script_dir, 'calibrated_model_kinematics_trajectory_corrected.csv'))
+
+#     fig = plt.figure(figsize=(10, 8))
+
+#     # # Left: top-down view
+#     # ax1 = fig.add_subplot(121, projection='3d')
+#     # setup_ax(ax1, 'Top-Down View (XY)', azimuthal=True)
+
+#     # Right: standard 3D perspective
+#     ax2 = fig.add_subplot(projection='3d')
+#     setup_ax(ax2, '3D Workspace')
+
+#     # lines_top  = make_lines(ax1)
+#     lines_orig = make_lines(ax2)
+
+#     def animate(i):
+#         # Ambos subplots usan pts_orig (espacio 3D original des-rotado)
+#         _, pts_orig = get_points_for_frame(data[i])
+#         # update_lines(lines_top,  pts_orig)
+#         update_lines(lines_orig, pts_orig)
+#         fig.suptitle(f'Kinematic Retargeting Simulation\nFrame {i}  |  t = {data[i]["Time"]:.3f} s', fontsize=12)
+#         return lines_orig
+
+#     print("Generando animación GIF...")
+#     ani = animation.FuncAnimation(fig, animate, frames=len(data), interval=50, blit=False)
+#     graphs_dir = "/home/drims/drims_ws/simulation_projects/IRL_Dataset/Graphs/Dataset_8-abril-2025 - V1"
+#     os.makedirs(graphs_dir, exist_ok=True)
+
+#     out = os.path.join(graphs_dir, 'silhouettes_animation.gif')
+#     ani.save(out, writer='pillow', fps=20)
+#     print(f"Animación guardada en: {out}")

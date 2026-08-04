@@ -9,15 +9,15 @@ def load_data(filepath):
         return [{k: float(v) for k, v in row.items()} for row in csv.DictReader(f)]
 
 def get_points_for_frame(frame):
-    """Extrae los puntos del humano real para un frame."""
+    """Extrae los puntos del humano virtual para un frame."""
     P = np.zeros(3)
 
-    H_real = np.array([frame['hombro_x'], frame['hombro_y'], frame['hombro_z']])
-    W      = np.array([frame['muñeca_x'], frame['muñeca_y'], frame['muñeca_z']])
-    TCP    = np.array([frame['tcp_x'],    frame['tcp_y'],    frame['tcp_z']])
+    H_falso_rot = np.array([frame['hombro_falso_rotado_x'],  frame['hombro_falso_rotado_y'],  frame['hombro_falso_rotado_z']])
+    W           = np.array([frame['muñeca_x'],               frame['muñeca_y'],               frame['muñeca_z']])
+    TCP_rot     = np.array([frame['tcp_rotado_x'],           frame['tcp_rotado_y'],           frame['tcp_rotado_z']])
 
     return {
-        'humano_real': np.vstack([P, H_real, W, TCP])
+        'humano_virtual': np.vstack([P, H_falso_rot, W, TCP_rot])
     }
 
 def setup_ax(ax):
@@ -26,14 +26,14 @@ def setup_ax(ax):
 
 # ── Main ────────────────────────────────────────────────────────────────────
 if __name__ == '__main__':
-    fechas_grabacion = {"8-abr-2026": range(1, 16), "4-may-2026": range(1, 86)}
+    fechas_grabacion = {"session_20260408": range(1, 16), "session_20260504": range(1, 86)}
     trayectorias = ["picking", "displacing", "placing"]
     for fecha, versions in fechas_grabacion.items():
         for i in versions:
             for traj in trayectorias:
-                script_dir = f"dataset_processing/Inverse_Kinematics_Opensim/Segmented_Trajectory/IK_segmented_trajectory_csv_transformed/{fecha}/V{i}"
+                script_dir = f"dataset_processing/opensim_ik/segmented_trajectories/cartesian_transformed/{fecha}/v{i:02d}"
                 archivo_csv = os.path.join(script_dir, f'{traj}.csv')
-                file_name = f'{fecha}/V{i}/{traj}.csv'
+                file_name = f'{fecha}/v{i:02d}/{traj}.csv'
 
                 if not os.path.exists(archivo_csv):
                     print(f"⚠️ Aviso: Se salta {file_name} porque no existe en origen ({archivo_csv})")
@@ -43,53 +43,44 @@ if __name__ == '__main__':
 
                 fig = plt.figure(figsize=(8, 8))
                 
-                # Para un fondo totalmente transparente
                 fig.patch.set_alpha(0.0)
 
-                # Creamos el subplot 3D
                 ax2 = fig.add_subplot(projection='3d')
                 setup_ax(ax2)
 
-                # Ajustamos los márgenes para que no haya espacio en blanco alrededor de la imagen
                 fig.subplots_adjust(left=0, right=1, bottom=0, top=1)
                 
-                print(f"Generando imagen de trayectoria (humano real) para {file_name}...")
+                print(f"Generando imagen de trayectoria (humano virtual) para {file_name}...")
                 
                 num_frames = len(data)
                 min_alpha = 0.05
                 max_alpha = 1.0
 
-                # Para evitar demasiada saturación y lograr el efecto estroboscópico, 
-                # dibujamos un máximo de ~30-40 siluetas a lo largo de la trayectoria.
                 step = max(1, num_frames // 35) 
                 
                 for idx in range(0, num_frames, step):
-                    # Nos aseguramos de que el último frame siempre se dibuje
                     is_last = (idx >= num_frames - step)
                     if is_last:
                         idx = num_frames - 1
 
                     pts = get_points_for_frame(data[idx])
-                    arr = pts['humano_real']
+                    arr = pts['humano_virtual']
                     
-                    # La opacidad (alpha) depende de lo cerca que estemos del frame final
                     alpha = min_alpha + (max_alpha - min_alpha) * (idx / max(1, num_frames - 1))
                     
-                    # Hacemos la silueta final un poco más gruesa para que destaque
                     lw = 3.0 if idx == num_frames - 1 else 1.5
                     
                     ax2.plot(arr[:, 0], arr[:, 1], arr[:, 2], 
-                             marker='o', linestyle='-', color='darkorange', 
+                             marker='s', linestyle='-', color='cornflowerblue', 
                              linewidth=lw, alpha=alpha, markersize=4)
                              
                     if is_last:
                         break
 
-                # Respetamos la ruta de guardado original
-                graphs_dir = f"graphs/{fecha}/V{i}"
+                graphs_dir = f"generated_figures/sessions/{fecha}/v{i:02d}"
                 os.makedirs(graphs_dir, exist_ok=True)
 
-                out = os.path.join(graphs_dir, f'single_real_human_{traj}_motion.png')
+                out = os.path.join(graphs_dir, f'single_virtual_human_{traj}_motion.png')
                 plt.savefig(out, transparent=True, bbox_inches='tight', pad_inches=0, dpi=300)
                 print(f"Imagen guardada en: {out}")
                 
