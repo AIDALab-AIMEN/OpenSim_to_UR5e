@@ -198,7 +198,7 @@ if __name__ == '__main__':
                 fig.subplots_adjust(left=0.02, right=0.98, bottom=0.02, top=0.98)
                 print(f"Generating GIF animation for {session}/{v_dir}/{traj}...")
                 ani = animation.FuncAnimation(fig, animate, frames=len(data), interval=50, blit=False)
-                graphs_dir = f"generated_figures/sessions/{session}/{v_dir}"
+                graphs_dir = f"generated_figures/sessions/{session}/{v_dir}/skeleton_silhouettes/{traj}"
                 os.makedirs(graphs_dir, exist_ok=True)
 
                 out = os.path.join(graphs_dir, f'silhouettes_{traj}_animation.gif')

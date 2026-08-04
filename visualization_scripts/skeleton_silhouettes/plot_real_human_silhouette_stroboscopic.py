@@ -75,7 +75,7 @@ if __name__ == '__main__':
                     if is_last:
                         break
 
-                graphs_dir = f"generated_figures/sessions/{session}/{v_dir}"
+                graphs_dir = f"generated_figures/sessions/{session}/{v_dir}/skeleton_silhouettes/{traj}"
                 os.makedirs(graphs_dir, exist_ok=True)
 
                 out = os.path.join(graphs_dir, f'single_real_human_{traj}_stroboscopic.png')

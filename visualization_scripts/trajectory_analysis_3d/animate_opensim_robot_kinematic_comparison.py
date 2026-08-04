@@ -79,7 +79,7 @@ for session, trial_versions in recording_sessions.items():
             fps = num_frames / total_time if total_time > 0 else 20
 
             anim = FuncAnimation(fig, animate, frames=len(df), interval=1000/fps, blit=False, repeat=True)
-            out_dir = f'generated_figures/sessions/{session}/{v_dir}'
+            out_dir = f'generated_figures/sessions/{session}/{v_dir}/trajectory_analysis_3d/{part}'
             os.makedirs(out_dir, exist_ok=True)
             anim.save(f'{out_dir}/trajectory_{part}.gif', writer=PillowWriter(fps=fps))
             print(f"GIF saved to '{out_dir}/trajectory_{part}.gif'")

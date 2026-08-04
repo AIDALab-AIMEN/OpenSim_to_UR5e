@@ -173,7 +173,10 @@ if __name__ == "__main__":
         for date_dict in dates:
             for date_str, versions in date_dict.items():
                 print(f"--- Generating 3D point cloud analysis for: {mov} ({date_str}) ---")
-                os.makedirs(os.path.join(output_dir, date_str), exist_ok=True)
+                side = "left" if date_dict[date_str][0] % 2 == 0 else "right"
+                arm_dir = "left_arm" if side == "left" else "right_arm"
+                target_out_dir = os.path.join(output_dir, date_str, mov, arm_dir)
+                os.makedirs(target_out_dir, exist_ok=True)
                 joint_data = generate_movement_analysis(os.path.join(base_dir, date_str), versions, mov)
                 
                 fig = plt.figure(figsize=(12, 10))
@@ -181,26 +184,24 @@ if __name__ == "__main__":
                 ax.set_title(f'Mean Trajectory and Bounding Envelope - {mov.capitalize()}')
                 
                 mean_trajectories = plot_trajectory_analysis(ax, joint_data)
-                
-                side = "left" if date_dict[date_str][0] % 2 == 0 else "right"
 
-                output_plot = os.path.join(output_dir, f"{date_str}/{mov}_{side}_trajectory_analysis.png")
+                output_plot = os.path.join(target_out_dir, f"{mov}_{side}_trajectory_analysis.png")
                 plt.savefig(output_plot, dpi=300, bbox_inches='tight')
                 print(f"  -> Plot saved to {output_plot}")
                 
                 for angle in [0, 90]:
                     ax.view_init(elev=20, azim=angle)
-                    rotated_path = os.path.join(output_dir, f"{date_str}/{mov}_{side}_trajectory_analysis_angle_{angle}.png")
+                    rotated_path = os.path.join(target_out_dir, f"{mov}_{side}_trajectory_analysis_angle_{angle}.png")
                     plt.savefig(rotated_path, dpi=300, bbox_inches='tight')
                     print(f"  -> Azimuth view {angle}° saved to {rotated_path}")
                 
                 ax.view_init(elev=90, azim=0)
-                top_path = os.path.join(output_dir, f"{date_str}/{mov}_{side}_trajectory_analysis_top.png")
+                top_path = os.path.join(target_out_dir, f"{mov}_{side}_trajectory_analysis_top.png")
                 plt.savefig(top_path, dpi=300, bbox_inches='tight')
                 print(f"  -> Top view saved to {top_path}")
                 
                 plt.close()
                 
                 if mean_trajectories:
-                    gif_path = os.path.join(output_dir, f"{date_str}/{mov}_{side}_trajectory_mean_animation.gif")
+                    gif_path = os.path.join(target_out_dir, f"{mov}_{side}_trajectory_mean_animation.gif")
                     generate_mean_trajectory_gif(mean_trajectories, gif_path, mov)

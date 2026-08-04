@@ -38,7 +38,7 @@ for session, trial_versions in recording_sessions.items():
         ax.legend()
         ax.grid(True)
 
-        out_dir = f"generated_figures/sessions/{session}/{v_dir}"
+        out_dir = f"generated_figures/sessions/{session}/{v_dir}/trajectory_analysis_3d/full_trajectory"
         os.makedirs(out_dir, exist_ok=True)
 
         plt.savefig(f'{out_dir}/trajectories_3d.png', dpi=150, bbox_inches='tight')

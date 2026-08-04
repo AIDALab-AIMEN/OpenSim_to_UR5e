@@ -44,7 +44,7 @@ for session, trial_versions in recording_sessions.items():
             height=800
         )
 
-        out_dir = f"generated_figures/sessions/{session}/{v_dir}"
+        out_dir = f"generated_figures/sessions/{session}/{v_dir}/trajectory_analysis_3d/full_trajectory"
         os.makedirs(out_dir, exist_ok=True)
             
         fig.write_html(f"{out_dir}/interactive_3d_trajectories.html")

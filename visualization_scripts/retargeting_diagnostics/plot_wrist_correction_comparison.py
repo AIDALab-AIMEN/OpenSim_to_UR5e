@@ -267,13 +267,15 @@ if __name__ == '__main__':
     for session, trial_versions in recording_sessions.items():
         for idx in trial_versions:
             v_dir = f"v{idx:02d}"
-            file_names = ["displacing.csv", "picking.csv", "placing.csv"]
             for file_name in file_names:
+                traj_name = file_name.replace('.csv', '')
+                target_out_dir = os.path.join(output_dir, session, v_dir, traj_name)
+                os.makedirs(target_out_dir, exist_ok=True)
                 ruta = os.path.join(base_dir, session, v_dir, file_name)
                 if not os.path.exists(ruta):
                     continue
                 traj_name = file_name.replace('.csv', '')
                 out_name_wrist = f"{traj_name}_{v_dir}_{session}_wrist.png"
-                out_path_wrist = os.path.join(output_dir, out_name_wrist)
+                out_path_wrist = os.path.join(target_out_dir, out_name_wrist)
                 print(f"Generating wrist comparison plot for {traj_name} {v_dir} {session}...")
                 generate_comparison_graphs(ruta, out_path_wrist)
