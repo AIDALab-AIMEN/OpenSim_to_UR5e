@@ -1,0 +1,14 @@
+<!DOCTYPE FilterScript>
+<FilterScript>
+ <filter name="Simplification: Quadric Edge Collapse Decimation">
+  <Param type="RichBool"  name="PreserveBoundary"        value="true"/>
+  <Param type="RichBool"  name="PreserveNormal"          value="true"/>
+  <Param type="RichBool"  name="PreserveTopology"        value="false"/>
+  <Param type="RichBool"  name="OptimalPlacement"        value="true"/>
+  <Param type="RichBool"  name="PlanarSimplification"    value="false"/>
+  <Param type="RichBool"  name="PostSmooth"              value="true"/>
+  <Param type="RichFloat" name="QualityThr"              value="1"/>
+  <Param type="RichInt"   name="TargetFaceNum"           value="80000"/>
+ </filter>
+</FilterScript>
+

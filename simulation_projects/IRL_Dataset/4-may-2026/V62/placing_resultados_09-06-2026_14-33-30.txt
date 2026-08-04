@@ -1,0 +1,26 @@
+=== MEJORES PESOS ===
+w_codo: 3.9250
+w_w1: 3.1149
+w_tcp: 18.3029
+w_reg: 0.4547
+Mejor Loss: 36.3466
+
+=== METRICAS BIOMECÁNICAS (Robot vs Humano) ===
+Delta SPARC: 0.0215
+Delta LDLJ:  0.0043
+Delta Picos: 0.0
+Error Perfil L2: 0.0054
+SPARC Articular: -8.5789
+Ley de Potencias 2/3 (Pendiente observada): 0.4424 (R^2 = 0.5570)
+  *(El objetivo biomecánico ideal es ~0.333)*
+
+=== ERRORES MEDIOS (mm) ===
+Hombro:   0.000 mm
+Codo:     38.360 mm
+Muñeca 1: 40.419 mm
+Muñeca 2: 43.122 mm
+Muñeca 3: 44.637 mm
+TCP/Brida:8.271 mm
+
+=== FECHA Y HORA DE EJECUCIÓN ===
+09-06-2026_14:33:30

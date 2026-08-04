@@ -1,0 +1,233 @@
+import os
+import argparse
+import numpy as np
+import mujoco
+from stable_baselines3 import PPO
+from PIL import Image
+
+from ur5e_rl_env import Ur5eRLEnv
+from train_irl_imitation import RandomTargetWrapper
+from trajectory_dataset import load_expert_trajectories
+
+def composite_frame(final_rgba, img, bg_img, alpha):
+    """Mezcla el nuevo frame con la imagen final usando alpha blending sobre las partes que no son fondo."""
+    diff = np.abs(img.astype(int) - bg_img.astype(int))
+    mask = np.any(diff > 5, axis=-1)
+    
+    src_rgb = img[mask].astype(np.float32)
+    src_a = alpha
+    
+    dst_rgb = final_rgba[mask, :3]
+    dst_a = final_rgba[mask, 3] / 255.0
+    
+    out_a = src_a + dst_a * (1 - src_a)
+    valid = out_a > 0
+    
+    out_rgb = np.zeros_like(src_rgb)
+    out_rgb[valid] = (src_rgb[valid] * src_a + dst_rgb[valid] * dst_a[valid, np.newaxis] * (1 - src_a)) / out_a[valid, np.newaxis]
+    
+    final_rgba[mask, :3] = out_rgb
+    final_rgba[mask, 3] = out_a * 255.0
+    return final_rgba
+
+def generate_stroboscopic_image(model, data, renderer, qpos_history, out_path, min_alpha=0.1, max_alpha=1.0):
+    """
+    Toma un historial de qpos (estados de articulaciones) y genera la imagen estroboscópica
+    utilizando el motor nativo de MuJoCo, ocultando la mesa vacía y el suelo.
+    """
+    print(f"Generando imagen estroboscópica a partir de {len(qpos_history)} pasos...")
+    
+    # ---------------------------------------------------------
+    # 0. CONFIGURACIÓN INICIAL DEL ENTORNO
+    # ---------------------------------------------------------
+    mujoco.mj_forward(model, data)
+
+    # Ocultar el suelo y la mesa vacía permanentemente
+    for i in range(model.ngeom):
+        # 1. Ocultar suelo
+        name = mujoco.mj_id2name(model, mujoco.mjtObj.mjOBJ_GEOM, i)
+        if name and "floor" in name.lower():
+            model.geom_rgba[i][3] = 0.0
+            
+        # 2. Ocultar mesa vacía (usando la malla 'table' y posición X global)
+        mesh_id = model.geom_dataid[i]
+        if mesh_id != -1:
+            mesh_name = mujoco.mj_id2name(model, mujoco.mjtObj.mjOBJ_MESH, mesh_id)
+            if mesh_name and "table" in mesh_name.lower():
+                pos_x = data.geom_xpos[i][0]
+                # La mesa del robot está en -0.24, la vacía en -1.88
+                if pos_x < -1.0:
+                    model.geom_rgba[i][3] = 0.0
+
+    # Desactivar skybox y sombras
+    options = mujoco.MjvOption()
+    options.flags[mujoco.mjtRndFlag.mjRND_SKYBOX] = 0
+    options.flags[mujoco.mjtRndFlag.mjRND_SHADOW] = 0
+
+    num_steps = len(qpos_history)
+    step_size = max(1, num_steps // 35)
+
+    # Guardar opacidades originales para restaurarlas luego
+    original_alphas = [model.geom_rgba[i][3] for i in range(model.ngeom)]
+
+    # ---------------------------------------------------------
+    # 1. CAPTURAR FONDOS (Vacío absoluto y Entorno Base)
+    # ---------------------------------------------------------
+    # 1A. Vacío absoluto
+    for i in range(model.ngeom): model.geom_rgba[i][3] = 0.0
+    renderer.update_scene(data, scene_option=options)
+    bg_img_empty = renderer.render()
+
+    # 1B. Entorno base (mesa del robot y cinta transportadora, sin robot)
+    for i in range(model.ngeom):
+        body_id = model.geom_bodyid[i]
+        body_name = mujoco.mj_id2name(model, mujoco.mjtObj.mjOBJ_BODY, body_id)
+        
+        is_robot = False
+        if body_name:
+            name_low = body_name.lower()
+            if any(x in name_low for x in ["base", "shoulder", "arm", "wrist", "gripper", "finger", "dado"]):
+                is_robot = True
+                
+        if not is_robot:
+            model.geom_rgba[i][3] = original_alphas[i]
+            
+    renderer.update_scene(data, scene_option=options)
+    bg_img_env = renderer.render()
+
+    # Máscara de lo que es entorno (mesa + cinta) vs el fondo vacío
+    diff_env = np.abs(bg_img_env.astype(int) - bg_img_empty.astype(int))
+    mask_env = np.any(diff_env > 5, axis=-1)
+
+    # ---------------------------------------------------------
+    # 2. GENERAR IMAGEN DEL ROBOT (MOTION TRAIL)
+    # ---------------------------------------------------------
+    # Restaurar opacidad de todo (excepto suelo/mesa vacía que se ocultaron en original_alphas)
+    for i in range(model.ngeom):
+        model.geom_rgba[i][3] = original_alphas[i]
+    
+    # Inicializamos la imagen final con el entorno base
+    final_rgba_robot = np.zeros((1080, 1920, 4), dtype=np.float32)
+    final_rgba_robot[mask_env, :3] = bg_img_env[mask_env]
+    final_rgba_robot[mask_env, 3] = 255.0
+
+    for i in range(0, num_steps, step_size):
+        is_last = (i >= num_steps - step_size)
+        idx = num_steps - 1 if is_last else i
+            
+        # Asignar los qpos guardados
+        data.qpos[:] = qpos_history[idx]
+        mujoco.mj_forward(model, data)
+        
+        renderer.update_scene(data, scene_option=options)
+        
+        img = renderer.render()
+        alpha = min_alpha + (max_alpha - min_alpha) * (idx / max(1, num_steps - 1))
+        
+        # Mezclamos usando bg_img_env como referencia para sacar solo el robot
+        final_rgba_robot = composite_frame(final_rgba_robot, img, bg_img_env, alpha)
+        
+        if is_last: break
+
+    # Guardar resultado
+    final_rgba_robot_uint8 = np.clip(final_rgba_robot, 0, 255).astype(np.uint8)
+    Image.fromarray(final_rgba_robot_uint8).save(out_path)
+    print(f"✓ Imagen estroboscópica guardada en: {out_path}")
+
+def main():
+    parser = argparse.ArgumentParser(description="Simula una política y genera una imagen estroboscópica nativa en MuJoCo.")
+    parser.add_argument("--policy", type=str, required=True, help="Ruta al modelo .zip de la política")
+    parser.add_argument("--phase", type=str, default="displacing", choices=['picking', 'displacing', 'placing'])
+    parser.add_argument("--output", type=str, default=None, help="Ruta para guardar la imagen PNG resultante")
+    parser.add_argument("--demo_csv", type=str, default=None, help="Ruta a un CSV específico para replicar exactamente su inicio y fin")
+    parser.add_argument("--base_offset", type=float, default=0.0, help="Offset a añadir a la base (q0) en grados (ej. 90 o -90)")
+    args = parser.parse_args()
+
+    print(f"Cargando modelo: {args.policy}")
+    
+    # 1. Cargar datos expertos para inicio
+    if args.demo_csv:
+        csv_pattern = args.demo_csv
+        print(f"Forzando configuración inicial y objetivo para replicar: {args.demo_csv}")
+    else:
+        base_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../IRL_Final_Dataset/")
+        csv_pattern = os.path.join(base_dir, "**", f"{args.phase}_*.csv")
+    
+    trajectories = load_expert_trajectories(csv_pattern)
+    expert_initials = []
+    
+    offset_rad = np.radians(args.base_offset)
+    
+    if trajectories:
+        for traj in trajectories:
+            if isinstance(traj, dict):
+                obs_0 = traj["obs"][0]
+            else:
+                obs_0 = traj.obs[0]
+                
+            init_qpos = obs_0[:6].copy()
+            init_qpos[0] += offset_rad
+            
+            expert_initials.append({
+                "initial_qpos": init_qpos,
+                "initial_tcp": obs_0[6:9],
+                "target_tcp": obs_0[9:12]
+            })
+    
+    # 2. Configurar el entorno (sin renderizar en pantalla)
+    model_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "right_ur5e_gripper_2fg7.xml")
+    env = Ur5eRLEnv(model_path=model_path, action_mode="velocity", dt=0.01, render=False, terminate_on_collision=False)
+    if expert_initials:
+        env = RandomTargetWrapper(env, expert_initials)
+
+    # 3. Cargar el agente
+    try:
+        model = PPO.load(args.policy)
+    except Exception as e:
+        print(f"Error al cargar el modelo {args.policy}: {e}")
+        return
+
+    # Inicializar el renderizador offline en alta resolución
+    try:
+        renderer = mujoco.Renderer(env.unwrapped.model, height=1080, width=1920)
+    except Exception as e:
+        print(f"Error: No se pudo iniciar el renderizador de MuJoCo: {e}")
+        return
+
+    # 4. Bucle de simulación para 1 episodio
+    print("\n--- Simulando 1 episodio para capturar la trayectoria ---")
+    obs, _ = env.reset()
+    done = False
+    truncated = False
+    
+    qpos_history = []
+    
+    while not (done or truncated):
+        # Guardar estado articular
+        qpos_history.append(env.unwrapped.data.qpos.copy())
+        
+        # El agente decide qué movimiento hacer
+        action, _states = model.predict(obs, deterministic=True)
+        obs, reward, done, truncated, info = env.step(action)
+
+    # Guardar el estado final también
+    qpos_history.append(env.unwrapped.data.qpos.copy())
+    
+    print(f"Episodio finalizado. {len(qpos_history)} estados articulares capturados.")
+
+    # 5. Generar imagen estroboscópica
+    if args.output is None:
+        base_name = os.path.basename(args.policy).replace('.zip', '')
+        output_dir = os.path.dirname(args.policy)
+        args.output = os.path.join(output_dir, f"{base_name}_stroboscopic.png")
+        
+    generate_stroboscopic_image(env.unwrapped.model, env.unwrapped.data, renderer, qpos_history, args.output)
+
+    env.close()
+    try:
+        renderer.close()
+    except Exception:
+        pass
+
+if __name__ == "__main__":
+    main()
