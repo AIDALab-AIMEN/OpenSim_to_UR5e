@@ -205,7 +205,7 @@ def process_and_apply_offset():
                         version = path_parts[-2]
                         filename = path_parts[-1]
                         
-                        output_base_dir = os.path.abspath(os.path.join(SCRIPT_DIR, "../../../simulation_projects/IRL_Dataset"))
+                        output_base_dir = os.path.abspath(os.path.join(SCRIPT_DIR, "../../data/IRL_Dataset"))
                         output_dir = os.path.join(output_base_dir, fecha, version)
                         os.makedirs(output_dir, exist_ok=True)
                         output_file_path = os.path.join(output_dir, filename)

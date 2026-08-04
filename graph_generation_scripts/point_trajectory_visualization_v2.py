@@ -7,7 +7,7 @@ segments = ["picking", "displacing", "placing"]
 
 for fecha, versions in fechas.items():
     for idx in versions:
-        df = pd.read_csv(f'data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory_csv/{fecha}/V{idx}/ik_kinematics_v3.csv')
+        df = pd.read_csv(f'dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory_csv/{fecha}/V{idx}/ik_kinematics_v3.csv')
 
         # Puntos a visualizar
         puntos = {
@@ -42,10 +42,10 @@ for fecha, versions in fechas.items():
             height=800
         )
 
-        os.makedirs(f"data/graphs/{fecha}/V{idx}", exist_ok=True)
+        os.makedirs(f"graphs/{fecha}/V{idx}", exist_ok=True)
             
         # Guardar como HTML interactivo
-        fig.write_html(f"data/graphs/{fecha}/V{idx}/trayectorias_3d_interactivo.html")
+        fig.write_html(f"graphs/{fecha}/V{idx}/trayectorias_3d_interactivo.html")
         print("Archivo HTML guardado como 'trayectorias_3d_interactivo.html'")
 
         # También puedes guardar como imagen estática (requiere kaleido)

@@ -34,13 +34,13 @@ from scipy.ndimage import gaussian_filter1d
 # Paths
 # ---------------------------------------------------------------------------
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-WORKSPACE = os.path.abspath(os.path.join(SCRIPT_DIR, "../../.."))
+WORKSPACE = os.path.abspath(os.path.join(SCRIPT_DIR, "../.."))
 
 IK_BASE = os.path.join(
     WORKSPACE,
-    "data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory_csv"
+    "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory_csv"
 )
-CONFIG_PATH = os.path.join(WORKSPACE, "simulation_projects/config_real.json")
+CONFIG_PATH = os.path.join(WORKSPACE, "config_real.json")
 CSV_FILENAME = "ik_kinematics_v3.csv"
 
 SEGMENT_NAMES = ["picking", "displacing", "placing"]
@@ -78,9 +78,8 @@ def save_config(path: str, cfg: dict) -> None:
 def build_entry(csv_path: str, root: str, segments: list[tuple[float, float]]) -> dict:
     mot_path = csv_path.replace("IK_full_trajectory_csv", "IK_full_trajectory").replace(".csv", ".mot")
     rel_name = os.path.relpath(mot_path, root)
-    drims_mot_path = "/home/drims/" + rel_name
     return {
-        "ruta": drims_mot_path,
+        "ruta": rel_name,
         "nombre": rel_name,
         "segmentos": [
             {"start": s, "end": e, "name": name}

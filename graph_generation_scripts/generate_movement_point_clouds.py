@@ -171,7 +171,7 @@ def generate_mean_trajectory_gif(mean_trajectories, output_path, mov_name, num_p
 
 if __name__ == "__main__":
     current_dir = os.path.dirname(os.path.abspath(__file__))
-    base_dir = "/home/drims/data/dataset_processing/Inverse_Kinematics_Opensim/Segmented_Trajectory/IK_segmented_trajectory_csv"
+    base_dir = os.path.abspath(os.path.join(current_dir, "../dataset_processing/Inverse_Kinematics_Opensim/Segmented_Trajectory/IK_segmented_trajectory_csv"))
     
     abr_8_pares = [i for i in range(1, 16) if i%2 == 0]
     abr_8_impares = [i for i in range(1, 16) if i%2 == 1]
@@ -183,7 +183,7 @@ if __name__ == "__main__":
     fechas_impares = {"8-abr-2026": abr_8_impares, "4-may-2026": may_4_impares}
     fechas = [fechas_pares, fechas_impares]
 
-    output_dir = "/home/drims/data/graphs/PointClouds"
+    output_dir = os.path.abspath(os.path.join(current_dir, "../graphs/PointClouds"))
     os.makedirs(output_dir, exist_ok=True)
     
     movements = ['displacing', 'picking', 'placing']

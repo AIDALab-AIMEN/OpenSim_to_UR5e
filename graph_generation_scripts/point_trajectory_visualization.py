@@ -11,7 +11,7 @@ segments = ["picking", "displacing", "placing"]
 for fecha, versions in fechas.items():
     for idx in versions:
         # Cargar datos
-        df = pd.read_csv(f'data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory_csv/{fecha}/V{idx}/ik_kinematics_v3.csv')
+        df = pd.read_csv(f'dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory_csv/{fecha}/V{idx}/ik_kinematics_v3.csv')
 
         # Crear figura 3D
         fig = plt.figure(figsize=(14, 10))
@@ -47,16 +47,16 @@ for fecha, versions in fechas.items():
         ax.legend()
         ax.grid(True)
 
-        os.makedirs(f"data/graphs/{fecha}/V{idx}", exist_ok=True)
+        os.makedirs(f"graphs/{fecha}/V{idx}", exist_ok=True)
 
         # Guardar como imagen
-        plt.savefig(f'data/graphs/{fecha}/V{idx}/trayectorias_3d.png', dpi=150, bbox_inches='tight')
+        plt.savefig(f'graphs/{fecha}/V{idx}/trayectorias_3d.png', dpi=150, bbox_inches='tight')
         print("Imagen guardada como 'trayectorias_3d.png'")
 
         # También puedes guardar diferentes vistas
         for angle in [0, 90]:
             ax.view_init(elev=20, azim=angle)
-            plt.savefig(f'data/graphs/{fecha}/V{idx}/trayectorias_3d_angulo_{angle}.png', dpi=150, bbox_inches='tight')
+            plt.savefig(f'graphs/{fecha}/V{idx}/trayectorias_3d_angulo_{angle}.png', dpi=150, bbox_inches='tight')
             print(f"Guardada vista desde ángulo {angle}°")
 
         plt.close()

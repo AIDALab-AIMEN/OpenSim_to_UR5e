@@ -1,9 +1,9 @@
 {
-    "carpeta_raiz": "/home/drims/data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory",
+    "carpeta_raiz": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory",
     "archivos": [
         {
-            "ruta": "/home/drims/data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V1/ik_kinematics_v3.mot",
-            "nombre": "data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V1/ik_kinematics_v3.mot",
+            "ruta": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V1/ik_kinematics_v3.mot",
+            "nombre": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V1/ik_kinematics_v3.mot",
             "segmentos": [
                 {
                     "start": 7.81,
@@ -23,8 +23,8 @@
             ]
         },
         {
-            "ruta": "/home/drims/data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V10/ik_kinematics_v3.mot",
-            "nombre": "data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V10/ik_kinematics_v3.mot",
+            "ruta": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V10/ik_kinematics_v3.mot",
+            "nombre": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V10/ik_kinematics_v3.mot",
             "segmentos": [
                 {
                     "start": 8.69,
@@ -44,8 +44,8 @@
             ]
         },
         {
-            "ruta": "/home/drims/data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V11/ik_kinematics_v3.mot",
-            "nombre": "data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V11/ik_kinematics_v3.mot",
+            "ruta": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V11/ik_kinematics_v3.mot",
+            "nombre": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V11/ik_kinematics_v3.mot",
             "segmentos": [
                 {
                     "start": 7.8,
@@ -65,8 +65,8 @@
             ]
         },
         {
-            "ruta": "/home/drims/data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V12/ik_kinematics_v3.mot",
-            "nombre": "data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V12/ik_kinematics_v3.mot",
+            "ruta": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V12/ik_kinematics_v3.mot",
+            "nombre": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V12/ik_kinematics_v3.mot",
             "segmentos": [
                 {
                     "start": 7.07,
@@ -86,8 +86,8 @@
             ]
         },
         {
-            "ruta": "/home/drims/data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V13/ik_kinematics_v3.mot",
-            "nombre": "data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V13/ik_kinematics_v3.mot",
+            "ruta": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V13/ik_kinematics_v3.mot",
+            "nombre": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V13/ik_kinematics_v3.mot",
             "segmentos": [
                 {
                     "start": 10.04,
@@ -107,8 +107,8 @@
             ]
         },
         {
-            "ruta": "/home/drims/data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V14/ik_kinematics_v3.mot",
-            "nombre": "data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V14/ik_kinematics_v3.mot",
+            "ruta": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V14/ik_kinematics_v3.mot",
+            "nombre": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V14/ik_kinematics_v3.mot",
             "segmentos": [
                 {
                     "start": 7.07,
@@ -128,8 +128,8 @@
             ]
         },
         {
-            "ruta": "/home/drims/data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V15/ik_kinematics_v3.mot",
-            "nombre": "data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V15/ik_kinematics_v3.mot",
+            "ruta": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V15/ik_kinematics_v3.mot",
+            "nombre": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V15/ik_kinematics_v3.mot",
             "segmentos": [
                 {
                     "start": 7.13,
@@ -149,8 +149,8 @@
             ]
         },
         {
-            "ruta": "/home/drims/data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V16/ik_kinematics_v3.mot",
-            "nombre": "data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V16/ik_kinematics_v3.mot",
+            "ruta": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V16/ik_kinematics_v3.mot",
+            "nombre": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V16/ik_kinematics_v3.mot",
             "segmentos": [
                 {
                     "start": 6.88,
@@ -170,8 +170,8 @@
             ]
         },
         {
-            "ruta": "/home/drims/data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V17/ik_kinematics_v3.mot",
-            "nombre": "data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V17/ik_kinematics_v3.mot",
+            "ruta": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V17/ik_kinematics_v3.mot",
+            "nombre": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V17/ik_kinematics_v3.mot",
             "segmentos": [
                 {
                     "start": 6.48,
@@ -191,8 +191,8 @@
             ]
         },
         {
-            "ruta": "/home/drims/data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V18/ik_kinematics_v3.mot",
-            "nombre": "data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V18/ik_kinematics_v3.mot",
+            "ruta": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V18/ik_kinematics_v3.mot",
+            "nombre": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V18/ik_kinematics_v3.mot",
             "segmentos": [
                 {
                     "start": 6.06,
@@ -212,8 +212,8 @@
             ]
         },
         {
-            "ruta": "/home/drims/data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V19/ik_kinematics_v3.mot",
-            "nombre": "data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V19/ik_kinematics_v3.mot",
+            "ruta": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V19/ik_kinematics_v3.mot",
+            "nombre": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V19/ik_kinematics_v3.mot",
             "segmentos": [
                 {
                     "start": 8.31,
@@ -233,8 +233,8 @@
             ]
         },
         {
-            "ruta": "/home/drims/data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V2/ik_kinematics_v3.mot",
-            "nombre": "data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V2/ik_kinematics_v3.mot",
+            "ruta": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V2/ik_kinematics_v3.mot",
+            "nombre": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V2/ik_kinematics_v3.mot",
             "segmentos": [
                 {
                     "start": 5.69,
@@ -254,8 +254,8 @@
             ]
         },
         {
-            "ruta": "/home/drims/data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V20/ik_kinematics_v3.mot",
-            "nombre": "data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V20/ik_kinematics_v3.mot",
+            "ruta": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V20/ik_kinematics_v3.mot",
+            "nombre": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V20/ik_kinematics_v3.mot",
             "segmentos": [
                 {
                     "start": 8.49,
@@ -275,8 +275,8 @@
             ]
         },
         {
-            "ruta": "/home/drims/data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V21/ik_kinematics_v3.mot",
-            "nombre": "data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V21/ik_kinematics_v3.mot",
+            "ruta": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V21/ik_kinematics_v3.mot",
+            "nombre": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V21/ik_kinematics_v3.mot",
             "segmentos": [
                 {
                     "start": 8.97,
@@ -296,8 +296,8 @@
             ]
         },
         {
-            "ruta": "/home/drims/data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V22/ik_kinematics_v3.mot",
-            "nombre": "data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V22/ik_kinematics_v3.mot",
+            "ruta": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V22/ik_kinematics_v3.mot",
+            "nombre": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V22/ik_kinematics_v3.mot",
             "segmentos": [
                 {
                     "start": 6.34,
@@ -317,8 +317,8 @@
             ]
         },
         {
-            "ruta": "/home/drims/data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V23/ik_kinematics_v3.mot",
-            "nombre": "data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V23/ik_kinematics_v3.mot",
+            "ruta": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V23/ik_kinematics_v3.mot",
+            "nombre": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V23/ik_kinematics_v3.mot",
             "segmentos": [
                 {
                     "start": 7.96,
@@ -338,8 +338,8 @@
             ]
         },
         {
-            "ruta": "/home/drims/data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V24/ik_kinematics_v3.mot",
-            "nombre": "data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V24/ik_kinematics_v3.mot",
+            "ruta": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V24/ik_kinematics_v3.mot",
+            "nombre": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V24/ik_kinematics_v3.mot",
             "segmentos": [
                 {
                     "start": 6.9,
@@ -359,8 +359,8 @@
             ]
         },
         {
-            "ruta": "/home/drims/data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V25/ik_kinematics_v3.mot",
-            "nombre": "data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V25/ik_kinematics_v3.mot",
+            "ruta": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V25/ik_kinematics_v3.mot",
+            "nombre": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V25/ik_kinematics_v3.mot",
             "segmentos": [
                 {
                     "start": 7.18,
@@ -380,8 +380,8 @@
             ]
         },
         {
-            "ruta": "/home/drims/data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V26/ik_kinematics_v3.mot",
-            "nombre": "data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V26/ik_kinematics_v3.mot",
+            "ruta": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V26/ik_kinematics_v3.mot",
+            "nombre": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V26/ik_kinematics_v3.mot",
             "segmentos": [
                 {
                     "start": 7.8,
@@ -401,8 +401,8 @@
             ]
         },
         {
-            "ruta": "/home/drims/data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V27/ik_kinematics_v3.mot",
-            "nombre": "data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V27/ik_kinematics_v3.mot",
+            "ruta": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V27/ik_kinematics_v3.mot",
+            "nombre": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V27/ik_kinematics_v3.mot",
             "segmentos": [
                 {
                     "start": 6.88,
@@ -422,8 +422,8 @@
             ]
         },
         {
-            "ruta": "/home/drims/data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V28/ik_kinematics_v3.mot",
-            "nombre": "data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V28/ik_kinematics_v3.mot",
+            "ruta": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V28/ik_kinematics_v3.mot",
+            "nombre": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V28/ik_kinematics_v3.mot",
             "segmentos": [
                 {
                     "start": 8.92,
@@ -443,8 +443,8 @@
             ]
         },
         {
-            "ruta": "/home/drims/data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V29/ik_kinematics_v3.mot",
-            "nombre": "data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V29/ik_kinematics_v3.mot",
+            "ruta": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V29/ik_kinematics_v3.mot",
+            "nombre": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V29/ik_kinematics_v3.mot",
             "segmentos": [
                 {
                     "start": 8.97,
@@ -464,8 +464,8 @@
             ]
         },
         {
-            "ruta": "/home/drims/data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V3/ik_kinematics_v3.mot",
-            "nombre": "data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V3/ik_kinematics_v3.mot",
+            "ruta": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V3/ik_kinematics_v3.mot",
+            "nombre": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V3/ik_kinematics_v3.mot",
             "segmentos": [
                 {
                     "start": 7.99,
@@ -485,8 +485,8 @@
             ]
         },
         {
-            "ruta": "/home/drims/data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V31/ik_kinematics_v3.mot",
-            "nombre": "data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V31/ik_kinematics_v3.mot",
+            "ruta": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V31/ik_kinematics_v3.mot",
+            "nombre": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V31/ik_kinematics_v3.mot",
             "segmentos": [
                 {
                     "start": 7.45,
@@ -506,8 +506,8 @@
             ]
         },
         {
-            "ruta": "/home/drims/data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V32/ik_kinematics_v3.mot",
-            "nombre": "data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V32/ik_kinematics_v3.mot",
+            "ruta": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V32/ik_kinematics_v3.mot",
+            "nombre": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V32/ik_kinematics_v3.mot",
             "segmentos": [
                 {
                     "start": 10.75,
@@ -527,8 +527,8 @@
             ]
         },
         {
-            "ruta": "/home/drims/data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V33/ik_kinematics_v3.mot",
-            "nombre": "data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V33/ik_kinematics_v3.mot",
+            "ruta": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V33/ik_kinematics_v3.mot",
+            "nombre": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V33/ik_kinematics_v3.mot",
             "segmentos": [
                 {
                     "start": 9.17,
@@ -548,8 +548,8 @@
             ]
         },
         {
-            "ruta": "/home/drims/data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V34/ik_kinematics_v3.mot",
-            "nombre": "data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V34/ik_kinematics_v3.mot",
+            "ruta": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V34/ik_kinematics_v3.mot",
+            "nombre": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V34/ik_kinematics_v3.mot",
             "segmentos": [
                 {
                     "start": 8.17,
@@ -569,8 +569,8 @@
             ]
         },
         {
-            "ruta": "/home/drims/data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V35/ik_kinematics_v3.mot",
-            "nombre": "data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V35/ik_kinematics_v3.mot",
+            "ruta": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V35/ik_kinematics_v3.mot",
+            "nombre": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V35/ik_kinematics_v3.mot",
             "segmentos": [
                 {
                     "start": 8.34,
@@ -590,8 +590,8 @@
             ]
         },
         {
-            "ruta": "/home/drims/data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V36/ik_kinematics_v3.mot",
-            "nombre": "data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V36/ik_kinematics_v3.mot",
+            "ruta": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V36/ik_kinematics_v3.mot",
+            "nombre": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V36/ik_kinematics_v3.mot",
             "segmentos": [
                 {
                     "start": 7.38,
@@ -611,8 +611,8 @@
             ]
         },
         {
-            "ruta": "/home/drims/data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V37/ik_kinematics_v3.mot",
-            "nombre": "data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V37/ik_kinematics_v3.mot",
+            "ruta": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V37/ik_kinematics_v3.mot",
+            "nombre": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V37/ik_kinematics_v3.mot",
             "segmentos": [
                 {
                     "start": 8.24,
@@ -632,8 +632,8 @@
             ]
         },
         {
-            "ruta": "/home/drims/data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V38/ik_kinematics_v3.mot",
-            "nombre": "data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V38/ik_kinematics_v3.mot",
+            "ruta": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V38/ik_kinematics_v3.mot",
+            "nombre": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V38/ik_kinematics_v3.mot",
             "segmentos": [
                 {
                     "start": 8.33,
@@ -653,8 +653,8 @@
             ]
         },
         {
-            "ruta": "/home/drims/data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V4/ik_kinematics_v3.mot",
-            "nombre": "data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V4/ik_kinematics_v3.mot",
+            "ruta": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V4/ik_kinematics_v3.mot",
+            "nombre": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V4/ik_kinematics_v3.mot",
             "segmentos": [
                 {
                     "start": 8.34,
@@ -674,8 +674,8 @@
             ]
         },
         {
-            "ruta": "/home/drims/data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V40/ik_kinematics_v3.mot",
-            "nombre": "data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V40/ik_kinematics_v3.mot",
+            "ruta": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V40/ik_kinematics_v3.mot",
+            "nombre": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V40/ik_kinematics_v3.mot",
             "segmentos": [
                 {
                     "start": 9.47,
@@ -695,8 +695,8 @@
             ]
         },
         {
-            "ruta": "/home/drims/data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V41/ik_kinematics_v3.mot",
-            "nombre": "data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V41/ik_kinematics_v3.mot",
+            "ruta": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V41/ik_kinematics_v3.mot",
+            "nombre": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V41/ik_kinematics_v3.mot",
             "segmentos": [
                 {
                     "start": 9.98,
@@ -716,8 +716,8 @@
             ]
         },
         {
-            "ruta": "/home/drims/data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V42/ik_kinematics_v3.mot",
-            "nombre": "data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V42/ik_kinematics_v3.mot",
+            "ruta": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V42/ik_kinematics_v3.mot",
+            "nombre": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V42/ik_kinematics_v3.mot",
             "segmentos": [
                 {
                     "start": 6.88,
@@ -737,8 +737,8 @@
             ]
         },
         {
-            "ruta": "/home/drims/data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V43/ik_kinematics_v3.mot",
-            "nombre": "data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V43/ik_kinematics_v3.mot",
+            "ruta": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V43/ik_kinematics_v3.mot",
+            "nombre": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V43/ik_kinematics_v3.mot",
             "segmentos": [
                 {
                     "start": 7.59,
@@ -758,8 +758,8 @@
             ]
         },
         {
-            "ruta": "/home/drims/data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V44/ik_kinematics_v3.mot",
-            "nombre": "data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V44/ik_kinematics_v3.mot",
+            "ruta": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V44/ik_kinematics_v3.mot",
+            "nombre": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V44/ik_kinematics_v3.mot",
             "segmentos": [
                 {
                     "start": 8.22,
@@ -779,8 +779,8 @@
             ]
         },
         {
-            "ruta": "/home/drims/data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V45/ik_kinematics_v3.mot",
-            "nombre": "data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V45/ik_kinematics_v3.mot",
+            "ruta": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V45/ik_kinematics_v3.mot",
+            "nombre": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V45/ik_kinematics_v3.mot",
             "segmentos": [
                 {
                     "start": 7.77,
@@ -800,8 +800,8 @@
             ]
         },
         {
-            "ruta": "/home/drims/data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V46/ik_kinematics_v3.mot",
-            "nombre": "data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V46/ik_kinematics_v3.mot",
+            "ruta": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V46/ik_kinematics_v3.mot",
+            "nombre": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V46/ik_kinematics_v3.mot",
             "segmentos": [
                 {
                     "start": 9.54,
@@ -821,8 +821,8 @@
             ]
         },
         {
-            "ruta": "/home/drims/data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V47/ik_kinematics_v3.mot",
-            "nombre": "data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V47/ik_kinematics_v3.mot",
+            "ruta": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V47/ik_kinematics_v3.mot",
+            "nombre": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V47/ik_kinematics_v3.mot",
             "segmentos": [
                 {
                     "start": 7.83,
@@ -842,8 +842,8 @@
             ]
         },
         {
-            "ruta": "/home/drims/data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V48/ik_kinematics_v3.mot",
-            "nombre": "data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V48/ik_kinematics_v3.mot",
+            "ruta": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V48/ik_kinematics_v3.mot",
+            "nombre": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V48/ik_kinematics_v3.mot",
             "segmentos": [
                 {
                     "start": 6.96,
@@ -863,8 +863,8 @@
             ]
         },
         {
-            "ruta": "/home/drims/data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V49/ik_kinematics_v3.mot",
-            "nombre": "data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V49/ik_kinematics_v3.mot",
+            "ruta": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V49/ik_kinematics_v3.mot",
+            "nombre": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V49/ik_kinematics_v3.mot",
             "segmentos": [
                 {
                     "start": 6.36,
@@ -884,8 +884,8 @@
             ]
         },
         {
-            "ruta": "/home/drims/data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V5/ik_kinematics_v3.mot",
-            "nombre": "data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V5/ik_kinematics_v3.mot",
+            "ruta": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V5/ik_kinematics_v3.mot",
+            "nombre": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V5/ik_kinematics_v3.mot",
             "segmentos": [
                 {
                     "start": 8.43,
@@ -905,8 +905,8 @@
             ]
         },
         {
-            "ruta": "/home/drims/data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V50/ik_kinematics_v3.mot",
-            "nombre": "data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V50/ik_kinematics_v3.mot",
+            "ruta": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V50/ik_kinematics_v3.mot",
+            "nombre": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V50/ik_kinematics_v3.mot",
             "segmentos": [
                 {
                     "start": 6.97,
@@ -926,8 +926,8 @@
             ]
         },
         {
-            "ruta": "/home/drims/data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V51/ik_kinematics_v3.mot",
-            "nombre": "data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V51/ik_kinematics_v3.mot",
+            "ruta": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V51/ik_kinematics_v3.mot",
+            "nombre": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V51/ik_kinematics_v3.mot",
             "segmentos": [
                 {
                     "start": 10.1,
@@ -947,8 +947,8 @@
             ]
         },
         {
-            "ruta": "/home/drims/data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V52/ik_kinematics_v3.mot",
-            "nombre": "data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V52/ik_kinematics_v3.mot",
+            "ruta": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V52/ik_kinematics_v3.mot",
+            "nombre": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V52/ik_kinematics_v3.mot",
             "segmentos": [
                 {
                     "start": 8.2,
@@ -968,8 +968,8 @@
             ]
         },
         {
-            "ruta": "/home/drims/data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V53/ik_kinematics_v3.mot",
-            "nombre": "data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V53/ik_kinematics_v3.mot",
+            "ruta": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V53/ik_kinematics_v3.mot",
+            "nombre": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V53/ik_kinematics_v3.mot",
             "segmentos": [
                 {
                     "start": 7.59,
@@ -989,8 +989,8 @@
             ]
         },
         {
-            "ruta": "/home/drims/data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V54/ik_kinematics_v3.mot",
-            "nombre": "data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V54/ik_kinematics_v3.mot",
+            "ruta": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V54/ik_kinematics_v3.mot",
+            "nombre": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V54/ik_kinematics_v3.mot",
             "segmentos": [
                 {
                     "start": 8.23,
@@ -1010,8 +1010,8 @@
             ]
         },
         {
-            "ruta": "/home/drims/data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V55/ik_kinematics_v3.mot",
-            "nombre": "data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V55/ik_kinematics_v3.mot",
+            "ruta": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V55/ik_kinematics_v3.mot",
+            "nombre": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V55/ik_kinematics_v3.mot",
             "segmentos": [
                 {
                     "start": 7.58,
@@ -1031,8 +1031,8 @@
             ]
         },
         {
-            "ruta": "/home/drims/data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V56/ik_kinematics_v3.mot",
-            "nombre": "data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V56/ik_kinematics_v3.mot",
+            "ruta": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V56/ik_kinematics_v3.mot",
+            "nombre": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V56/ik_kinematics_v3.mot",
             "segmentos": [
                 {
                     "start": 9.0,
@@ -1052,8 +1052,8 @@
             ]
         },
         {
-            "ruta": "/home/drims/data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V57/ik_kinematics_v3.mot",
-            "nombre": "data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V57/ik_kinematics_v3.mot",
+            "ruta": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V57/ik_kinematics_v3.mot",
+            "nombre": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V57/ik_kinematics_v3.mot",
             "segmentos": [
                 {
                     "start": 10.45,
@@ -1073,8 +1073,8 @@
             ]
         },
         {
-            "ruta": "/home/drims/data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V58/ik_kinematics_v3.mot",
-            "nombre": "data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V58/ik_kinematics_v3.mot",
+            "ruta": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V58/ik_kinematics_v3.mot",
+            "nombre": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V58/ik_kinematics_v3.mot",
             "segmentos": [
                 {
                     "start": 6.76,
@@ -1094,8 +1094,8 @@
             ]
         },
         {
-            "ruta": "/home/drims/data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V59/ik_kinematics_v3.mot",
-            "nombre": "data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V59/ik_kinematics_v3.mot",
+            "ruta": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V59/ik_kinematics_v3.mot",
+            "nombre": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V59/ik_kinematics_v3.mot",
             "segmentos": [
                 {
                     "start": 7.43,
@@ -1115,8 +1115,8 @@
             ]
         },
         {
-            "ruta": "/home/drims/data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V6/ik_kinematics_v3.mot",
-            "nombre": "data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V6/ik_kinematics_v3.mot",
+            "ruta": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V6/ik_kinematics_v3.mot",
+            "nombre": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V6/ik_kinematics_v3.mot",
             "segmentos": [
                 {
                     "start": 7.7,
@@ -1136,8 +1136,8 @@
             ]
         },
         {
-            "ruta": "/home/drims/data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V60/ik_kinematics_v3.mot",
-            "nombre": "data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V60/ik_kinematics_v3.mot",
+            "ruta": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V60/ik_kinematics_v3.mot",
+            "nombre": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V60/ik_kinematics_v3.mot",
             "segmentos": [
                 {
                     "start": 8.22,
@@ -1157,8 +1157,8 @@
             ]
         },
         {
-            "ruta": "/home/drims/data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V61/ik_kinematics_v3.mot",
-            "nombre": "data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V61/ik_kinematics_v3.mot",
+            "ruta": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V61/ik_kinematics_v3.mot",
+            "nombre": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V61/ik_kinematics_v3.mot",
             "segmentos": [
                 {
                     "start": 6.69,
@@ -1178,8 +1178,8 @@
             ]
         },
         {
-            "ruta": "/home/drims/data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V62/ik_kinematics_v3.mot",
-            "nombre": "data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V62/ik_kinematics_v3.mot",
+            "ruta": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V62/ik_kinematics_v3.mot",
+            "nombre": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V62/ik_kinematics_v3.mot",
             "segmentos": [
                 {
                     "start": 7.68,
@@ -1199,8 +1199,8 @@
             ]
         },
         {
-            "ruta": "/home/drims/data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V63/ik_kinematics_v3.mot",
-            "nombre": "data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V63/ik_kinematics_v3.mot",
+            "ruta": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V63/ik_kinematics_v3.mot",
+            "nombre": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V63/ik_kinematics_v3.mot",
             "segmentos": [
                 {
                     "start": 7.66,
@@ -1220,8 +1220,8 @@
             ]
         },
         {
-            "ruta": "/home/drims/data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V64/ik_kinematics_v3.mot",
-            "nombre": "data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V64/ik_kinematics_v3.mot",
+            "ruta": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V64/ik_kinematics_v3.mot",
+            "nombre": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V64/ik_kinematics_v3.mot",
             "segmentos": [
                 {
                     "start": 7.0,
@@ -1241,8 +1241,8 @@
             ]
         },
         {
-            "ruta": "/home/drims/data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V65/ik_kinematics_v3.mot",
-            "nombre": "data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V65/ik_kinematics_v3.mot",
+            "ruta": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V65/ik_kinematics_v3.mot",
+            "nombre": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V65/ik_kinematics_v3.mot",
             "segmentos": [
                 {
                     "start": 7.84,
@@ -1262,8 +1262,8 @@
             ]
         },
         {
-            "ruta": "/home/drims/data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V66/ik_kinematics_v3.mot",
-            "nombre": "data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V66/ik_kinematics_v3.mot",
+            "ruta": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V66/ik_kinematics_v3.mot",
+            "nombre": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V66/ik_kinematics_v3.mot",
             "segmentos": [
                 {
                     "start": 8.29,
@@ -1283,8 +1283,8 @@
             ]
         },
         {
-            "ruta": "/home/drims/data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V67/ik_kinematics_v3.mot",
-            "nombre": "data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V67/ik_kinematics_v3.mot",
+            "ruta": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V67/ik_kinematics_v3.mot",
+            "nombre": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V67/ik_kinematics_v3.mot",
             "segmentos": [
                 {
                     "start": 6.56,
@@ -1304,8 +1304,8 @@
             ]
         },
         {
-            "ruta": "/home/drims/data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V68/ik_kinematics_v3.mot",
-            "nombre": "data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V68/ik_kinematics_v3.mot",
+            "ruta": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V68/ik_kinematics_v3.mot",
+            "nombre": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V68/ik_kinematics_v3.mot",
             "segmentos": [
                 {
                     "start": 9.29,
@@ -1325,8 +1325,8 @@
             ]
         },
         {
-            "ruta": "/home/drims/data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V69/ik_kinematics_v3.mot",
-            "nombre": "data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V69/ik_kinematics_v3.mot",
+            "ruta": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V69/ik_kinematics_v3.mot",
+            "nombre": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V69/ik_kinematics_v3.mot",
             "segmentos": [
                 {
                     "start": 10.24,
@@ -1346,8 +1346,8 @@
             ]
         },
         {
-            "ruta": "/home/drims/data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V7/ik_kinematics_v3.mot",
-            "nombre": "data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V7/ik_kinematics_v3.mot",
+            "ruta": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V7/ik_kinematics_v3.mot",
+            "nombre": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V7/ik_kinematics_v3.mot",
             "segmentos": [
                 {
                     "start": 7.87,
@@ -1367,8 +1367,8 @@
             ]
         },
         {
-            "ruta": "/home/drims/data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V70/ik_kinematics_v3.mot",
-            "nombre": "data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V70/ik_kinematics_v3.mot",
+            "ruta": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V70/ik_kinematics_v3.mot",
+            "nombre": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V70/ik_kinematics_v3.mot",
             "segmentos": [
                 {
                     "start": 8.61,
@@ -1388,8 +1388,8 @@
             ]
         },
         {
-            "ruta": "/home/drims/data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V71/ik_kinematics_v3.mot",
-            "nombre": "data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V71/ik_kinematics_v3.mot",
+            "ruta": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V71/ik_kinematics_v3.mot",
+            "nombre": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V71/ik_kinematics_v3.mot",
             "segmentos": [
                 {
                     "start": 9.57,
@@ -1409,8 +1409,8 @@
             ]
         },
         {
-            "ruta": "/home/drims/data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V72/ik_kinematics_v3.mot",
-            "nombre": "data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V72/ik_kinematics_v3.mot",
+            "ruta": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V72/ik_kinematics_v3.mot",
+            "nombre": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V72/ik_kinematics_v3.mot",
             "segmentos": [
                 {
                     "start": 8.01,
@@ -1430,8 +1430,8 @@
             ]
         },
         {
-            "ruta": "/home/drims/data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V73/ik_kinematics_v3.mot",
-            "nombre": "data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V73/ik_kinematics_v3.mot",
+            "ruta": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V73/ik_kinematics_v3.mot",
+            "nombre": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V73/ik_kinematics_v3.mot",
             "segmentos": [
                 {
                     "start": 7.92,
@@ -1451,8 +1451,8 @@
             ]
         },
         {
-            "ruta": "/home/drims/data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V74/ik_kinematics_v3.mot",
-            "nombre": "data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V74/ik_kinematics_v3.mot",
+            "ruta": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V74/ik_kinematics_v3.mot",
+            "nombre": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V74/ik_kinematics_v3.mot",
             "segmentos": [
                 {
                     "start": 7.4,
@@ -1472,8 +1472,8 @@
             ]
         },
         {
-            "ruta": "/home/drims/data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V75/ik_kinematics_v3.mot",
-            "nombre": "data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V75/ik_kinematics_v3.mot",
+            "ruta": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V75/ik_kinematics_v3.mot",
+            "nombre": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V75/ik_kinematics_v3.mot",
             "segmentos": [
                 {
                     "start": 11.45,
@@ -1493,8 +1493,8 @@
             ]
         },
         {
-            "ruta": "/home/drims/data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V76/ik_kinematics_v3.mot",
-            "nombre": "data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V76/ik_kinematics_v3.mot",
+            "ruta": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V76/ik_kinematics_v3.mot",
+            "nombre": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V76/ik_kinematics_v3.mot",
             "segmentos": [
                 {
                     "start": 8.0,
@@ -1514,8 +1514,8 @@
             ]
         },
         {
-            "ruta": "/home/drims/data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V77/ik_kinematics_v3.mot",
-            "nombre": "data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V77/ik_kinematics_v3.mot",
+            "ruta": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V77/ik_kinematics_v3.mot",
+            "nombre": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V77/ik_kinematics_v3.mot",
             "segmentos": [
                 {
                     "start": 9.45,
@@ -1535,8 +1535,8 @@
             ]
         },
         {
-            "ruta": "/home/drims/data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V78/ik_kinematics_v3.mot",
-            "nombre": "data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V78/ik_kinematics_v3.mot",
+            "ruta": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V78/ik_kinematics_v3.mot",
+            "nombre": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V78/ik_kinematics_v3.mot",
             "segmentos": [
                 {
                     "start": 9.61,
@@ -1556,8 +1556,8 @@
             ]
         },
         {
-            "ruta": "/home/drims/data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V79/ik_kinematics_v3.mot",
-            "nombre": "data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V79/ik_kinematics_v3.mot",
+            "ruta": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V79/ik_kinematics_v3.mot",
+            "nombre": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V79/ik_kinematics_v3.mot",
             "segmentos": [
                 {
                     "start": 9.65,
@@ -1577,8 +1577,8 @@
             ]
         },
         {
-            "ruta": "/home/drims/data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V8/ik_kinematics_v3.mot",
-            "nombre": "data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V8/ik_kinematics_v3.mot",
+            "ruta": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V8/ik_kinematics_v3.mot",
+            "nombre": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V8/ik_kinematics_v3.mot",
             "segmentos": [
                 {
                     "start": 7.42,
@@ -1598,8 +1598,8 @@
             ]
         },
         {
-            "ruta": "/home/drims/data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V80/ik_kinematics_v3.mot",
-            "nombre": "data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V80/ik_kinematics_v3.mot",
+            "ruta": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V80/ik_kinematics_v3.mot",
+            "nombre": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V80/ik_kinematics_v3.mot",
             "segmentos": [
                 {
                     "start": 15.18,
@@ -1619,8 +1619,8 @@
             ]
         },
         {
-            "ruta": "/home/drims/data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V81/ik_kinematics_v3.mot",
-            "nombre": "data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V81/ik_kinematics_v3.mot",
+            "ruta": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V81/ik_kinematics_v3.mot",
+            "nombre": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V81/ik_kinematics_v3.mot",
             "segmentos": [
                 {
                     "start": 8.25,
@@ -1640,8 +1640,8 @@
             ]
         },
         {
-            "ruta": "/home/drims/data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V82/ik_kinematics_v3.mot",
-            "nombre": "data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V82/ik_kinematics_v3.mot",
+            "ruta": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V82/ik_kinematics_v3.mot",
+            "nombre": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V82/ik_kinematics_v3.mot",
             "segmentos": [
                 {
                     "start": 11.44,
@@ -1661,8 +1661,8 @@
             ]
         },
         {
-            "ruta": "/home/drims/data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V83/ik_kinematics_v3.mot",
-            "nombre": "data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V83/ik_kinematics_v3.mot",
+            "ruta": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V83/ik_kinematics_v3.mot",
+            "nombre": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V83/ik_kinematics_v3.mot",
             "segmentos": [
                 {
                     "start": 8.39,
@@ -1682,8 +1682,8 @@
             ]
         },
         {
-            "ruta": "/home/drims/data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V84/ik_kinematics_v3.mot",
-            "nombre": "data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V84/ik_kinematics_v3.mot",
+            "ruta": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V84/ik_kinematics_v3.mot",
+            "nombre": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V84/ik_kinematics_v3.mot",
             "segmentos": [
                 {
                     "start": 8.98,
@@ -1703,8 +1703,8 @@
             ]
         },
         {
-            "ruta": "/home/drims/data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V85/ik_kinematics_v3.mot",
-            "nombre": "data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V85/ik_kinematics_v3.mot",
+            "ruta": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V85/ik_kinematics_v3.mot",
+            "nombre": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V85/ik_kinematics_v3.mot",
             "segmentos": [
                 {
                     "start": 8.88,
@@ -1724,8 +1724,8 @@
             ]
         },
         {
-            "ruta": "/home/drims/data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V9/ik_kinematics_v3.mot",
-            "nombre": "data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V9/ik_kinematics_v3.mot",
+            "ruta": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V9/ik_kinematics_v3.mot",
+            "nombre": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/4-may-2026/V9/ik_kinematics_v3.mot",
             "segmentos": [
                 {
                     "start": 8.19,
@@ -1745,8 +1745,8 @@
             ]
         },
         {
-            "ruta": "/home/drims/data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/8-abr-2026/V1/ik_kinematics_v3.mot",
-            "nombre": "data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/8-abr-2026/V1/ik_kinematics_v3.mot",
+            "ruta": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/8-abr-2026/V1/ik_kinematics_v3.mot",
+            "nombre": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/8-abr-2026/V1/ik_kinematics_v3.mot",
             "segmentos": [
                 {
                     "start": 6.99,
@@ -1766,8 +1766,8 @@
             ]
         },
         {
-            "ruta": "/home/drims/data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/8-abr-2026/V10/ik_kinematics_v3.mot",
-            "nombre": "data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/8-abr-2026/V10/ik_kinematics_v3.mot",
+            "ruta": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/8-abr-2026/V10/ik_kinematics_v3.mot",
+            "nombre": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/8-abr-2026/V10/ik_kinematics_v3.mot",
             "segmentos": [
                 {
                     "start": 6.23,
@@ -1787,8 +1787,8 @@
             ]
         },
         {
-            "ruta": "/home/drims/data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/8-abr-2026/V11/ik_kinematics_v3.mot",
-            "nombre": "data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/8-abr-2026/V11/ik_kinematics_v3.mot",
+            "ruta": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/8-abr-2026/V11/ik_kinematics_v3.mot",
+            "nombre": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/8-abr-2026/V11/ik_kinematics_v3.mot",
             "segmentos": [
                 {
                     "start": 6.56,
@@ -1808,8 +1808,8 @@
             ]
         },
         {
-            "ruta": "/home/drims/data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/8-abr-2026/V12/ik_kinematics_v3.mot",
-            "nombre": "data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/8-abr-2026/V12/ik_kinematics_v3.mot",
+            "ruta": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/8-abr-2026/V12/ik_kinematics_v3.mot",
+            "nombre": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/8-abr-2026/V12/ik_kinematics_v3.mot",
             "segmentos": [
                 {
                     "start": 8.22,
@@ -1829,8 +1829,8 @@
             ]
         },
         {
-            "ruta": "/home/drims/data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/8-abr-2026/V13/ik_kinematics_v3.mot",
-            "nombre": "data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/8-abr-2026/V13/ik_kinematics_v3.mot",
+            "ruta": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/8-abr-2026/V13/ik_kinematics_v3.mot",
+            "nombre": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/8-abr-2026/V13/ik_kinematics_v3.mot",
             "segmentos": [
                 {
                     "start": 8.64,
@@ -1850,8 +1850,8 @@
             ]
         },
         {
-            "ruta": "/home/drims/data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/8-abr-2026/V14/ik_kinematics_v3.mot",
-            "nombre": "data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/8-abr-2026/V14/ik_kinematics_v3.mot",
+            "ruta": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/8-abr-2026/V14/ik_kinematics_v3.mot",
+            "nombre": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/8-abr-2026/V14/ik_kinematics_v3.mot",
             "segmentos": [
                 {
                     "start": 7.35,
@@ -1871,8 +1871,8 @@
             ]
         },
         {
-            "ruta": "/home/drims/data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/8-abr-2026/V15/ik_kinematics_v3.mot",
-            "nombre": "data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/8-abr-2026/V15/ik_kinematics_v3.mot",
+            "ruta": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/8-abr-2026/V15/ik_kinematics_v3.mot",
+            "nombre": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/8-abr-2026/V15/ik_kinematics_v3.mot",
             "segmentos": [
                 {
                     "start": 7.59,
@@ -1892,8 +1892,8 @@
             ]
         },
         {
-            "ruta": "/home/drims/data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/8-abr-2026/V2/ik_kinematics_v3.mot",
-            "nombre": "data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/8-abr-2026/V2/ik_kinematics_v3.mot",
+            "ruta": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/8-abr-2026/V2/ik_kinematics_v3.mot",
+            "nombre": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/8-abr-2026/V2/ik_kinematics_v3.mot",
             "segmentos": [
                 {
                     "start": 8.27,
@@ -1913,8 +1913,8 @@
             ]
         },
         {
-            "ruta": "/home/drims/data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/8-abr-2026/V3/ik_kinematics_v3.mot",
-            "nombre": "data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/8-abr-2026/V3/ik_kinematics_v3.mot",
+            "ruta": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/8-abr-2026/V3/ik_kinematics_v3.mot",
+            "nombre": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/8-abr-2026/V3/ik_kinematics_v3.mot",
             "segmentos": [
                 {
                     "start": 8.21,
@@ -1934,8 +1934,8 @@
             ]
         },
         {
-            "ruta": "/home/drims/data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/8-abr-2026/V4/ik_kinematics_v3.mot",
-            "nombre": "data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/8-abr-2026/V4/ik_kinematics_v3.mot",
+            "ruta": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/8-abr-2026/V4/ik_kinematics_v3.mot",
+            "nombre": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/8-abr-2026/V4/ik_kinematics_v3.mot",
             "segmentos": [
                 {
                     "start": 7.18,
@@ -1955,8 +1955,8 @@
             ]
         },
         {
-            "ruta": "/home/drims/data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/8-abr-2026/V5/ik_kinematics_v3.mot",
-            "nombre": "data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/8-abr-2026/V5/ik_kinematics_v3.mot",
+            "ruta": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/8-abr-2026/V5/ik_kinematics_v3.mot",
+            "nombre": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/8-abr-2026/V5/ik_kinematics_v3.mot",
             "segmentos": [
                 {
                     "start": 7.98,
@@ -1976,8 +1976,8 @@
             ]
         },
         {
-            "ruta": "/home/drims/data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/8-abr-2026/V6/ik_kinematics_v3.mot",
-            "nombre": "data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/8-abr-2026/V6/ik_kinematics_v3.mot",
+            "ruta": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/8-abr-2026/V6/ik_kinematics_v3.mot",
+            "nombre": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/8-abr-2026/V6/ik_kinematics_v3.mot",
             "segmentos": [
                 {
                     "start": 7.56,
@@ -1997,8 +1997,8 @@
             ]
         },
         {
-            "ruta": "/home/drims/data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/8-abr-2026/V7/ik_kinematics_v3.mot",
-            "nombre": "data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/8-abr-2026/V7/ik_kinematics_v3.mot",
+            "ruta": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/8-abr-2026/V7/ik_kinematics_v3.mot",
+            "nombre": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/8-abr-2026/V7/ik_kinematics_v3.mot",
             "segmentos": [
                 {
                     "start": 6.19,
@@ -2018,8 +2018,8 @@
             ]
         },
         {
-            "ruta": "/home/drims/data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/8-abr-2026/V8/ik_kinematics_v3.mot",
-            "nombre": "data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/8-abr-2026/V8/ik_kinematics_v3.mot",
+            "ruta": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/8-abr-2026/V8/ik_kinematics_v3.mot",
+            "nombre": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/8-abr-2026/V8/ik_kinematics_v3.mot",
             "segmentos": [
                 {
                     "start": 6.63,
@@ -2039,8 +2039,8 @@
             ]
         },
         {
-            "ruta": "/home/drims/data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/8-abr-2026/V9/ik_kinematics_v3.mot",
-            "nombre": "data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/8-abr-2026/V9/ik_kinematics_v3.mot",
+            "ruta": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/8-abr-2026/V9/ik_kinematics_v3.mot",
+            "nombre": "dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/8-abr-2026/V9/ik_kinematics_v3.mot",
             "segmentos": [
                 {
                     "start": 7.26,

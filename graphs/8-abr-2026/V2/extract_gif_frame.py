@@ -30,8 +30,8 @@ def extraer_frame_gif(ruta_gif, numero_frame, ruta_salida):
 
 # --- EJEMPLO DE USO ---
 if __name__ == "__main__":
-    archivo_gif = "data/graphs/8-abr-2026/V2/silhouettes_displacing_animation.gif"  # Cambia esto por la ruta de tu GIF
+    archivo_gif = "graphs/8-abr-2026/V2/silhouettes_displacing_animation.gif"  # Cambia esto por la ruta de tu GIF
     frame_a_sacar = 5                 # El sexto frame (recuerda que el primero es el 0)
-    archivo_resultado = "data/graphs/8-abr-2026/V2/frame_extraido.png"
+    archivo_resultado = "graphs/8-abr-2026/V2/frame_extraido.png"
     
     extraer_frame_gif(archivo_gif, frame_a_sacar, archivo_resultado)

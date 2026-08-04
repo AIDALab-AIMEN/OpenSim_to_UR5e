@@ -13,7 +13,7 @@ for fecha, versions in fechas.items():
     for idx in versions:
         for part in segments:
             # Comprobar si el archivo de origen existe antes de leerlo
-            archivo_csv = f'data/dataset_processing/Inverse_Kinematics_Opensim/Segmented_Trajectory/IK_segmented_trajectory_csv/{fecha}/V{idx}/{part}.csv'
+            archivo_csv = f'dataset_processing/Inverse_Kinematics_Opensim/Segmented_Trajectory/IK_segmented_trajectory_csv/{fecha}/V{idx}/{part}.csv'
             file_name = f'{fecha}/V{idx}/{part}.csv'
 
             if not os.path.exists(archivo_csv):
@@ -90,9 +90,9 @@ for fecha, versions in fechas.items():
             print("Generando GIF...")
 
             anim = FuncAnimation(fig, animate, frames=len(df), interval=1000/fps_calculado, blit=False, repeat=True)
-            os.makedirs(f'data/graphs/{fecha}/V{idx}', exist_ok=True)
-            anim.save(f'data/graphs/{fecha}/V{idx}/trayectoria_{part}.gif', writer=PillowWriter(fps=fps_calculado))
-            print(f"✅ GIF guardado como 'data/graphs/{fecha}/V{idx}/trayectoria_{part}.gif'")
+            os.makedirs(f'graphs/{fecha}/V{idx}', exist_ok=True)
+            anim.save(f'graphs/{fecha}/V{idx}/trayectoria_{part}.gif', writer=PillowWriter(fps=fps_calculado))
+            print(f"✅ GIF guardado como 'graphs/{fecha}/V{idx}/trayectoria_{part}.gif'")
             plt.close()
 
 # for fecha, versions in fechas.items():

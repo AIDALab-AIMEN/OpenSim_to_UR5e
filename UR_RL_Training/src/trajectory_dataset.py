@@ -126,7 +126,7 @@ def split_trajectories(trajectories, train_ratio: float = 0.8, seed: int = 42):
 if __name__ == "__main__":
     # Test script locally
     import os
-    base_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../IRL_Final_Dataset/4-may-2026/V1")
+    base_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../data/IRL_Final_Dataset/4-may-2026/V1")
     csv_pattern = os.path.join(base_dir, "picking_*.csv")
     
     trajs = load_expert_trajectories(csv_pattern)

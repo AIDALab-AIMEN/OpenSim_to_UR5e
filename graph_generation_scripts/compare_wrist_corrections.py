@@ -6,7 +6,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 # Añadir el path para poder importar core
-sys.path.append('/home/gabri/APERTA/APERTA-Repos/main-ros2-workspace/data/dataset_processing/Joint_Cartesian_Coordinates_Scripts')
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../dataset_processing/Joint_Cartesian_Coordinates_Scripts")))
 from core.calculating_projection import encontrar_punto_en_plano
 
 # ── Utilidades ────────────────────────────────────────────────────────────────
@@ -275,10 +275,10 @@ def generate_comparison_graphs(input_file, out_path_muneca):
 if __name__=='__main__':
     fechas = {"8-abr-2026": range(1, 16), "4-may-2026": range(1, 86)}
     
-    output_dir = "/home/gabri/APERTA/APERTA-Repos/main-ros2-workspace/data/graphs/Error_vs_Correct"
+    output_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "../graphs/Error_vs_Correct"))
     os.makedirs(output_dir, exist_ok=True)
     
-    base_dir = "/home/gabri/APERTA/APERTA-Repos/main-ros2-workspace/data/dataset_processing/Inverse_Kinematics_Opensim/Segmented_Trajectory/IK_segmented_trajectory_csv"
+    base_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "../dataset_processing/Inverse_Kinematics_Opensim/Segmented_Trajectory/IK_segmented_trajectory_csv"))
     
     for fecha, versions in fechas.items():
         for idx in versions:

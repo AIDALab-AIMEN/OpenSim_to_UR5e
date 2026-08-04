@@ -150,7 +150,7 @@ def main():
         csv_pattern = args.demo_csv
         print(f"Forzando configuración inicial y objetivo para replicar: {args.demo_csv}")
     else:
-        base_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../IRL_Final_Dataset/")
+        base_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../data/IRL_Final_Dataset/")
         csv_pattern = os.path.join(base_dir, "**", f"{args.phase}_*.csv")
     
     trajectories = load_expert_trajectories(csv_pattern)

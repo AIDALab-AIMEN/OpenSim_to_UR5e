@@ -145,7 +145,7 @@ if __name__ == '__main__':
     for fecha, versions in fechas_grabacion.items():
         for i in versions:
             for traj in trayectorias:
-                script_dir = f"data/dataset_processing/Inverse_Kinematics_Opensim/Segmented_Trajectory/IK_segmented_trajectory_csv_transformed/{fecha}/V{i}"
+                script_dir = f"dataset_processing/Inverse_Kinematics_Opensim/Segmented_Trajectory/IK_segmented_trajectory_csv_transformed/{fecha}/V{i}"
                 archivo_csv = os.path.join(script_dir, f'{traj}.csv')
                 file_name = f'{fecha}/V{i}/{traj}.csv'
 
@@ -200,7 +200,7 @@ if __name__ == '__main__':
                         break
 
                 # Respetamos la ruta de guardado original
-                graphs_dir = f"/home/drims/data/graphs/{fecha}/V{i}"
+                graphs_dir = f"graphs/{fecha}/V{i}"
                 os.makedirs(graphs_dir, exist_ok=True)
 
                 out = os.path.join(graphs_dir, f'single_silhouette_{traj}_motion.png')

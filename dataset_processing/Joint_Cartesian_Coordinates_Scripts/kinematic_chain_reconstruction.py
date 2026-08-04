@@ -453,7 +453,7 @@ segmented = True
 ruta_archivos = []
 for fecha, versions in fechas_grabacion.items():
     ruta_archivos.extend([
-        f"data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/{fecha}/V{i}/calibrated_model.osim" for i in versions
+        f"dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/{fecha}/V{i}/calibrated_model.osim" for i in versions
     ])
 
 print(ruta_archivos)
@@ -485,7 +485,7 @@ i = 0
 for fecha, versions in fechas_grabacion.items():
     for idx in versions:
         i += 1
-        ruta_archivo = f"data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/{fecha}/V{idx}/calibrated_model.osim"
+        ruta_archivo = f"dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/{fecha}/V{idx}/calibrated_model.osim"
         print(f"\n{'='*80}")
         # print(f"PROCESANDO ARCHIVO {idx}/{len(ruta_archivos)}: {ruta_archivo}")
         print(f"PROCESANDO ARCHIVO {i}/{len(ruta_archivos)}: {ruta_archivo}")
@@ -516,22 +516,22 @@ for fecha, versions in fechas_grabacion.items():
             # Generar ruta del .mot dinámicamente asumiendo que se llaman ik_kinematics_v3.mot (cámbialo si es necesario)
             # ruta_mot = ruta_archivo.replace("calibrated_model.osim", "ik_kinematics_v3.mot")
             # ruta_mot = [
-            #     f"data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/8-abr-2026/V{idx}/ik_kinematics_v3.mot"
+            #     f"dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/8-abr-2026/V{idx}/ik_kinematics_v3.mot"
             # ]
             if segmented:
                 # ruta_mot = [
-                #     f"data/dataset_processing/Inverse_Kinematics_Opensim/Segmented_Trajectory/IK_segmented_trajectory/8-abr-2026/V{idx}/displacing.mot", 
-                #     f"data/dataset_processing/Inverse_Kinematics_Opensim/Segmented_Trajectory/IK_segmented_trajectory/8-abr-2026/V{idx}/picking.mot",
-                #     f"data/dataset_processing/Inverse_Kinematics_Opensim/Segmented_Trajectory/IK_segmented_trajectory/8-abr-2026/V{idx}/placing.mot"
+                #     f"dataset_processing/Inverse_Kinematics_Opensim/Segmented_Trajectory/IK_segmented_trajectory/8-abr-2026/V{idx}/displacing.mot", 
+                #     f"dataset_processing/Inverse_Kinematics_Opensim/Segmented_Trajectory/IK_segmented_trajectory/8-abr-2026/V{idx}/picking.mot",
+                #     f"dataset_processing/Inverse_Kinematics_Opensim/Segmented_Trajectory/IK_segmented_trajectory/8-abr-2026/V{idx}/placing.mot"
                 # ]
                 ruta_mot = [
-                    f"data/dataset_processing/Inverse_Kinematics_Opensim/Segmented_Trajectory/IK_segmented_trajectory/{fecha}/V{idx}/displacing.mot", 
-                    f"data/dataset_processing/Inverse_Kinematics_Opensim/Segmented_Trajectory/IK_segmented_trajectory/{fecha}/V{idx}/picking.mot",
-                    f"data/dataset_processing/Inverse_Kinematics_Opensim/Segmented_Trajectory/IK_segmented_trajectory/{fecha}/V{idx}/placing.mot"
+                    f"dataset_processing/Inverse_Kinematics_Opensim/Segmented_Trajectory/IK_segmented_trajectory/{fecha}/V{idx}/displacing.mot", 
+                    f"dataset_processing/Inverse_Kinematics_Opensim/Segmented_Trajectory/IK_segmented_trajectory/{fecha}/V{idx}/picking.mot",
+                    f"dataset_processing/Inverse_Kinematics_Opensim/Segmented_Trajectory/IK_segmented_trajectory/{fecha}/V{idx}/placing.mot"
                 ]
             else:
                 ruta_mot = [
-                    f"data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/{fecha}/V{idx}/ik_kinematics_v3.mot"
+                    f"dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/{fecha}/V{idx}/ik_kinematics_v3.mot"
                 ]
                 # ruta_mot = [
                 #     f"data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory/8-abr-2026/V{idx}/ik_kinematics_v3.mot"

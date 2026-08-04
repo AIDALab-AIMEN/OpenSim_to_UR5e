@@ -77,7 +77,7 @@ if __name__ == '__main__':
     for fecha, versions in fechas_grabacion.items():
         for i in versions:
             for traj in trayectorias:
-                folder_dir = f"simulation_projects/IRL_Dataset/{fecha}/V{i}"
+                folder_dir = f"data/IRL_Dataset/{fecha}/V{i}"
                 
                 ref_file = os.path.join(folder_dir, f'{traj}.csv')
                 opt_file = find_latest_trajectory_file(folder_dir, traj)

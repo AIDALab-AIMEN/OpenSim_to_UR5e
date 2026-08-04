@@ -550,8 +550,8 @@ def evaluate_all(dir_final: str, dir_definitivo: str, xml_path: str, save_csv: s
 def main():
     base_dir = os.path.dirname(os.path.abspath(__file__))
     
-    default_dir_final = os.path.join(base_dir, "IRL_Final_Dataset")
-    default_dir_definitivo = os.path.join(base_dir, "IRL_Dataset_Definitivo")
+    default_dir_final = os.path.join(base_dir, "data", "IRL_Final_Dataset")
+    default_dir_definitivo = os.path.join(base_dir, "data", "IRL_Dataset_Definitivo")
     default_xml = os.path.join(base_dir, "UR_RL_Training", "src", "right_ur5e_gripper_2fg7.xml")
     default_out_csv = os.path.join(base_dir, "evaluate_trajectory_metrics_results.csv")
     default_out_tex = os.path.join(base_dir, "UR_RL_Training", "trajectory_metrics_table.tex")

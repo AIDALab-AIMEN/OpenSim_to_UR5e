@@ -525,7 +525,7 @@ if __name__ == "__main__":
     fechas = {"8-abr-2026": range(1, 16), "4-may-2026": range(1, 86)}
     
     for fecha, versions in fechas.items():
-        base_input_path = f"simulation_projects/IRL_Dataset/{fecha}"
+        base_input_path = f"data/IRL_Dataset/{fecha}"
 
         for idx in versions:
             file_names = [

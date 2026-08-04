@@ -258,7 +258,7 @@ def main():
 
     print(f"--- Calibración Analítica (Phase 2) para: {phase.upper()} ---")
 
-    base_dir    = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../IRL_Final_Dataset/")
+    base_dir    = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../data/IRL_Final_Dataset/")
     csv_pattern = os.path.join(base_dir, "**", f"{phase}_*.csv")
     demos       = load_expert_trajectories(csv_pattern)
 

@@ -112,9 +112,10 @@ if __name__ == "__main__":
     # Si no se pasan argumentos, procesar los dos mencionados en la conversación
     gifs_to_process = args.gifs
     if not gifs_to_process:
+        base_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
         gifs_to_process = [
-            "/home/gabri/APERTA/APERTA-Repos/main-ros2-workspace/simulation_projects/UR_RL_Training/results/11_de_junio-prueba_1/airl_displacing_sim_round_420.gif",
-            "/home/gabri/APERTA/APERTA-Repos/main-ros2-workspace/simulation_projects/UR_RL_Training/results/11_de_junio-prueba_1/airl_displacing_sim_round_440.gif"
+            os.path.join(base_dir, "UR_RL_Training/results/11_de_junio-prueba_1/airl_displacing_sim_round_420.gif"),
+            os.path.join(base_dir, "UR_RL_Training/results/11_de_junio-prueba_1/airl_displacing_sim_round_440.gif")
         ]
         
     for gif in gifs_to_process:

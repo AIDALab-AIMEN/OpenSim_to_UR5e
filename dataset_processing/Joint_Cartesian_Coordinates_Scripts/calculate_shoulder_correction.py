@@ -354,14 +354,14 @@ if __name__=='__main__':
     fechas = {"8-abr-2026": range(1, 16), "4-may-2026": range(1, 86)}
     for fecha, versions in fechas.items():
         if segmented:
-            base_input_path = f"data/dataset_processing/Inverse_Kinematics_Opensim/Segmented_Trajectory/IK_segmented_trajectory_csv/{fecha}"
-            auxiliar_path = f"data/dataset_processing/Inverse_Kinematics_Opensim/Segmented_Trajectory/IK_segmented_trajectory_csv_transformed/{fecha}"
+            base_input_path = f"dataset_processing/Inverse_Kinematics_Opensim/Segmented_Trajectory/IK_segmented_trajectory_csv/{fecha}"
+            auxiliar_path = f"dataset_processing/Inverse_Kinematics_Opensim/Segmented_Trajectory/IK_segmented_trajectory_csv_transformed/{fecha}"
             os.makedirs(auxiliar_path, exist_ok=True)
-            output_path = f"simulation_projects/IRL_Dataset/{fecha}"
+            output_path = f"data/IRL_Dataset/{fecha}"
             os.makedirs(output_path, exist_ok=True)
         else: 
-            base_input_path = f"data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory_csv/{fecha}"
-            auxiliar_path = f"data/dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory_csv_transformed/{fecha}"
+            base_input_path = f"dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory_csv/{fecha}"
+            auxiliar_path = f"dataset_processing/Inverse_Kinematics_Opensim/Full_Trajectory/IK_full_trajectory_csv_transformed/{fecha}"
             os.makedirs(auxiliar_path, exist_ok=True)
         
         for idx in versions:

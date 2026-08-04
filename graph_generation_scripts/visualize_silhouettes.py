@@ -198,7 +198,7 @@ if __name__ == '__main__':
 
         for i in versions:
             for traj in trayectorias:
-                script_dir = f"data/dataset_processing/Inverse_Kinematics_Opensim/Segmented_Trajectory/IK_segmented_trajectory_csv_transformed/{fecha}/V{i}"
+                script_dir = f"dataset_processing/Inverse_Kinematics_Opensim/Segmented_Trajectory/IK_segmented_trajectory_csv_transformed/{fecha}/V{i}"
                 archivo_csv = os.path.join(script_dir, f'{traj}.csv')
                 file_name = f'{fecha}/V{i}/{traj}.csv'
 
@@ -232,7 +232,7 @@ if __name__ == '__main__':
                 fig.subplots_adjust(left=0.02, right=0.98, bottom=0.02, top=0.98)
                 print("Generando animación GIF...")
                 ani = animation.FuncAnimation(fig, animate, frames=len(data), interval=50, blit=False)
-                graphs_dir = f"/home/drims/data/graphs/{fecha}/V{i}"
+                graphs_dir = f"graphs/{fecha}/V{i}"
                 os.makedirs(graphs_dir, exist_ok=True)
 
                 out = os.path.join(graphs_dir, f'silhouettes_{traj}_animation.gif')

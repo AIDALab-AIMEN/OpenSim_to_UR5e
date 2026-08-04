@@ -18,7 +18,7 @@ def main():
     print(f"Cargando modelo: {args.policy}")
     
     # 1. Cargar datos expertos (para sincronizar los inicios como en el entrenamiento)
-    base_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../IRL_Final_Dataset/")
+    base_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../data/IRL_Final_Dataset/")
     csv_pattern = os.path.join(base_dir, "**", f"{args.phase}_*.csv")
     
     # Usar glob directamente si el path contiene asteriscos, de lo contrario trajectory_dataset ya lo gestiona
