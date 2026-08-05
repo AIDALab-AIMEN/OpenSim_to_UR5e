@@ -3,9 +3,12 @@
 animate_skeleton_silhouettes.py
 ==============================
 Generates animated 3D GIFs comparing human and robot skeleton trajectories frame by frame.
+Generates full multi-skeleton comparisons (with workspace axes) as well as single-skeleton
+animations (without axes / clean background) for real human, virtual human, and target robot.
 Localizes coordinates from retargeted CSV files across experimental sessions.
 """
 
+import argparse
 import csv
 import os
 import matplotlib.animation as animation
@@ -140,8 +143,8 @@ def get_points_for_frame(frame):
     }
     return pts_rot, pts_orig
 
-def setup_ax(ax, title, azimuthal=False):
-    ax.set_title('', fontsize=10)
+def setup_ax_workspace(ax, title=''):
+    ax.set_title(title, fontsize=10)
     ax.set_xlabel('X (m)', fontsize=8)
     ax.set_ylabel('Y (m)', fontsize=8)
     ax.set_zlabel('Z (m)', fontsize=8)
@@ -149,9 +152,12 @@ def setup_ax(ax, title, azimuthal=False):
     ax.set_ylim([-0.8, 0.8])
     ax.set_zlim([-0.2, 1.0])
     ax.tick_params(labelsize=7)
-    if azimuthal:
-        ax.view_init(elev=90, azim=-90)
-        ax.set_zlabel('')
+
+def setup_ax_clean(ax):
+    ax.set_xlim([-0.8, 0.8])
+    ax.set_ylim([-0.8, 0.8])
+    ax.set_zlim([-0.2, 1.0])
+    ax.set_axis_off()
 
 def make_lines(ax):
     styles = [
@@ -184,6 +190,26 @@ def update_lines(lines, pts):
         line.set_data(arr[:, 0], arr[:, 1])
         line.set_3d_properties(arr[:, 2])
 
+def create_single_skeleton_animation(data, out_path, skeleton_key, color, marker, lw=3.0):
+    fig = plt.figure(figsize=(8, 8))
+    fig.patch.set_alpha(0.0)
+    ax = fig.add_subplot(projection='3d')
+    setup_ax_clean(ax)
+    
+    line, = ax.plot([], [], [], marker=marker, linestyle='-', color=color, linewidth=lw, markersize=4)
+
+    def animate_single(frame_idx):
+        _, pts_orig = get_points_for_frame(data[frame_idx])
+        arr = pts_orig[skeleton_key]
+        line.set_data(arr[:, 0], arr[:, 1])
+        line.set_3d_properties(arr[:, 2])
+        return [line]
+
+    fig.subplots_adjust(left=0, right=1, bottom=0, top=1)
+    ani = animation.FuncAnimation(fig, animate_single, frames=len(data), interval=50, blit=False)
+    ani.save(out_path, writer='pillow', fps=20)
+    plt.close(fig)
+
 def resolve_csv_file(repo_root: str, session: str, v_dir: str, traj: str) -> str | None:
     candidates = [
         os.path.join(repo_root, "dataset_processing", "opensim_ik", "segmented_trajectories", "robot_frame_csv", session, v_dir, f"{traj}.csv"),
@@ -200,12 +226,19 @@ if __name__ == '__main__':
     script_dir = os.path.dirname(os.path.abspath(__file__))
     repo_root = os.path.abspath(os.path.join(script_dir, "../.."))
     
+    parser = argparse.ArgumentParser(description="Animate Skeleton Silhouettes")
+    parser.add_argument("--session", type=str, default=None, help="Target session (e.g. session_20260408)")
+    parser.add_argument("--v_dir", type=str, default=None, help="Target version directory (e.g. v01)")
+    args = parser.parse_args()
+
     recording_sessions = {"session_20260408": range(1, 16), "session_20260504": range(1, 86)}
+    target_sessions = {args.session: range(1, 16) if args.session == "session_20260408" else range(1, 86)} if args.session and args.session in recording_sessions else recording_sessions
     trajectories = ["picking", "displacing", "placing"]
     
     found_any = False
-    for session, trial_versions in recording_sessions.items():
-        for i in trial_versions:
+    for session, trial_versions in target_sessions.items():
+        versions = [int(args.v_dir.replace('v', ''))] if args.v_dir and args.v_dir.startswith('v') and args.v_dir[1:].isdigit() else trial_versions
+        for i in versions:
             v_dir = f"v{i:02d}"
             for traj in trajectories:
                 csv_file = resolve_csv_file(repo_root, session, v_dir, traj)
@@ -215,10 +248,13 @@ if __name__ == '__main__':
 
                 found_any = True
                 data = load_data(csv_file)
+                graphs_dir = os.path.join(repo_root, "generated_figures", "sessions", session, v_dir, "skeleton_silhouettes", traj)
+                os.makedirs(graphs_dir, exist_ok=True)
 
+                # 1. Combined multi-skeleton animation (with workspace axes)
                 fig = plt.figure(figsize=(8, 8))
                 ax2 = fig.add_subplot(projection='3d')
-                setup_ax(ax2, '3D Workspace')
+                setup_ax_workspace(ax2, '3D Workspace')
                 lines_orig = make_lines(ax2)
 
                 def animate(frame_idx):
@@ -227,15 +263,30 @@ if __name__ == '__main__':
                     return lines_orig
 
                 fig.subplots_adjust(left=0.02, right=0.98, bottom=0.02, top=0.98)
-                print(f"Generating GIF animation for {session}/{v_dir}/{traj}...")
+                print(f"Generating combined GIF animation for {session}/{v_dir}/{traj}...")
                 ani = animation.FuncAnimation(fig, animate, frames=len(data), interval=50, blit=False)
-                graphs_dir = os.path.join(repo_root, "generated_figures", "sessions", session, v_dir, "skeleton_silhouettes", traj)
-                os.makedirs(graphs_dir, exist_ok=True)
-
-                out = os.path.join(graphs_dir, f'silhouettes_{traj}_animation.gif')
-                ani.save(out, writer='pillow', fps=20)
-                print(f"Animation saved to: {out}")
+                out_combined = os.path.join(graphs_dir, f'silhouettes_{traj}_animation.gif')
+                ani.save(out_combined, writer='pillow', fps=20)
+                print(f"  ✓ Saved combined animation to: {out_combined}")
                 plt.close(fig)
+
+                # 2. Single Real Human animation (clean, no axes)
+                out_real_human = os.path.join(graphs_dir, f'single_real_human_{traj}_animation.gif')
+                print(f"Generating single real human GIF animation for {session}/{v_dir}/{traj}...")
+                create_single_skeleton_animation(data, out_real_human, 'real_human', color='darkorange', marker='o', lw=3.0)
+                print(f"  ✓ Saved real human animation to: {out_real_human}")
+
+                # 3. Single Virtual Human animation (clean, no axes)
+                out_virtual_human = os.path.join(graphs_dir, f'single_virtual_human_{traj}_animation.gif')
+                print(f"Generating single virtual human GIF animation for {session}/{v_dir}/{traj}...")
+                create_single_skeleton_animation(data, out_virtual_human, 'false_human', color='cornflowerblue', marker='s', lw=3.0)
+                print(f"  ✓ Saved virtual human animation to: {out_virtual_human}")
+
+                # 4. Single Robot animation (clean, no axes)
+                out_robot = os.path.join(graphs_dir, f'single_robot_{traj}_animation.gif')
+                print(f"Generating single robot GIF animation for {session}/{v_dir}/{traj}...")
+                create_single_skeleton_animation(data, out_robot, 'elevated_final_robot', color='magenta', marker='p', lw=3.0)
+                print(f"  ✓ Saved robot animation to: {out_robot}")
 
     if not found_any:
         print("Warning: No matching CSV trajectory files found in data/intermediate_retargeted_dataset/")

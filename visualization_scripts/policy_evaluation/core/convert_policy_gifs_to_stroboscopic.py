@@ -7,7 +7,12 @@ Saves all generated stroboscopic images exclusively to the analysis_plots direct
 """
 
 import argparse
-import cv2
+try:
+    import cv2
+    HAS_CV2 = True
+except ImportError:
+    HAS_CV2 = False
+    from scipy.ndimage import binary_dilation
 import os
 import sys
 import numpy as np
@@ -55,9 +60,13 @@ def process_gif(gif_path, out_path=None, num_ghosts=12, min_alpha=0.45, max_alph
         diff = np.abs(frame - background)
         max_diff = np.max(diff, axis=2)
 
-        _, mask = cv2.threshold(max_diff.astype(np.uint8), 5, 255, cv2.THRESH_BINARY)
-        kernel = np.ones((3, 3), np.uint8)
-        mask = cv2.dilate(mask, kernel, iterations=1)
+        if HAS_CV2:
+            _, mask = cv2.threshold(max_diff.astype(np.uint8), 5, 255, cv2.THRESH_BINARY)
+            kernel = np.ones((3, 3), np.uint8)
+            mask = cv2.dilate(mask, kernel, iterations=1)
+        else:
+            mask = (max_diff > 5)
+            mask = binary_dilation(mask, structure=np.ones((3, 3))).astype(np.uint8) * 255
 
         alpha_val = min_alpha + (max_alpha - min_alpha) * (g_idx / max(1, num_ghosts - 1))
         if is_last:

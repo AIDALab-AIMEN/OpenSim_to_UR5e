@@ -3,7 +3,7 @@
 plot_opensim_robot_kinematic_comparison.py
 ===========================================
 Generates 3D static trajectory plots comparing OpenSim human and robot joint body points.
-Saves multi-angle high-resolution 3D figures for full experimental trajectories.
+Saves multi-angle high-resolution 3D figures for segmented and full experimental trajectories.
 """
 
 import argparse
@@ -12,19 +12,28 @@ import matplotlib.pyplot as plt
 from mpl_toolkits.mplot3d import Axes3D
 import pandas as pd
 
-def resolve_csv_file(repo_root: str, session: str, v_dir: str) -> str | None:
-    candidates = [
-        os.path.join(repo_root, "dataset_processing", "opensim_ik", "full_trajectories", "joint_csv", session, v_dir, "ik_kinematics_v3.csv"),
-        os.path.join(repo_root, "data", "raw_opensim_dataset", session, v_dir, "ik_kinematics_v3.csv"),
-        os.path.join(repo_root, "data", "intermediate_retargeted_dataset", "clean_retargeted", session, v_dir, "ik_kinematics_v3.csv"),
-        os.path.join(repo_root, "data", "intermediate_retargeted_dataset", session, v_dir, "ik_kinematics_v3.csv"),
-    ]
+def resolve_csv_file(repo_root: str, session: str, v_dir: str, part: str) -> str | None:
+    if part == "full_trajectory":
+        candidates = [
+            os.path.join(repo_root, "dataset_processing", "opensim_ik", "full_trajectories", "joint_csv", session, v_dir, "ik_kinematics_v3.csv"),
+            os.path.join(repo_root, "data", "raw_opensim_dataset", session, v_dir, "ik_kinematics_v3.csv"),
+            os.path.join(repo_root, "data", "intermediate_retargeted_dataset", "clean_retargeted", session, v_dir, "ik_kinematics_v3.csv"),
+            os.path.join(repo_root, "data", "intermediate_retargeted_dataset", session, v_dir, "ik_kinematics_v3.csv"),
+        ]
+    else:
+        candidates = [
+            os.path.join(repo_root, "dataset_processing", "opensim_ik", "segmented_trajectories", "joint_csv", session, v_dir, f"{part}.csv"),
+            os.path.join(repo_root, "data", "raw_opensim_dataset", session, v_dir, f"{part}.csv"),
+            os.path.join(repo_root, "data", "intermediate_retargeted_dataset", "clean_retargeted", session, v_dir, f"{part}.csv"),
+            os.path.join(repo_root, "data", "intermediate_retargeted_dataset", session, v_dir, f"{part}.csv"),
+        ]
+
     for cand in candidates:
         if os.path.exists(cand):
             return cand
     return None
 
-def plot_trajectory(csv_path: str, out_dir: str, session: str, v_dir: str):
+def plot_trajectory(csv_path: str, out_dir: str, session: str, v_dir: str, part: str):
     df = pd.read_csv(csv_path)
     if df.empty:
         return
@@ -53,10 +62,11 @@ def plot_trajectory(csv_path: str, out_dir: str, session: str, v_dir: str):
         plt.close(fig)
         return
 
+    title_part = "Full Trajectory" if part == "full_trajectory" else part.capitalize()
     ax.set_xlabel('X (m)')
     ax.set_ylabel('Y (m)')
     ax.set_zlabel('Z (m)')
-    ax.set_title(f'3D Body Point Trajectories (Robot Frame) — {session}/{v_dir}')
+    ax.set_title(f'3D Body Point Trajectories (Robot Frame) — {session}/{v_dir} ({title_part})')
     ax.legend()
     ax.grid(True)
 
@@ -69,7 +79,7 @@ def plot_trajectory(csv_path: str, out_dir: str, session: str, v_dir: str):
         ax.view_init(elev=20, azim=angle)
         plt.savefig(os.path.join(out_dir, f'trajectories_3d_angle_{angle}.png'), dpi=150, bbox_inches='tight')
 
-    print(f"  ✓ Saved 3D trajectory figures to: {out_dir}")
+    print(f"  ✓ Saved 3D trajectory figures ({part}) to: {out_dir}")
     plt.close(fig)
 
 if __name__ == '__main__':
@@ -82,6 +92,7 @@ if __name__ == '__main__':
     args = parser.parse_args()
 
     recording_sessions = {"session_20260408": range(1, 16), "session_20260504": range(1, 86)}
+    segments = ["picking", "displacing", "placing", "full_trajectory"]
 
     target_sessions = {args.session: range(1, 16) if args.session == "session_20260408" else range(1, 86)} if args.session and args.session in recording_sessions else recording_sessions
 
@@ -90,13 +101,14 @@ if __name__ == '__main__':
         versions = [int(args.v_dir.replace('v', ''))] if args.v_dir and args.v_dir.startswith('v') and args.v_dir[1:].isdigit() else trial_versions
         for idx in versions:
             v_dir = f"v{idx:02d}"
-            csv_path = resolve_csv_file(repo_root, session, v_dir)
-            if not csv_path:
-                continue
+            for part in segments:
+                csv_path = resolve_csv_file(repo_root, session, v_dir, part)
+                if not csv_path:
+                    continue
 
-            found_any = True
-            out_dir = os.path.join(repo_root, "generated_figures", "sessions", session, v_dir, "trajectory_analysis_3d", "full_trajectory")
-            plot_trajectory(csv_path, out_dir, session, v_dir)
+                found_any = True
+                out_dir = os.path.join(repo_root, "generated_figures", "sessions", session, v_dir, "trajectory_analysis_3d", part)
+                plot_trajectory(csv_path, out_dir, session, v_dir, part)
 
     if not found_any:
-        print("Warning: No ik_kinematics_v3.csv files found.")
+        print("Warning: No kinematic CSV files found.")

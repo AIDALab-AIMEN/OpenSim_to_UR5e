@@ -44,7 +44,7 @@ ACTION_MODE = "velocity"
 METHOD = "AIRL"
 TRAIN_STEPS = 1000000
 
-BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+BASE_DIR = os.path.abspath(os.path.join(SCRIPT_DIR, "../.."))
 RESULTS_DIR = os.environ.get("UR_RL_RESULTS_DIR", os.path.join(BASE_DIR, "results"))
 os.makedirs(RESULTS_DIR, exist_ok=True)
 

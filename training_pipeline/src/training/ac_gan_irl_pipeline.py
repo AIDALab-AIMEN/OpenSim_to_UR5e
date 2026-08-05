@@ -38,7 +38,8 @@ from trajectory_dataset import load_expert_trajectories
 # Directory and Environment Configurations
 MODEL_PATH = os.path.abspath(os.path.join(SRC_DIR, "environment", "environment_definition", "right_ur5e_gripper_2fg7.xml"))
 ACTION_MODE = "velocity"
-RESULTS_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "results")
+BASE_DIR = os.path.abspath(os.path.join(SCRIPT_DIR, "../.."))
+RESULTS_DIR = os.environ.get("UR_RL_RESULTS_DIR", os.path.join(BASE_DIR, "results"))
 os.makedirs(RESULTS_DIR, exist_ok=True)
 
 class ImitationCallback:

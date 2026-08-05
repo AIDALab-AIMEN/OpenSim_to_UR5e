@@ -3,7 +3,7 @@
 animate_opensim_robot_kinematic_comparison.py
 =============================================
 Generates 3D animated GIF comparisons of OpenSim human and robot body point kinematics.
-Calculates temporal evolution across picking, displacing, and placing segmented trajectories.
+Calculates temporal evolution across picking, displacing, placing, and full trajectories.
 """
 
 import argparse
@@ -14,12 +14,21 @@ from mpl_toolkits.mplot3d import Axes3D
 import pandas as pd
 
 def resolve_csv_file(repo_root: str, session: str, v_dir: str, part: str) -> str | None:
-    candidates = [
-        os.path.join(repo_root, "dataset_processing", "opensim_ik", "segmented_trajectories", "joint_csv", session, v_dir, f"{part}.csv"),
-        os.path.join(repo_root, "data", "raw_opensim_dataset", session, v_dir, f"{part}.csv"),
-        os.path.join(repo_root, "data", "intermediate_retargeted_dataset", "clean_retargeted", session, v_dir, f"{part}.csv"),
-        os.path.join(repo_root, "data", "intermediate_retargeted_dataset", session, v_dir, f"{part}.csv"),
-    ]
+    if part == "full_trajectory":
+        candidates = [
+            os.path.join(repo_root, "dataset_processing", "opensim_ik", "full_trajectories", "joint_csv", session, v_dir, "ik_kinematics_v3.csv"),
+            os.path.join(repo_root, "data", "raw_opensim_dataset", session, v_dir, "ik_kinematics_v3.csv"),
+            os.path.join(repo_root, "data", "intermediate_retargeted_dataset", "clean_retargeted", session, v_dir, "ik_kinematics_v3.csv"),
+            os.path.join(repo_root, "data", "intermediate_retargeted_dataset", session, v_dir, "ik_kinematics_v3.csv"),
+        ]
+    else:
+        candidates = [
+            os.path.join(repo_root, "dataset_processing", "opensim_ik", "segmented_trajectories", "joint_csv", session, v_dir, f"{part}.csv"),
+            os.path.join(repo_root, "data", "raw_opensim_dataset", session, v_dir, f"{part}.csv"),
+            os.path.join(repo_root, "data", "intermediate_retargeted_dataset", "clean_retargeted", session, v_dir, f"{part}.csv"),
+            os.path.join(repo_root, "data", "intermediate_retargeted_dataset", session, v_dir, f"{part}.csv"),
+        ]
+
     for cand in candidates:
         if os.path.exists(cand):
             return cand
@@ -63,7 +72,8 @@ def animate_trajectory(csv_file: str, out_dir: str, session: str, v_dir: str, pa
     ax.set_xlabel('X (m)')
     ax.set_ylabel('Y (m)')
     ax.set_zlabel('Z (m)')
-    ax.set_title(f'Temporal Evolution of Body Points ({part.capitalize()}) — {session}/{v_dir}')
+    title_part = "Full Trajectory" if part == "full_trajectory" else part.capitalize()
+    ax.set_title(f'Temporal Evolution of Body Points ({title_part}) — {session}/{v_dir}')
     ax.legend()
     ax.grid(True)
 
@@ -94,7 +104,10 @@ def animate_trajectory(csv_file: str, out_dir: str, session: str, v_dir: str, pa
     anim = FuncAnimation(fig, animate, frames=num_frames, interval=1000/fps, blit=False)
 
     os.makedirs(out_dir, exist_ok=True)
-    out_file = os.path.join(out_dir, f'trajectory_{part}.gif')
+    if part == "full_trajectory":
+        out_file = os.path.join(out_dir, 'full_trajectory_kinematic_animation.gif')
+    else:
+        out_file = os.path.join(out_dir, f'trajectory_{part}_animation.gif')
     
     print(f"  Rendering 3D animation ({num_frames} frames) -> {out_file}")
     writer = PillowWriter(fps=fps)
@@ -113,7 +126,7 @@ if __name__ == '__main__':
     args = parser.parse_args()
 
     recording_sessions = {"session_20260408": range(1, 16), "session_20260504": range(1, 86)}
-    segments = ["picking", "displacing", "placing"]
+    segments = ["picking", "displacing", "placing", "full_trajectory"]
 
     target_sessions = {args.session: range(1, 16) if args.session == "session_20260408" else range(1, 86)} if args.session and args.session in recording_sessions else recording_sessions
 

@@ -26,7 +26,7 @@ from ur5e_rl_env import Ur5eRLEnv
 
 MODEL_PATH = os.path.abspath(os.path.join(SRC_DIR, "environment", "environment_definition", "right_ur5e_gripper_2fg7.xml"))
 
-BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+BASE_DIR = os.path.abspath(os.path.join(SCRIPT_DIR, "../.."))
 RESULTS_DIR = os.environ.get("UR_RL_RESULTS_DIR", os.path.join(BASE_DIR, "results"))
 os.makedirs(RESULTS_DIR, exist_ok=True)
 
