@@ -33,9 +33,9 @@ def step0_scale_factor(rows):
     for row in rows:
         P = (float(row['Pelvis_Robot_X']), float(row['Pelvis_Robot_Y']), float(row['Pelvis_Robot_Z']))
         T = (float(row['Torso_Robot_X']), float(row['Torso_Robot_Y']), float(row['Torso_Robot_Z']))
-        S = (float(row['Hombro_R_Robot_X']), float(row['Hombro_R_Robot_Y']), float(row['Hombro_R_Robot_Z']))
-        C = (float(row['Codo_R_Robot_X']), float(row['Codo_R_Robot_Y']), float(row['Codo_R_Robot_Z']))
-        W = (float(row['Muneca_R_Robot_X']), float(row['Muneca_R_Robot_Y']), float(row['Muneca_R_Robot_Z']))
+        S = (float(row['Shoulder_R_Robot_X']), float(row['Shoulder_R_Robot_Y']), float(row['Shoulder_R_Robot_Z']))
+        C = (float(row['Elbow_R_Robot_X']), float(row['Elbow_R_Robot_Y']), float(row['Elbow_R_Robot_Z']))
+        W = (float(row['Wrist_R_Robot_X']), float(row['Wrist_R_Robot_Y']), float(row['Wrist_R_Robot_Z']))
         l1 = dist(P, T) + dist(T, S)
         l2 = dist(S, C) + dist(C, W)
         l1_max = max(l1_max, l1)
@@ -250,8 +250,8 @@ def calculate_correction(input_file, output_file):
 
         for row in rows:
             P = (float(row['Pelvis_Robot_X']), float(row['Pelvis_Robot_Y']), float(row['Pelvis_Robot_Z']))
-            W = (float(row['Muneca_R_Robot_X']), float(row['Muneca_R_Robot_Y']), float(row['Muneca_R_Robot_Z']))
-            S = (float(row['Hombro_R_Robot_X']), float(row['Hombro_R_Robot_Y']), float(row['Hombro_R_Robot_Z']))
+            W = (float(row['Wrist_R_Robot_X']), float(row['Wrist_R_Robot_Y']), float(row['Wrist_R_Robot_Z']))
+            S = (float(row['Shoulder_R_Robot_X']), float(row['Shoulder_R_Robot_Y']), float(row['Shoulder_R_Robot_Z']))
             TCP = (float(row['TCP_R_Robot_X']), float(row['TCP_R_Robot_Y']), float(row['TCP_R_Robot_Z']))
 
             S_new, u, v, d = step1_auxiliar_shoulder(P, W, S, l1_max, l2_max)
@@ -322,13 +322,13 @@ if __name__ == '__main__':
     for session, trial_versions in recording_sessions.items():
         if segmented:
             base_input_path = f"dataset_processing/opensim_ik/segmented_trajectories/joint_csv/{session}"
-            auxiliary_path = f"dataset_processing/opensim_ik/segmented_trajectories/joint_csv_transformed/{session}"
+            auxiliary_path = f"dataset_processing/opensim_ik/segmented_trajectories/robot_frame_csv/{session}"
             os.makedirs(auxiliary_path, exist_ok=True)
             output_path = f"data/intermediate_retargeted_dataset/optuna_runs/{session}"
             os.makedirs(output_path, exist_ok=True)
         else:
             base_input_path = f"dataset_processing/opensim_ik/full_trajectories/joint_csv/{session}"
-            auxiliary_path = f"dataset_processing/opensim_ik/full_trajectories/joint_csv_transformed/{session}"
+            auxiliary_path = f"dataset_processing/opensim_ik/full_trajectories/robot_frame_csv/{session}"
             os.makedirs(auxiliary_path, exist_ok=True)
 
         for idx in trial_versions:

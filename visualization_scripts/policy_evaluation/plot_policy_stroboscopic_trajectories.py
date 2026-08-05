@@ -19,6 +19,8 @@ REPO_ROOT  = os.path.abspath(os.path.join(SCRIPT_DIR, "../.."))
 UR_RL_SRC  = os.path.join(REPO_ROOT, "training_pipeline", "src")
 DEFAULT_RESULTS_BASE = os.path.join(REPO_ROOT, "training_pipeline", "results")
 sys.path.insert(0, UR_RL_SRC)
+for sub in ["environment", "dataset", "training"]:
+    sys.path.insert(0, os.path.join(UR_RL_SRC, sub))
 
 from ur5e_rl_env import Ur5eRLEnv
 from train_irl_imitation import RandomTargetWrapper
@@ -36,15 +38,15 @@ def auto_find_policy(phase="displacing"):
     """Automatically finds the latest policy .zip file in training_pipeline/results/."""
     folders = get_results_folders()
     for fdir in folders:
-        pattern = os.path.join(fdir, f"*{phase}*.zip")
-        zips = sorted(glob.glob(pattern), key=os.path.getmtime, reverse=True)
+        pattern = os.path.join(fdir, "**", f"*{phase}*.zip")
+        zips = sorted(glob.glob(pattern, recursive=True), key=os.path.getmtime, reverse=True)
         if zips:
             return zips[0]
-        zips_all = sorted(glob.glob(os.path.join(fdir, "*.zip")), key=os.path.getmtime, reverse=True)
+        zips_all = sorted(glob.glob(os.path.join(fdir, "**", "*.zip"), recursive=True), key=os.path.getmtime, reverse=True)
         if zips_all:
             return zips_all[0]
             
-    zips_base = sorted(glob.glob(os.path.join(DEFAULT_RESULTS_BASE, "*.zip")), key=os.path.getmtime, reverse=True)
+    zips_base = sorted(glob.glob(os.path.join(DEFAULT_RESULTS_BASE, "**", "*.zip"), recursive=True), key=os.path.getmtime, reverse=True)
     if zips_base:
         return zips_base[0]
     return None
@@ -204,7 +206,7 @@ def main():
                 "target_tcp": obs_0[9:12]
             })
     
-    model_path = os.path.join(UR_RL_SRC, "environment_definition", "right_ur5e_gripper_2fg7.xml")
+    model_path = os.path.join(UR_RL_SRC, "environment", "environment_definition", "right_ur5e_gripper_2fg7.xml")
     env = Ur5eRLEnv(model_path=model_path, action_mode="velocity", dt=0.01, render=False, terminate_on_collision=False)
     if expert_initials:
         env = RandomTargetWrapper(env, expert_initials)

@@ -28,9 +28,9 @@ def step0_scale_factor(rows):
     for row in rows:
         P = (float(row['Pelvis_Robot_X']), float(row['Pelvis_Robot_Y']), float(row['Pelvis_Robot_Z']))
         T = (float(row['Torso_Robot_X']), float(row['Torso_Robot_Y']), float(row['Torso_Robot_Z']))
-        S = (float(row['Hombro_R_Robot_X']), float(row['Hombro_R_Robot_Y']), float(row['Hombro_R_Robot_Z']))
-        C = (float(row['Codo_R_Robot_X']), float(row['Codo_R_Robot_Y']), float(row['Codo_R_Robot_Z']))
-        W = (float(row['Muneca_R_Robot_X']), float(row['Muneca_R_Robot_Y']), float(row['Muneca_R_Robot_Z']))
+        S = (float(row['Shoulder_R_Robot_X']), float(row['Shoulder_R_Robot_Y']), float(row['Shoulder_R_Robot_Z']))
+        C = (float(row['Elbow_R_Robot_X']), float(row['Elbow_R_Robot_Y']), float(row['Elbow_R_Robot_Z']))
+        W = (float(row['Wrist_R_Robot_X']), float(row['Wrist_R_Robot_Y']), float(row['Wrist_R_Robot_Z']))
         l1 = dist(P, T) + dist(T, S)
         l2 = dist(S, C) + dist(C, W)
         l1_max = max(l1_max, l1)
@@ -169,8 +169,8 @@ def step5_robot_wrists_correct(W1_rob, V_tcp_rot, u_forearm, H_rob, C_rob):
 
 def get_states(row, l1_max, l2_max, k_prop):
     P = (float(row['Pelvis_Robot_X']), float(row['Pelvis_Robot_Y']), float(row['Pelvis_Robot_Z']))
-    W = (float(row['Muneca_R_Robot_X']), float(row['Muneca_R_Robot_Y']), float(row['Muneca_R_Robot_Z']))
-    S = (float(row['Hombro_R_Robot_X']), float(row['Hombro_R_Robot_Y']), float(row['Hombro_R_Robot_Z']))
+    W = (float(row['Wrist_R_Robot_X']), float(row['Wrist_R_Robot_Y']), float(row['Wrist_R_Robot_Z']))
+    S = (float(row['Shoulder_R_Robot_X']), float(row['Shoulder_R_Robot_Y']), float(row['Shoulder_R_Robot_Z']))
     TCP = (float(row['TCP_R_Robot_X']), float(row['TCP_R_Robot_Y']), float(row['TCP_R_Robot_Z']))
 
     S_new, u, v, d = step1_auxiliar_shoulder(P, W, S, l1_max, l2_max)
@@ -263,6 +263,7 @@ if __name__ == '__main__':
     output_dir = os.path.abspath(os.path.join(SCRIPT_DIR, "../../generated_figures/retargeting_error_analysis"))
     os.makedirs(output_dir, exist_ok=True)
     base_dir = os.path.abspath(os.path.join(SCRIPT_DIR, "../../dataset_processing/opensim_ik/segmented_trajectories/joint_csv"))
+    file_names = ["displacing.csv", "picking.csv", "placing.csv"]
     
     for session, trial_versions in recording_sessions.items():
         for idx in trial_versions:

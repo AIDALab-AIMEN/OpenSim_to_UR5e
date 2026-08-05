@@ -131,11 +131,16 @@ def split_trajectories(trajectories, train_ratio: float = 0.8, seed: int = 42):
     return train_trajectories, val_trajectories, train_indices, val_indices
 
 if __name__ == "__main__":
-    base_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../data/expert_trajectories_dataset/session_20260504/v01")
-    csv_pattern = os.path.join(base_dir, "picking_*.csv")
+    base_dir = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../../data/expert_trajectories_dataset"))
+    csv_pattern = os.path.join(base_dir, "**", "*.csv")
     
     trajs = load_expert_trajectories(csv_pattern)
-    print(f"Loaded {len(trajs)} trajectories.")
-    if len(trajs) > 0 and Trajectory is not None:
-        print(f"Obs shape: {trajs[0].obs.shape}")
-        print(f"Acts shape: {trajs[0].acts.shape}")
+    print(f"Loaded {len(trajs)} trajectories from pattern: {csv_pattern}")
+    if len(trajs) > 0:
+        if Trajectory is not None:
+            print(f"Obs shape: {trajs[0].obs.shape}")
+            print(f"Acts shape: {trajs[0].acts.shape}")
+        else:
+            print(f"Obs shape: {trajs[0]['obs'].shape}")
+            print(f"Acts shape: {trajs[0]['acts'].shape}")
+

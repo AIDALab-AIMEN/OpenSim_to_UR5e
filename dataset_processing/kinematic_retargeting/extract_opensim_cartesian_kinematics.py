@@ -87,9 +87,9 @@ def get_global_joint_positions(osim_file_path, new_vtp_path=None):
     joint_paths = {
         "Pelvis": "/jointset/ground_pelvis/pelvis_offset",
         "Torso": "/jointset/back/torso_offset",
-        "Hombro_R": "/jointset/acromial_r/humerus_r_offset",
-        "Codo_R": "/jointset/elbow_r/ulna_r_offset",
-        "Muneca_R": "/jointset/radius_hand_r/hand_r_offset"
+        "Shoulder_R": "/jointset/acromial_r/humerus_r_offset",
+        "Elbow_R": "/jointset/elbow_r/ulna_r_offset",
+        "Wrist_R": "/jointset/radius_hand_r/hand_r_offset"
     }
 
     positions = {}
@@ -153,9 +153,9 @@ def process_inverse_kinematics_csv(osim_file_path, mot_file_path, segmented, new
     joint_paths = {
         "Pelvis": "/jointset/ground_pelvis/pelvis_offset",
         "Torso": "/jointset/back/torso_offset",
-        "Hombro_R": "/jointset/acromial_r/humerus_r_offset",
-        "Codo_R": "/jointset/elbow_r/ulna_r_offset",
-        "Muneca_R": "/jointset/radius_hand_r/hand_r_offset"
+        "Shoulder_R": "/jointset/acromial_r/humerus_r_offset",
+        "Elbow_R": "/jointset/elbow_r/ulna_r_offset",
+        "Wrist_R": "/jointset/radius_hand_r/hand_r_offset"
     }
 
     physical_frames = {}
@@ -177,12 +177,8 @@ def process_inverse_kinematics_csv(osim_file_path, mot_file_path, segmented, new
     model.getSimbodyEngine().convertDegreesToRadians(mot_storage)
     labels = mot_storage.getColumnLabels()
 
-    if segmented:
-        csv_path = f"{base_output_path}.csv".replace("IK_segmented_trajectory", "IK_segmented_trajectory_csv")
-        os.makedirs(os.path.dirname(csv_path), exist_ok=True)
-    else:
-        csv_path = f"{base_output_path}.csv".replace("IK_full_trajectory", "IK_full_trajectory_csv")
-        os.makedirs(os.path.dirname(csv_path), exist_ok=True)
+    csv_path = f"{base_output_path}.csv".replace("opensim_mot", "joint_csv")
+    os.makedirs(os.path.dirname(csv_path), exist_ok=True)
 
     header = ['Time']
     for name in physical_frames.keys():
@@ -269,7 +265,7 @@ if __name__ == '__main__':
     for session, trial_versions in recording_sessions.items():
         for idx in trial_versions:
             v_dir = f"v{idx:02d}"
-            osim_file = f"dataset_processing/opensim_ik/full_trajectories/ik_full_trajectory/{session}/{v_dir}/calibrated_model.osim"
+            osim_file = f"dataset_processing/opensim_ik/full_trajectories/opensim_mot/{session}/{v_dir}/calibrated_model.osim"
 
             if not os.path.exists(osim_file):
                 continue
@@ -281,13 +277,13 @@ if __name__ == '__main__':
 
                 if segmented:
                     mot_files = [
-                        f"dataset_processing/opensim_ik/segmented_trajectories/ik_segmented_trajectory/{session}/{v_dir}/displacing.mot",
-                        f"dataset_processing/opensim_ik/segmented_trajectories/ik_segmented_trajectory/{session}/{v_dir}/picking.mot",
-                        f"dataset_processing/opensim_ik/segmented_trajectories/ik_segmented_trajectory/{session}/{v_dir}/placing.mot"
+                        f"dataset_processing/opensim_ik/segmented_trajectories/opensim_mot/{session}/{v_dir}/displacing.mot",
+                        f"dataset_processing/opensim_ik/segmented_trajectories/opensim_mot/{session}/{v_dir}/picking.mot",
+                        f"dataset_processing/opensim_ik/segmented_trajectories/opensim_mot/{session}/{v_dir}/placing.mot"
                     ]
                 else:
                     mot_files = [
-                        f"dataset_processing/opensim_ik/full_trajectories/ik_full_trajectory/{session}/{v_dir}/ik_kinematics_v3.mot"
+                        f"dataset_processing/opensim_ik/full_trajectories/opensim_mot/{session}/{v_dir}/ik_kinematics_v3.mot"
                     ]
 
                 for mot in mot_files:

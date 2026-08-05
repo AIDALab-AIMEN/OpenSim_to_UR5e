@@ -1,3 +1,10 @@
+#!/usr/bin/env python3
+"""
+plot_real_human_silhouette_stroboscopic.py
+=========================================
+Generates 3D stroboscopic silhouette images of real human arm motion.
+"""
+
 import csv
 import os
 import matplotlib.pyplot as plt
@@ -8,13 +15,20 @@ def load_data(filepath):
     with open(filepath, 'r') as f:
         return [{k: float(v) for k, v in row.items()} for row in csv.DictReader(f)]
 
+def g(frame, key, fallback_key=None, default=0.0):
+    if key in frame:
+        return frame[key]
+    if fallback_key and fallback_key in frame:
+        return frame[fallback_key]
+    return default
+
 def get_points_for_frame(frame):
-    """Extracts real human joint points for a single frame."""
+    """Extracts real human joint points for a single frame safely."""
     P = np.zeros(3)
 
-    H_real = np.array([frame['shoulder_x'], frame['shoulder_y'], frame['shoulder_z']])
-    W      = np.array([frame['wrist_x'], frame['wrist_y'], frame['wrist_z']])
-    TCP    = np.array([frame['tcp_x'],    frame['tcp_y'],    frame['tcp_z']])
+    H_real = np.array([g(frame, 'shoulder_x', 'robot_shoulder_x'), g(frame, 'shoulder_y', 'robot_shoulder_y'), g(frame, 'shoulder_z', 'robot_shoulder_z')])
+    W      = np.array([g(frame, 'wrist_x', 'gripper_wrist_1_x'), g(frame, 'wrist_y', 'gripper_wrist_1_y'), g(frame, 'wrist_z', 'gripper_wrist_1_z')])
+    TCP    = np.array([g(frame, 'tcp_x', 'robot_tcp_target_x'), g(frame, 'tcp_y', 'robot_tcp_target_y'), g(frame, 'tcp_z', 'robot_tcp_target_z')])
 
     return {
         'real_human': np.vstack([P, H_real, W, TCP])
@@ -26,20 +40,36 @@ def setup_ax(ax):
     ax.set_zlim([-0.2, 1.0])
     ax.set_axis_off()
 
+def resolve_csv_file(repo_root: str, session: str, v_dir: str, traj: str) -> str | None:
+    candidates = [
+        os.path.join(repo_root, "dataset_processing", "opensim_ik", "segmented_trajectories", "robot_frame_csv", session, v_dir, f"{traj}.csv"),
+        os.path.join(repo_root, "data", "intermediate_retargeted_dataset", "clean_retargeted", session, v_dir, f"{traj}.csv"),
+        os.path.join(repo_root, "data", "intermediate_retargeted_dataset", session, v_dir, f"{traj}.csv"),
+        os.path.join(repo_root, "data", "intermediate_retargeted_dataset", "optuna_runs", session, v_dir, f"{traj}.csv"),
+    ]
+    for cand in candidates:
+        if os.path.exists(cand):
+            return cand
+    return None
+
 if __name__ == '__main__':
+    script_dir = os.path.dirname(os.path.abspath(__file__))
+    repo_root = os.path.abspath(os.path.join(script_dir, "../.."))
+    
     recording_sessions = {"session_20260408": range(1, 16), "session_20260504": range(1, 86)}
     trajectories = ["picking", "displacing", "placing"]
 
+    found_any = False
     for session, trial_versions in recording_sessions.items():
         for i in trial_versions:
             v_dir = f"v{i:02d}"
             for traj in trajectories:
-                script_dir = f"dataset_processing/opensim_ik/segmented_trajectories/cartesian_transformed/{session}/{v_dir}"
-                csv_file = os.path.join(script_dir, f'{traj}.csv')
+                csv_file = resolve_csv_file(repo_root, session, v_dir, traj)
 
-                if not os.path.exists(csv_file):
+                if not csv_file:
                     continue
 
+                found_any = True
                 data = load_data(csv_file)
 
                 fig = plt.figure(figsize=(8, 8))
@@ -75,10 +105,13 @@ if __name__ == '__main__':
                     if is_last:
                         break
 
-                graphs_dir = f"generated_figures/sessions/{session}/{v_dir}/skeleton_silhouettes/{traj}"
+                graphs_dir = os.path.join(repo_root, "generated_figures", "sessions", session, v_dir, "skeleton_silhouettes", traj)
                 os.makedirs(graphs_dir, exist_ok=True)
 
                 out = os.path.join(graphs_dir, f'single_real_human_{traj}_stroboscopic.png')
                 plt.savefig(out, transparent=True, bbox_inches='tight', pad_inches=0, dpi=300)
                 print(f"Stroboscopic image saved to: {out}")
                 plt.close(fig)
+
+    if not found_any:
+        print("Warning: No matching CSV trajectory files found in data/intermediate_retargeted_dataset/")

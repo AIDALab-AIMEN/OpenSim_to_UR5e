@@ -14,9 +14,9 @@ for session, trial_versions in recording_sessions.items():
 
         body_points = {
             'Pelvis': ('Pelvis_Robot_X', 'Pelvis_Robot_Y', 'Pelvis_Robot_Z'),
-            'Right Shoulder': ('Hombro_R_Robot_X', 'Hombro_R_Robot_Y', 'Hombro_R_Robot_Z'),
-            'Right Elbow': ('Codo_R_Robot_X', 'Codo_R_Robot_Y', 'Codo_R_Robot_Z'),
-            'Right Wrist': ('Muneca_R_Robot_X', 'Muneca_R_Robot_Y', 'Muneca_R_Robot_Z')
+            'Right Shoulder': ('Shoulder_R_Robot_X', 'Shoulder_R_Robot_Y', 'Shoulder_R_Robot_Z'),
+            'Right Elbow': ('Elbow_R_Robot_X', 'Elbow_R_Robot_Y', 'Elbow_R_Robot_Z'),
+            'Right Wrist': ('Wrist_R_Robot_X', 'Wrist_R_Robot_Y', 'Wrist_R_Robot_Z')
         }
 
         fig = go.Figure()

@@ -353,14 +353,14 @@ Joint $q_4$ CTE (rad) $\\downarrow$              & \\textbf{{${j_res['q4_cte_c1_
         f_tex.write(latex_code)
     return latex_code
 
-def evaluate_all(dir_final: str, dir_definitivo: str, xml_path: str, save_csv: str = None, save_tex: str = None, filter_cutoff: float = 5.0):
+def evaluate_all(dir_final: str, dir_retargeted: str, xml_path: str, save_csv: str = None, save_tex: str = None, filter_cutoff: float = 5.0):
     engine = RobotKinematicsEngine(xml_path)
     
-    definitivo_pattern = os.path.join(dir_definitivo, "**", "displacing.csv")
-    definitivo_files = sorted(glob.glob(definitivo_pattern, recursive=True))
+    retargeted_pattern = os.path.join(dir_retargeted, "**", "displacing.csv")
+    retargeted_files = sorted(glob.glob(retargeted_pattern, recursive=True))
     
-    if not definitivo_files:
-        print(f"Error: No 'displacing.csv' files found in {dir_definitivo}")
+    if not retargeted_files:
+        print(f"Error: No 'displacing.csv' files found in {dir_retargeted}")
         return
         
     joint_metrics_c1 = [[] for _ in range(6)]
@@ -369,8 +369,8 @@ def evaluate_all(dir_final: str, dir_definitivo: str, xml_path: str, save_csv: s
     tcp_metrics_c2 = []
     detailed_rows = []
 
-    for idx, def_f in enumerate(definitivo_files):
-        rel_path = os.path.relpath(def_f, dir_definitivo)
+    for idx, retargeted_f in enumerate(retargeted_files):
+        rel_path = os.path.relpath(retargeted_f, dir_retargeted)
         folder = os.path.dirname(rel_path)
         
         final_pattern = os.path.join(dir_final, folder, "displacing_*.csv")
@@ -393,7 +393,7 @@ def evaluate_all(dir_final: str, dir_definitivo: str, xml_path: str, save_csv: s
             pos_c1.append(engine.get_tcp_pos())
         pos_c1 = np.array(pos_c1)
         
-        with open(def_f, 'r') as f_c2:
+        with open(retargeted_f, 'r') as f_c2:
             reader2 = list(csv.DictReader(f_c2))
             t2 = [float(row['Time']) for row in reader2]
             dt2 = t2[1] - t2[0] if len(t2) > 1 else 0.01
@@ -457,6 +457,10 @@ def evaluate_all(dir_final: str, dir_definitivo: str, xml_path: str, save_csv: s
         
         detailed_rows.append(row_dict)
 
+    if len(tcp_metrics_c1) == 0:
+        print(f"Error: No matching trajectory file pairs found between '{dir_retargeted}' and '{dir_final}'.")
+        return
+
     m1_tcp = np.array(tcp_metrics_c1)
     m2_tcp = np.array(tcp_metrics_c2)
     
@@ -490,7 +494,7 @@ def evaluate_all(dir_final: str, dir_definitivo: str, xml_path: str, save_csv: s
         summary_table_data.append([f"Joint {j_name} CTE (rad) ↓", f"{c1_cte_m:.4f} ± {c1_cte_s:.4f}", f"{c2_cte_m:.4f} ± {c2_cte_s:.4f}"])
 
     print("=" * 95)
-    print(f" RESEARCH PAPER SUMMARY METRICS ({len(definitivo_files)} EVALUATED EPISODES)")
+    print(f" RESEARCH PAPER SUMMARY METRICS ({len(retargeted_files)} EVALUATED EPISODES)")
     print(f" Applied Butterworth Low-Pass Filter: fc = {filter_cutoff} Hz (Human Motor Bandwidth)")
     print("=" * 95)
     headers = ["Evaluation Metric", "Case 1: Ground Truth FK (Human/Retargeted)", "Case 2: Free Inverse Kinematics (IK)"]
@@ -523,14 +527,20 @@ def main():
     repo_root = os.path.abspath(os.path.join(script_dir, "../.."))
     
     default_dir_final = os.path.join(repo_root, "data", "expert_trajectories_dataset")
-    default_dir_definitivo = os.path.join(repo_root, "data", "intermediate_retargeted_dataset/clean_retargeted")
-    default_xml = os.path.join(script_dir, "../src/environment_definition/right_ur5e_gripper_2fg7.xml")
+    retargeted_cand_1 = os.path.join(repo_root, "data", "intermediate_retargeted_dataset", "optuna_runs")
+    retargeted_cand_2 = os.path.join(repo_root, "data", "intermediate_retargeted_dataset", "clean_retargeted")
+    retargeted_cand_3 = os.path.join(repo_root, "data", "intermediate_retargeted_dataset")
+    default_dir_retargeted = retargeted_cand_1 if os.path.exists(retargeted_cand_1) else (retargeted_cand_2 if os.path.exists(retargeted_cand_2) else retargeted_cand_3)
+    
+    xml_candidate_1 = os.path.join(script_dir, "../src/environment/environment_definition/right_ur5e_gripper_2fg7.xml")
+    xml_candidate_2 = os.path.join(script_dir, "../src/environment_definition/right_ur5e_gripper_2fg7.xml")
+    default_xml = xml_candidate_1 if os.path.exists(xml_candidate_1) else xml_candidate_2
     default_out_csv = os.path.join(script_dir, "evaluate_trajectory_metrics_results.csv")
     default_out_tex = os.path.join(script_dir, "trajectory_metrics_table.tex")
     
     parser = argparse.ArgumentParser(description="Generate trajectory metrics summary and LaTeX table for publication.")
     parser.add_argument("--dir_final", type=str, default=default_dir_final)
-    parser.add_argument("--dir_definitivo", type=str, default=default_dir_definitivo)
+    parser.add_argument("--dir_retargeted", type=str, default=default_dir_retargeted)
     parser.add_argument("--xml_path", type=str, default=default_xml)
     parser.add_argument("--save_csv", type=str, default=default_out_csv)
     parser.add_argument("--save_tex", type=str, default=default_out_tex)
@@ -540,7 +550,7 @@ def main():
     
     evaluate_all(
         dir_final=args.dir_final,
-        dir_definitivo=args.dir_definitivo,
+        dir_retargeted=args.dir_retargeted,
         xml_path=args.xml_path,
         save_csv=args.save_csv,
         save_tex=args.save_tex,

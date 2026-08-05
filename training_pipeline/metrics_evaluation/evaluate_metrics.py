@@ -22,12 +22,14 @@ import gymnasium as gym
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 SRC_DIR = os.path.abspath(os.path.join(SCRIPT_DIR, "../src"))
 sys.path.insert(0, SRC_DIR)
+for sub in ["environment", "dataset", "training"]:
+    sys.path.insert(0, os.path.join(SRC_DIR, sub))
 
 from ur5e_rl_env import Ur5eRLEnv
 from train_irl_imitation import make_env
 from trajectory_dataset import load_expert_trajectories, split_trajectories
 
-MODEL_PATH = os.path.join(SRC_DIR, "environment_definition", "right_ur5e_gripper_2fg7.xml")
+MODEL_PATH = os.path.join(SRC_DIR, "environment", "environment_definition", "right_ur5e_gripper_2fg7.xml")
 
 def compute_wasserstein(expert_states, agent_states):
     """Computes 1D Wasserstein distance on state norm distributions."""
@@ -105,11 +107,27 @@ def evaluate_agent(model, env, initials_list):
 
 def main():
     parser = argparse.ArgumentParser(description="Evaluate policy metrics against expert dataset")
-    parser.add_argument("--results_dir", type=str, required=True)
+    parser.add_argument("--results_dir", type=str, default=None, help="Path to results directory (auto-detected if omitted)")
     parser.add_argument("--phase", type=str, default="displacing")
     args = parser.parse_args()
     
-    base_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../data/expert_trajectories_dataset/")
+    if not args.results_dir:
+        results_base = os.path.abspath(os.path.join(SCRIPT_DIR, "../results"))
+        faiema_path = os.path.join(results_base, "faiema_results")
+        if os.path.exists(faiema_path):
+            args.results_dir = faiema_path
+        elif os.path.exists(results_base):
+            subdirs = [os.path.join(results_base, d) for d in os.listdir(results_base) if os.path.isdir(os.path.join(results_base, d))]
+            if subdirs:
+                args.results_dir = max(subdirs, key=os.path.getmtime)
+        if not args.results_dir or not os.path.exists(args.results_dir):
+            print(f"Error: Could not locate results directory. Please specify --results_dir.")
+            return
+
+    print(f"Using results directory: {args.results_dir}")
+
+    
+    base_dir = os.path.abspath(os.path.join(SCRIPT_DIR, "../../data/expert_trajectories_dataset/"))
     csv_pattern = os.path.join(base_dir, "**", f"{args.phase}_*.csv")
     trajectories = load_expert_trajectories(csv_pattern)
     
@@ -156,19 +174,26 @@ def main():
         
     eval_env = make_eval_env()
     
-    airl_path = os.path.join(args.results_dir, f"AIRL_{args.phase}_velocity_policy.zip")
-    bc_path = os.path.join(args.results_dir, f"BC_{args.phase}_velocity_policy.zip")
-    ppo_path = os.path.join(args.results_dir, f"PPO_{args.phase}_velocity_agent.zip")
+    def find_model_zip(name):
+        p1 = os.path.join(args.results_dir, "trained_models", name)
+        p2 = os.path.join(args.results_dir, name)
+        if os.path.exists(p1): return p1
+        if os.path.exists(p2): return p2
+        return None
+
+    airl_path = find_model_zip(f"AIRL_{args.phase}_velocity_policy.zip")
+    bc_path = find_model_zip(f"BC_{args.phase}_velocity_policy.zip")
+    ppo_path = find_model_zip(f"PPO_{args.phase}_velocity_agent.zip")
     best_ppo_path = os.path.join(args.results_dir, f"best_{args.phase}", "best_model.zip")
     
     policies = {
         "Random": None
     }
-    if os.path.exists(airl_path):
+    if airl_path:
         policies["AIRL (Phase 1)"] = PPO.load(airl_path)
-    if os.path.exists(bc_path):
+    if bc_path:
         policies["BC"] = PPO.load(bc_path)
-    if os.path.exists(ppo_path):
+    if ppo_path:
         policies["PPO Agent"] = PPO.load(ppo_path)
     elif os.path.exists(best_ppo_path):
         policies["PPO (Best Model)"] = PPO.load(best_ppo_path)

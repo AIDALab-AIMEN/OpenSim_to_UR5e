@@ -57,7 +57,7 @@ class BatchEarlyStoppingCallback:
                 self.trials_in_current_batch = 0
 
 # ---------------------------------------------------------------------------
-# 1. SMOOTHNESS METRICS (SPARC & Log Dimensionless Jerk)
+# 1. SMOOTHNESS METRICS (SPARC, Log Dimensionless Jerk & 2/3 Power Law)
 # ---------------------------------------------------------------------------
 def calculate_sparc(v_profile, fs, padlevel=4, fc=10.0):
     """Calculates Spectral Arc Length (SPARC) of a velocity profile (Balasubramanian et al. 2015)."""
@@ -173,7 +173,13 @@ def extract_trajectory_data(csv_path):
     dt = df['Time'].iloc[1] - df['Time'].iloc[0] if len(df) > 1 else 0.01
     fs = 1.0 / dt
     
-    tcp_human = df[['robot_tool0_x', 'robot_tool0_y', 'robot_tool0_z']].values
+    if 'robot_tool0_x' in df.columns:
+        tcp_human = df[['robot_tool0_x', 'robot_tool0_y', 'robot_tool0_z']].values
+    elif 'tool0_elevated_x' in df.columns:
+        tcp_human = df[['tool0_elevated_x', 'tool0_elevated_y', 'tool0_elevated_z']].values
+    else:
+        tcp_human = df[['robot_tcp_target_x', 'robot_tcp_target_y', 'robot_tcp_target_z']].values
+
     vel_human = np.gradient(tcp_human, dt, axis=0)
     speed_human = np.linalg.norm(vel_human, axis=1)
     
@@ -186,6 +192,9 @@ def extract_trajectory_data(csv_path):
     
     return df, dt, fs, sparc_human, ldlj_human, peaks_human, vel_human_norm, tcp_human
 
+# ---------------------------------------------------------------------------
+# 3. KINEMATIC BRANCH SELECTOR (Finds optimal initial posture)
+# ---------------------------------------------------------------------------
 def find_best_initial_posture(row_initial, w_elbow, w_w1, w_tcp, device):
     C_target = torch.tensor([row_initial['robot_elbow_def_x'], row_initial['robot_elbow_def_y'], row_initial['robot_elbow_def_z']], device=device, dtype=torch.float32)
     W1_target = torch.tensor([row_initial['gripper_wrist_1_x'], row_initial['gripper_wrist_1_y'], row_initial['gripper_wrist_1_z']], device=device, dtype=torch.float32)
@@ -253,7 +262,7 @@ def find_best_initial_posture(row_initial, w_elbow, w_w1, w_tcp, device):
     return best_q
 
 # ---------------------------------------------------------------------------
-# 3. OPTUNA OBJECTIVE FUNCTION
+# 4. OPTUNA OBJECTIVE FUNCTION
 # ---------------------------------------------------------------------------
 def objective(trial, csv_path):
     df, dt, fs, sparc_human, ldlj_human, peaks_human, vel_human_norm, tcp_human = extract_trajectory_data(csv_path)
@@ -370,22 +379,244 @@ def objective(trial, csv_path):
     print(f"Loss: {loss:5.1f} | SPARC: {sparc_robot:6.1f} ({delta_sparc:4.1f}) | Arm Error: {arm_spatial_error_mm:4.1f}mm | TCP Error: {tcp_error_mm:4.1f}mm | Peaks: {peaks_robot} | Joint SPARC: {joint_sparc:5.1f}")
     return loss
 
+# ---------------------------------------------------------------------------
+# 5. EVALUATE BEST WEIGHTS AND EXPORT RESULTS
+# ---------------------------------------------------------------------------
+def evaluate_best_weights(csv_path, best_params, best_loss, best_custom_trial, output_dir, traj_name):
+    df, dt, fs, sparc_human, ldlj_human, peaks_human, vel_human_norm, tcp_human = extract_trajectory_data(csv_path)
+    
+    w_elbow = best_params['w_elbow']
+    w_w1 = best_params['w_w1']
+    w_tcp = best_params['w_tcp']
+    w_reg = best_params['w_reg']
+    
+    device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
+    q_prev = find_best_initial_posture(df.iloc[0], w_elbow, w_w1, w_tcp, device)
+    
+    print("\nEvaluating trajectory with best parameters found...")
+    
+    N = len(df)
+    C_target = torch.tensor(df[['robot_elbow_def_x', 'robot_elbow_def_y', 'robot_elbow_def_z']].values, device=device, dtype=torch.float32)
+    W1_target = torch.tensor(df[['gripper_wrist_1_x', 'gripper_wrist_1_y', 'gripper_wrist_1_z']].values, device=device, dtype=torch.float32)
+    W2_target = torch.tensor(df[['gripper_wrist_2_x', 'gripper_wrist_2_y', 'gripper_wrist_2_z']].values, device=device, dtype=torch.float32)
+    W3_target = torch.tensor(df[['gripper_wrist_3_x', 'gripper_wrist_3_y', 'gripper_wrist_3_z']].values, device=device, dtype=torch.float32)
+    TCP_target = torch.tensor(df[['robot_tcp_target_x', 'robot_tcp_target_y', 'robot_tcp_target_z']].values, device=device, dtype=torch.float32)
+    H_target = torch.tensor(df[['robot_shoulder_x', 'robot_shoulder_y', 'robot_shoulder_z']].values, device=device, dtype=torch.float32)
+    
+    q = torch.tensor(q_prev, device=device, dtype=torch.float32).unsqueeze(0).repeat(N, 1)
+    q = torch.nn.Parameter(q)
+    
+    optimizer = torch.optim.LBFGS([q], max_iter=200, line_search_fn="strong_wolfe")
+    
+    def closure():
+        optimizer.zero_grad()
+        links = ur5e_fkine_batched(q)
+        C_real = links[2][:, :3, 3]
+        W1_real = links[3][:, :3, 3]
+        W2_real = links[4][:, :3, 3]
+        W3_real = links[5][:, :3, 3]
+        Tool0_real = links[6][:, :3, 3]
+        
+        dist_w3_t0 = torch.norm(Tool0_real - W3_real, dim=1, keepdim=True)
+        z_vec = (Tool0_real - W3_real) / torch.clamp(dist_w3_t0, min=1e-9)
+        tcp_gripper = Tool0_real + 0.1386 * z_vec
+        
+        err = torch.sum((C_real - C_target)**2, dim=1) * w_elbow
+        err += torch.sum((W1_real - W1_target)**2, dim=1) * w_w1
+        err += torch.sum((W2_real - W2_target)**2, dim=1) * w_w1
+        err += torch.sum((W3_real - W3_target)**2, dim=1) * w_w1
+        err += torch.sum((tcp_gripper - TCP_target)**2, dim=1) * w_tcp
+        
+        if N > 1:
+            diff = q[1:] - q[:-1]
+            reg = torch.sum(diff**2, dim=1) * w_reg
+            loss = torch.sum(err) + torch.sum(reg)
+            loss += torch.sum((q[0] - torch.tensor(q_prev, device=device))**2) * w_reg
+        else:
+            loss = torch.sum(err) + torch.sum((q[0] - torch.tensor(q_prev, device=device))**2) * w_reg
+            
+        loss.backward()
+        return loss
+        
+    optimizer.step(closure)
+    
+    with torch.no_grad():
+        links = ur5e_fkine_batched(q)
+        Base_real = links[0][:, :3, 3]
+        H_real = links[1][:, :3, 3]
+        C_real = links[2][:, :3, 3]
+        W1_real = links[3][:, :3, 3]
+        W2_real = links[4][:, :3, 3]
+        W3_real = links[5][:, :3, 3]
+        Tool0_real = links[6][:, :3, 3]
+        
+        dist_w3_t0 = torch.norm(Tool0_real - W3_real, dim=1, keepdim=True)
+        z_vec = (Tool0_real - W3_real) / torch.clamp(dist_w3_t0, min=1e-9)
+        tcp_gripper = Tool0_real + 0.1386 * z_vec
+        
+        errors_shoulder = torch.norm(H_real - H_target, dim=1).cpu().numpy().tolist()
+        errors_elbow = torch.norm(C_real - C_target, dim=1).cpu().numpy().tolist()
+        errors_w1 = torch.norm(W1_real - W1_target, dim=1).cpu().numpy().tolist()
+        errors_w2 = torch.norm(W2_real - W2_target, dim=1).cpu().numpy().tolist()
+        errors_w3 = torch.norm(W3_real - W3_target, dim=1).cpu().numpy().tolist()
+        errors_tcp = torch.norm(tcp_gripper - TCP_target, dim=1).cpu().numpy().tolist()
+        
+        q_np = q.cpu().numpy()
+        Base_np = Base_real.cpu().numpy()
+        H_np = H_real.cpu().numpy()
+        C_np = C_real.cpu().numpy()
+        W1_np = W1_real.cpu().numpy()
+        W2_np = W2_real.cpu().numpy()
+        W3_np = W3_real.cpu().numpy()
+        Tool0_np = Tool0_real.cpu().numpy()
+        TCP_np = tcp_gripper.cpu().numpy()
+
+    os.makedirs(output_dir, exist_ok=True)
+    timestamp = datetime.datetime.now().strftime('%Y-%m-%d_%H-%M-%S')
+
+    trajectory_data = []
+    for index in range(N):
+        row = df.iloc[index]
+        frame_data = {
+            'Frame': index,
+            'Time': row.get('Time', index * dt),
+            'q0': q_np[index][0], 'q1': q_np[index][1], 'q2': q_np[index][2],
+            'q3': q_np[index][3], 'q4': q_np[index][4], 'q5': q_np[index][5],
+            'Base_X': Base_np[index][0], 'Base_Y': Base_np[index][1], 'Base_Z': Base_np[index][2],
+            'Shoulder_X': H_np[index][0], 'Shoulder_Y': H_np[index][1], 'Shoulder_Z': H_np[index][2],
+            'Elbow_X': C_np[index][0], 'Elbow_Y': C_np[index][1], 'Elbow_Z': C_np[index][2],
+            'Wrist1_X': W1_np[index][0], 'Wrist1_Y': W1_np[index][1], 'Wrist1_Z': W1_np[index][2],
+            'Wrist2_X': W2_np[index][0], 'Wrist2_Y': W2_np[index][1], 'Wrist2_Z': W2_np[index][2],
+            'Wrist3_X': W3_np[index][0], 'Wrist3_Y': W3_np[index][1], 'Wrist3_Z': W3_np[index][2],
+            'Tool0_X': Tool0_np[index][0], 'Tool0_Y': Tool0_np[index][1], 'Tool0_Z': Tool0_np[index][2],
+            'TCP_X': TCP_np[index][0], 'TCP_Y': TCP_np[index][1], 'TCP_Z': TCP_np[index][2]
+        }
+        trajectory_data.append(frame_data)
+
+    # Export trajectory CSV
+    df_trajectory = pd.DataFrame(trajectory_data)
+    csv_out_file = os.path.join(output_dir, f"{traj_name}_robot_trajectory_{timestamp}.csv")
+    df_trajectory.to_csv(csv_out_file, index=False)
+    print(f"\n✓ Joint and Cartesian trajectory saved to: {csv_out_file}")
+
+    # Compute a posteriori 2/3 Power Law
+    tcp_robot_final = np.array([[t['TCP_X'], t['TCP_Y'], t['TCP_Z']] for t in trajectory_data])
+    slope_23, r_sq_23 = calculate_power_law(tcp_robot_final, dt)
+
+    # Export TXT endpoint files for RL dataset loader
+    tcp_init = TCP_np[0]
+    tcp_target = TCP_np[-1]
+    txt_init_path = os.path.join(output_dir, f"tcp_initial_cartesian_{traj_name}.txt")
+    txt_target_path = os.path.join(output_dir, f"tcp_objective_cartesian_{traj_name}.txt")
+    with open(txt_init_path, 'w') as f:
+        f.write(f"{tcp_init[0]:.6f},{tcp_init[1]:.6f},{tcp_init[2]:.6f}")
+    with open(txt_target_path, 'w') as f:
+        f.write(f"{tcp_target[0]:.6f},{tcp_target[1]:.6f},{tcp_target[2]:.6f}")
+
+    # Export summary TXT report
+    txt_file = os.path.join(output_dir, f"{traj_name}_results_{timestamp}.txt")
+    with open(txt_file, 'w') as f:
+        f.write("=== BEST OPTUNA WEIGHTS ===\n")
+        for k, v in best_params.items():
+            f.write(f"{k}: {v:.4f}\n")
+        f.write(f"Best Loss: {best_loss:.4f}\n")
+        
+        if best_custom_trial:
+            f.write("\n=== BIOMECHANICAL METRICS (Robot vs Human) ===\n")
+            f.write(f"Delta SPARC: {best_custom_trial.user_attrs.get('delta_sparc', 0):.4f}\n")
+            f.write(f"Delta LDLJ:  {best_custom_trial.user_attrs.get('delta_ldlj', 0):.4f}\n")
+            f.write(f"Delta Peaks: {best_custom_trial.user_attrs.get('delta_peaks', 0):.1f}\n")
+            f.write(f"Profile Error L2: {best_custom_trial.user_attrs.get('profile_error', 0):.4f}\n")
+            f.write(f"Joint SPARC: {best_custom_trial.user_attrs.get('joint_sparc', 0):.4f}\n")
+            f.write(f"2/3 Power Law (Observed Slope): {slope_23:.4f} (R^2 = {r_sq_23:.4f})\n")
+            f.write("  *(Ideal biomechanical baseline target is ~0.333)*\n")
+            
+        f.write("\n=== AVERAGE SPATIAL ERRORS (mm) ===\n")
+        f.write(f"Shoulder: {np.mean(errors_shoulder)*1000:.3f} mm\n")
+        f.write(f"Elbow:    {np.mean(errors_elbow)*1000:.3f} mm\n")
+        f.write(f"Wrist 1:  {np.mean(errors_w1)*1000:.3f} mm\n")
+        f.write(f"Wrist 2:  {np.mean(errors_w2)*1000:.3f} mm\n")
+        f.write(f"Wrist 3:  {np.mean(errors_w3)*1000:.3f} mm\n")
+        f.write(f"TCP/Tool: {np.mean(errors_tcp)*1000:.3f} mm\n")
+        
+        f.write("\n=== TIMESTAMP ===\n")
+        f.write(f"{datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n")
+    print(f"✓ Summary report saved to: {txt_file}")
+
+    # Export diagnostic plot figure
+    plt.figure(figsize=(10, 5))
+    plt.plot(np.array(errors_elbow) * 1000, label="Elbow Error (mm)", color='coral')
+    plt.plot(np.array(errors_w1) * 1000, label="Wrist 1 Error (mm)", color='steelblue')
+    plt.plot(np.array(errors_w2) * 1000, label="Wrist 2 Error (mm)", color='cyan')
+    plt.plot(np.array(errors_w3) * 1000, label="Wrist 3 Error (mm)", color='deepskyblue')
+    plt.plot(np.array(errors_tcp) * 1000, label="TCP Error (mm)", color='green', linestyle='--')
+    plt.title("Kinematic Gap Evolution (Optimized Weights)")
+    plt.xlabel("Frame")
+    plt.ylabel("Euclidean Error (mm)")
+    plt.xlim(0, len(df))
+    plt.ylim(bottom=0)
+    plt.legend()
+    plt.grid(alpha=0.3)
+    
+    plot_file = os.path.join(output_dir, f"{traj_name}_plot_optimized_{timestamp}.png")
+    plt.savefig(plot_file, dpi=300, bbox_inches='tight')
+    plt.close()
+    print(f"✓ Optimized error plot saved to: {plot_file}")
+
+# ---------------------------------------------------------------------------
+# 6. MAIN MULTI-SESSION OPTIMIZATION LOOP
+# ---------------------------------------------------------------------------
 if __name__ == "__main__":
     sd = os.path.dirname(os.path.abspath(__file__))
     recording_sessions = {"session_20260408": range(1, 16), "session_20260504": range(1, 86)}
     
     for session, trial_versions in recording_sessions.items():
         base_input_path = f"data/intermediate_retargeted_dataset/optuna_runs/{session}"
+        base_output_path = f"data/expert_trajectories_dataset/{session}"
 
         for idx in trial_versions:
             v_dir = f"v{idx:02d}"
-            file_names = [f"{v_dir}/displacing.csv", f"{v_dir}/picking.csv", f"{v_dir}/placing.csv"]
+            trajectories = ["displacing", "picking", "placing"]
 
-            for file_name in file_names:
-                csv_file = os.path.join(base_input_path, file_name)
+            for traj in trajectories:
+                csv_file = os.path.join(base_input_path, v_dir, traj, f"{traj}.csv")
+                if not os.path.exists(csv_file):
+                    csv_file = os.path.join(base_input_path, v_dir, f"{traj}.csv")
                 if not os.path.exists(csv_file):
                     continue
 
-                print(f"\n{'='*80}\nOPTIMIZING RETARGETED TRAJECTORY: {csv_file}\n{'='*80}")
+                output_dir = os.path.join(base_output_path, v_dir, traj)
+
+                print(f"\n{'='*80}")
+                print(f"PROCESSING & OPTIMIZING TRAJECTORY: {csv_file}")
+                print(f"{'='*80}")
+
                 study = optuna.create_study(direction='minimize')
-                study.optimize(lambda trial: objective(trial, csv_file), n_trials=500, n_jobs=-1, callbacks=[BatchEarlyStoppingCallback(patience_batches=3)])
+                study.optimize(
+                    lambda trial: objective(trial, csv_file), 
+                    n_trials=500, 
+                    n_jobs=-1,
+                    callbacks=[BatchEarlyStoppingCallback(patience_batches=3)]
+                )
+
+                completed_trials = [t for t in study.trials if t.state == optuna.trial.TrialState.COMPLETE]
+                if not completed_trials:
+                    print(f"Warning: No completed trials for {csv_file}")
+                    continue
+
+                best_loss = study.best_value
+                tied_best_trials = [t for t in completed_trials if t.value <= best_loss + 1e-6]
+                best_custom_trial = min(
+                    tied_best_trials, 
+                    key=lambda t: (t.user_attrs.get("delta_sparc", float('inf')), t.user_attrs.get("spatial_error", float('inf')))
+                )
+
+                print("\n--- BEST WEIGHTS FOUND (Tie-breaking: Min SPARC -> Min Spatial Error) ---")
+                best_params = best_custom_trial.params
+                for key, value in best_params.items():
+                    print(f"  {key}: {value:.4f}")
+
+                print(f"Selected Trial Loss: {best_custom_trial.value:.4f}")
+                print(f"Arm Spatial Error: {best_custom_trial.user_attrs.get('spatial_error', 0):.2f} mm")
+
+                evaluate_best_weights(csv_file, best_params, best_custom_trial.value, best_custom_trial, output_dir, traj)

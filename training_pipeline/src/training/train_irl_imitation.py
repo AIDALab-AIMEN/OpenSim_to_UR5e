@@ -29,10 +29,17 @@ except ImportError:
     print("Error: 'imitation' package is required. Install via `pip install imitation`.")
     exit(1)
 
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+SRC_DIR = os.path.abspath(os.path.join(SCRIPT_DIR, ".."))
+REPO_ROOT = os.path.abspath(os.path.join(SCRIPT_DIR, "../../.."))
+sys.path.insert(0, SRC_DIR)
+for sub in ["environment", "dataset", "training"]:
+    sys.path.insert(0, os.path.join(SRC_DIR, sub))
+
 from ur5e_rl_env import Ur5eRLEnv
 from trajectory_dataset import load_expert_trajectories, split_trajectories
 
-MODEL_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "environment_definition", "right_ur5e_gripper_2fg7.xml")
+MODEL_PATH = os.path.abspath(os.path.join(SRC_DIR, "environment", "environment_definition", "right_ur5e_gripper_2fg7.xml"))
 ACTION_MODE = "velocity"
 METHOD = "AIRL"
 TRAIN_STEPS = 1000000
@@ -82,7 +89,17 @@ def main():
     print(f"--- Training {METHOD} for phase: {phase.upper()} (Action Mode = {ACTION_MODE}) ---")
     print(f"--- Dataset Split: Train Ratio = {args.train_ratio}, Seed = {args.seed} ---")
     
-    base_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../data/expert_trajectories_dataset/")
+    DIR_MODELS = os.path.join(RESULTS_DIR, "trained_models")
+    DIR_CHECKPOINTS = os.path.join(RESULTS_DIR, "policy_checkpoints")
+    DIR_PLOTS = os.path.join(RESULTS_DIR, "analysis_plots")
+    DIR_ANIMATIONS = os.path.join(RESULTS_DIR, "simulation_animations")
+    DIR_METRICS = os.path.join(RESULTS_DIR, "metrics_and_logs")
+    DIR_TB = os.path.join(RESULTS_DIR, "tensorboard_logs")
+
+    for d in [DIR_MODELS, DIR_CHECKPOINTS, DIR_PLOTS, DIR_ANIMATIONS, DIR_METRICS, DIR_TB]:
+        os.makedirs(d, exist_ok=True)
+
+    base_dir = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../../data/expert_trajectories_dataset/"))
     csv_pattern = os.path.join(base_dir, "**", f"{phase}_*.csv")
     
     trajectories = load_expert_trajectories(csv_pattern)
@@ -101,7 +118,7 @@ def main():
         "train_indices": train_idx,
         "val_indices": val_idx
     }
-    split_file = os.path.join(RESULTS_DIR, f"dataset_split_info_{phase}.json")
+    split_file = os.path.join(DIR_METRICS, f"dataset_split_info_{phase}.json")
     with open(split_file, "w") as f:
         json.dump(split_info, f, indent=4)
     print(f"Dataset split info saved to {split_file}")
@@ -119,7 +136,7 @@ def main():
         ent_coef=0.01,
         learning_rate=3e-4,
         n_epochs=10,
-        tensorboard_log=os.path.join(RESULTS_DIR, f"tb_logs_IRL_{phase}")
+        tensorboard_log=os.path.join(DIR_TB, f"tb_logs_IRL_{phase}")
     )
 
     print("--- Starting Behavioral Cloning (BC) pre-training on TRAIN split ---")
@@ -132,7 +149,7 @@ def main():
         policy=learner.policy,
     )
     bc_trainer.train(n_epochs=20)
-    bc_policy_path = os.path.join(RESULTS_DIR, f"BC_{phase}_{ACTION_MODE}_policy")
+    bc_policy_path = os.path.join(DIR_MODELS, f"BC_{phase}_{ACTION_MODE}_policy")
     learner.save(bc_policy_path)
     print(f"--- BC pre-training completed and saved to {bc_policy_path}.zip ---")
 
@@ -151,7 +168,7 @@ def main():
         use_done=False
     )
 
-    log_dir = os.path.join(RESULTS_DIR, f"tb_logs_IRL_{phase}")
+    log_dir = os.path.join(DIR_TB, f"tb_logs_IRL_{phase}")
     custom_logger = im_logger.configure(
         folder=log_dir, 
         format_strs=["stdout", "tensorboard", "csv"]
@@ -186,20 +203,20 @@ def main():
                 plot_now = True
 
         if plot_now:
-            temp_reward_path = os.path.join(RESULTS_DIR, f"AIRL_{phase}_reward_net.pt")
+            temp_reward_path = os.path.join(DIR_MODELS, f"AIRL_{phase}_reward_net.pt")
             torch.save(reward_net, temp_reward_path)
             
-            temp_policy_path = os.path.join(RESULTS_DIR, f"AIRL_{phase}_policy_round_{round_num:03d}")
+            temp_policy_path = os.path.join(DIR_CHECKPOINTS, f"AIRL_{phase}_policy_round_{round_num:03d}")
             learner.save(temp_policy_path)
             
-            plot_script = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../visualization_scripts/policy_evaluation/plot_airl_reward_learning.py")
+            plot_script = os.path.join(REPO_ROOT, "visualization_scripts", "policy_evaluation", "plot_airl_reward_learning.py")
             try:
-                subprocess.Popen([sys.executable, plot_script, "--phase", phase, "--round", str(round_num)])
+                subprocess.Popen([sys.executable, plot_script, "--results_dir", RESULTS_DIR, "--phase", phase, "--round", str(round_num)])
             except Exception as e:
                 print(f"  -> [Callback] Plot execution error: {e}")
                 
-            sim_script = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../visualization_scripts/policy_evaluation/run_policy_rollout.py")
-            gif_path = os.path.join(RESULTS_DIR, f"airl_{phase}_sim_round_{round_num:03d}.gif")
+            sim_script = os.path.join(REPO_ROOT, "visualization_scripts", "policy_evaluation", "run_policy_rollout.py")
+            gif_path = os.path.join(DIR_ANIMATIONS, f"airl_{phase}_sim_round_{round_num:03d}.gif")
             try:
                 subprocess.Popen([sys.executable, sim_script, "--policy", temp_policy_path, "--phase", phase, "--episodes", "1", "--save_gif", gif_path])
             except Exception as e:
@@ -213,9 +230,8 @@ def main():
     print(f"  -> Train (In-Sample): {mean_reward_train:.2f} +/- {std_reward_train:.2f}")
     print(f"  -> Val (Out-Of-Sample): {mean_reward_val:.2f} +/- {std_reward_val:.2f}")
 
-    os.makedirs(RESULTS_DIR, exist_ok=True)
-    policy_path = os.path.join(RESULTS_DIR, f"{METHOD}_{phase}_{ACTION_MODE}_policy")
-    reward_net_path = os.path.join(RESULTS_DIR, f"AIRL_{phase}_reward_net.pt")
+    policy_path = os.path.join(DIR_MODELS, f"{METHOD}_{phase}_{ACTION_MODE}_policy")
+    reward_net_path = os.path.join(DIR_MODELS, f"AIRL_{phase}_reward_net.pt")
     
     learner.save(policy_path)
     torch.save(reward_net, reward_net_path)
@@ -223,21 +239,21 @@ def main():
     print(f"Reward network saved to {reward_net_path}")
 
     print("\nGenerating analysis plots...")
-    plot_script = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../visualization_scripts/policy_evaluation/plot_airl_reward_learning.py")
+    plot_script = os.path.join(REPO_ROOT, "visualization_scripts", "policy_evaluation", "plot_airl_reward_learning.py")
     try:
-        subprocess.run([sys.executable, plot_script, "--phase", phase], check=True)
+        subprocess.run([sys.executable, plot_script, "--results_dir", RESULTS_DIR, "--phase", phase], check=True)
     except Exception as e:
         print(f"Error running analysis plots: {e}")
 
     print("\nGenerating training GIF...")
-    gif_script = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../visualization_scripts/policy_evaluation/convert_policy_gifs_to_stroboscopic.py")
+    gif_script = os.path.join(REPO_ROOT, "visualization_scripts", "policy_evaluation", "convert_policy_gifs_to_stroboscopic.py")
     try:
         subprocess.run([sys.executable, gif_script, "--results_dir", RESULTS_DIR, "--phase", phase], check=True)
     except Exception as e:
         print(f"Error generating training GIF: {e}")
 
     csv_path = os.path.join(log_dir, "progress.csv")
-    metrics_path = os.path.join(RESULTS_DIR, "training_metrics.txt")
+    metrics_path = os.path.join(DIR_METRICS, "training_metrics.txt")
     
     if os.path.exists(csv_path):
         import pandas as pd

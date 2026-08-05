@@ -25,6 +25,8 @@ BASE_DIR    = os.path.abspath(os.path.join(SCRIPT_DIR, "../.."))
 UR_RL_SRC   = os.path.join(BASE_DIR, "training_pipeline", "src")
 DEFAULT_RESULTS_BASE = os.path.join(BASE_DIR, "training_pipeline", "results")
 sys.path.insert(0, UR_RL_SRC)
+for sub in ["environment", "dataset", "training"]:
+    sys.path.insert(0, os.path.join(UR_RL_SRC, sub))
 
 def get_results_folders(base_dir=DEFAULT_RESULTS_BASE):
     """Returns subdirectories in base_dir sorted by modification time (most recent first)."""
@@ -235,12 +237,14 @@ def main():
     print("Generating Plot 3 (Reward Distribution)...")
     fig_reward_distribution(net, ax3, phase)
 
+    out_dir = os.path.join(results_dir, "analysis_plots")
+    os.makedirs(out_dir, exist_ok=True)
     if args.round is not None:
         out_filename = f"airl_{phase}_analysis_round_{args.round:03d}.png"
     else:
         out_filename = f"airl_{phase}_analysis.png"
         
-    out_path = os.path.join(results_dir, out_filename)
+    out_path = os.path.join(out_dir, out_filename)
     
     try:
         fig.savefig(out_path, dpi=150, bbox_inches="tight", facecolor=fig.get_facecolor())

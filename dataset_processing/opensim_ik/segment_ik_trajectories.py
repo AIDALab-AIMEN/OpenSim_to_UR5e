@@ -61,7 +61,7 @@ def save_config(path: str, cfg: dict) -> None:
     print(f"  Configuration saved -> {path}")
 
 def build_entry(csv_path: str, root: str, segments: list[tuple[float, float]]) -> dict:
-    mot_path = csv_path.replace("ik_full_trajectory_csv", "ik_full_trajectory").replace(".csv", ".mot")
+    mot_path = csv_path.replace("joint_csv", "opensim_mot").replace(".csv", ".mot")
     rel_name = os.path.relpath(mot_path, root)
     return {
         "path": rel_name,

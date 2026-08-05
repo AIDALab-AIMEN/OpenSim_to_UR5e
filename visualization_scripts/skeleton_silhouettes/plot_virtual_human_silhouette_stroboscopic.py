@@ -1,3 +1,10 @@
+#!/usr/bin/env python3
+"""
+plot_virtual_human_silhouette_stroboscopic.py
+=============================================
+Generates 3D stroboscopic silhouette images of virtual human arm motion.
+"""
+
 import csv
 import os
 import matplotlib.pyplot as plt
@@ -8,16 +15,23 @@ def load_data(filepath):
     with open(filepath, 'r') as f:
         return [{k: float(v) for k, v in row.items()} for row in csv.DictReader(f)]
 
+def g(frame, key, fallback_key=None, default=0.0):
+    if key in frame:
+        return frame[key]
+    if fallback_key and fallback_key in frame:
+        return frame[fallback_key]
+    return default
+
 def get_points_for_frame(frame):
-    """Extracts virtual human joint points for a single frame."""
+    """Extracts virtual human joint points for a single frame safely."""
     P = np.zeros(3)
 
-    H_falso_rot = np.array([frame['auxiliar_vertical_shoulder_x'],  frame['auxiliar_vertical_shoulder_y'],  frame['auxiliar_vertical_shoulder_z']])
-    W           = np.array([frame['wrist_x'],               frame['wrist_y'],               frame['wrist_z']])
-    TCP_rot     = np.array([frame['tcp_vertical_x'],           frame['tcp_vertical_y'],           frame['tcp_vertical_z']])
+    H_false_rot = np.array([g(frame, 'auxiliar_vertical_shoulder_x', 'robot_shoulder_x'), g(frame, 'auxiliar_vertical_shoulder_y', 'robot_shoulder_y'), g(frame, 'auxiliar_vertical_shoulder_z', 'robot_shoulder_z')])
+    W           = np.array([g(frame, 'wrist_x', 'gripper_wrist_1_x'), g(frame, 'wrist_y', 'gripper_wrist_1_y'), g(frame, 'wrist_z', 'gripper_wrist_1_z')])
+    TCP_rot     = np.array([g(frame, 'tcp_vertical_x', 'robot_tcp_target_x'), g(frame, 'tcp_vertical_y', 'robot_tcp_target_y'), g(frame, 'tcp_vertical_z', 'robot_tcp_target_z')])
 
     return {
-        'virtual_human': np.vstack([P, H_falso_rot, W, TCP_rot])
+        'virtual_human': np.vstack([P, H_false_rot, W, TCP_rot])
     }
 
 def setup_ax(ax):
@@ -26,21 +40,37 @@ def setup_ax(ax):
     ax.set_zlim([-0.2, 1.0])
     ax.set_axis_off()
 
+def resolve_csv_file(repo_root: str, session: str, v_dir: str, traj: str) -> str | None:
+    candidates = [
+        os.path.join(repo_root, "dataset_processing", "opensim_ik", "segmented_trajectories", "robot_frame_csv", session, v_dir, f"{traj}.csv"),
+        os.path.join(repo_root, "data", "intermediate_retargeted_dataset", "clean_retargeted", session, v_dir, f"{traj}.csv"),
+        os.path.join(repo_root, "data", "intermediate_retargeted_dataset", session, v_dir, f"{traj}.csv"),
+        os.path.join(repo_root, "data", "intermediate_retargeted_dataset", "optuna_runs", session, v_dir, f"{traj}.csv"),
+    ]
+    for cand in candidates:
+        if os.path.exists(cand):
+            return cand
+    return None
+
 if __name__ == '__main__':
+    script_dir = os.path.dirname(os.path.abspath(__file__))
+    repo_root = os.path.abspath(os.path.join(script_dir, "../.."))
+    
     recording_sessions = {"session_20260408": range(1, 16), "session_20260504": range(1, 86)}
     trajectories = ["picking", "displacing", "placing"]
 
+    found_any = False
     for session, trial_versions in recording_sessions.items():
         for i in trial_versions:
             v_dir = f"v{i:02d}"
             for traj in trajectories:
-                script_dir = f"dataset_processing/opensim_ik/segmented_trajectories/cartesian_transformed/{session}/{v_dir}"
-                archivo_csv = os.path.join(script_dir, f'{traj}.csv')
+                csv_file = resolve_csv_file(repo_root, session, v_dir, traj)
 
-                if not os.path.exists(archivo_csv):
+                if not csv_file:
                     continue
 
-                data = load_data(archivo_csv)
+                found_any = True
+                data = load_data(csv_file)
 
                 fig = plt.figure(figsize=(8, 8))
                 fig.patch.set_alpha(0.0)
@@ -69,16 +99,19 @@ if __name__ == '__main__':
                     lw = 3.0 if idx == num_frames - 1 else 1.5
                     
                     ax2.plot(arr[:, 0], arr[:, 1], arr[:, 2], 
-                             marker='s', linestyle='-', color='cornflowerblue', 
+                             marker='s', linestyle='--', color='cornflowerblue', 
                              linewidth=lw, alpha=alpha, markersize=4)
                              
                     if is_last:
                         break
 
-                graphs_dir = f"generated_figures/sessions/{session}/{v_dir}/skeleton_silhouettes/{traj}"
+                graphs_dir = os.path.join(repo_root, "generated_figures", "sessions", session, v_dir, "skeleton_silhouettes", traj)
                 os.makedirs(graphs_dir, exist_ok=True)
 
                 out = os.path.join(graphs_dir, f'single_virtual_human_{traj}_stroboscopic.png')
                 plt.savefig(out, transparent=True, bbox_inches='tight', pad_inches=0, dpi=300)
                 print(f"Stroboscopic image saved to: {out}")
                 plt.close(fig)
+
+    if not found_any:
+        print("Warning: No matching CSV trajectory files found in data/intermediate_retargeted_dataset/")

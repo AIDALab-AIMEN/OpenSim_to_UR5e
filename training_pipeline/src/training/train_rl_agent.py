@@ -17,10 +17,16 @@ from stable_baselines3.common.vec_env import DummyVecEnv
 from stable_baselines3.common.callbacks import BaseCallback, EvalCallback, StopTrainingOnNoModelImprovement
 import torch
 
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+SRC_DIR = os.path.abspath(os.path.join(SCRIPT_DIR, ".."))
+sys.path.insert(0, SRC_DIR)
+for sub in ["environment", "dataset", "training"]:
+    sys.path.insert(0, os.path.join(SRC_DIR, sub))
+
 from ur5e_rl_env import Ur5eRLEnv
 from hybrid_reward_wrapper import HybridRewardWrapper
 
-MODEL_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "environment_definition", "right_ur5e_gripper_2fg7.xml")
+MODEL_PATH = os.path.abspath(os.path.join(SRC_DIR, "environment", "environment_definition", "right_ur5e_gripper_2fg7.xml"))
 ACTION_MODE = "velocity"
 ALGORITHM = "PPO"
 TRAIN_STEPS = 2_000_000
@@ -261,7 +267,20 @@ def main():
     total_steps = args.steps
     print(f"--- Training RL agent ({ALGORITHM}) for phase: {phase.upper()} ---")
 
-    weights_path = os.path.join(RESULTS_DIR, f"best_reward_weights_ga_{phase}.txt")
+    DIR_MODELS = os.path.join(RESULTS_DIR, "trained_models")
+    DIR_CHECKPOINTS = os.path.join(RESULTS_DIR, "policy_checkpoints")
+    DIR_PLOTS = os.path.join(RESULTS_DIR, "analysis_plots")
+    DIR_ANIMATIONS = os.path.join(RESULTS_DIR, "simulation_animations")
+    DIR_METRICS = os.path.join(RESULTS_DIR, "metrics_and_logs")
+    DIR_TB = os.path.join(RESULTS_DIR, "tensorboard_logs")
+
+    for d in [DIR_MODELS, DIR_CHECKPOINTS, DIR_PLOTS, DIR_ANIMATIONS, DIR_METRICS, DIR_TB]:
+        os.makedirs(d, exist_ok=True)
+
+    weights_path = os.path.join(DIR_METRICS, f"best_reward_weights_ga_{phase}.txt")
+    if not os.path.exists(weights_path):
+        weights_path = os.path.join(RESULTS_DIR, f"best_reward_weights_ga_{phase}.txt")
+
     reward_weights = load_ga_weights(weights_path)
 
     if reward_weights is not None:
@@ -274,8 +293,14 @@ def main():
         env = Ur5eRLEnv(model_path=MODEL_PATH, action_mode=ACTION_MODE, dt=0.01, reward_weights=reward_weights)
         if reward_weights is not None and len(reward_weights) >= 4 and reward_weights[3] > 0:
             w_irl = reward_weights[3]
-            reward_net_path = os.path.join(RESULTS_DIR, f"AIRL_{phase}_reward_net.pt")
-            irl_stats_path = os.path.join(RESULTS_DIR, f"irl_stats_{phase}.json")
+            reward_net_path = os.path.join(DIR_MODELS, f"AIRL_{phase}_reward_net.pt")
+            if not os.path.exists(reward_net_path):
+                reward_net_path = os.path.join(RESULTS_DIR, f"AIRL_{phase}_reward_net.pt")
+            
+            irl_stats_path = os.path.join(DIR_METRICS, f"irl_stats_{phase}.json")
+            if not os.path.exists(irl_stats_path):
+                irl_stats_path = os.path.join(RESULTS_DIR, f"irl_stats_{phase}.json")
+
             if os.path.exists(reward_net_path):
                 try:
                     reward_net = torch.load(reward_net_path, weights_only=False, map_location=torch.device('cpu'))
@@ -291,13 +316,13 @@ def main():
     metrics_cb = MetricsCallback(dt=0.01, verbose=0)
     stop_cb = StopTrainingOnNoModelImprovement(max_no_improvement_evals=PATIENCE, min_evals=5, verbose=1)
     
-    best_model_dir = os.path.join(RESULTS_DIR, f"best_{phase}")
+    best_model_dir = os.path.join(DIR_CHECKPOINTS, f"best_{phase}")
     os.makedirs(best_model_dir, exist_ok=True)
 
     eval_cb = EvalCallback(
         eval_env,
         best_model_save_path=best_model_dir,
-        log_path=os.path.join(RESULTS_DIR, f"tb_logs_RL_{phase}"),
+        log_path=os.path.join(DIR_TB, f"tb_logs_RL_{phase}"),
         eval_freq=EVAL_FREQ,
         n_eval_episodes=N_EVAL_EPISODES,
         deterministic=True,
@@ -306,7 +331,7 @@ def main():
         verbose=1
     )
 
-    tb_log = os.path.join(RESULTS_DIR, f"tb_logs_RL_{phase}")
+    tb_log = os.path.join(DIR_TB, f"tb_logs_RL_{phase}")
     if ALGORITHM == "PPO":
         model = PPO("MlpPolicy", venv, verbose=0, tensorboard_log=tb_log, n_steps=2048, batch_size=64, n_epochs=10)
     elif ALGORITHM == "SAC":
@@ -317,7 +342,7 @@ def main():
     print(f"Training {ALGORITHM} for up to {total_steps} steps...")
     model.learn(total_timesteps=total_steps, callback=[metrics_cb, eval_cb], tb_log_name=f"{ALGORITHM}_{phase}")
 
-    policy_path = os.path.join(RESULTS_DIR, f"{ALGORITHM}_{phase}_{ACTION_MODE}_agent")
+    policy_path = os.path.join(DIR_MODELS, f"{ALGORITHM}_{phase}_{ACTION_MODE}_agent")
     model.save(policy_path)
     print(f"Final policy saved to: {policy_path}.zip")
     print(f"Best model saved to: {best_model_dir}/best_model.zip")

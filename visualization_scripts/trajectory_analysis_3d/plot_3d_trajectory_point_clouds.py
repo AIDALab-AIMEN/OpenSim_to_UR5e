@@ -8,9 +8,9 @@ import numpy as np
 
 point_marker_info = {
     'Pelvis': ('Pelvis_Robot_X', 'Pelvis_Robot_Y', 'Pelvis_Robot_Z', 'red', 'o'),
-    'Shoulder': ('Hombro_R_Robot_X', 'Hombro_R_Robot_Y', 'Hombro_R_Robot_Z', 'blue', 's'),
-    'Elbow': ('Codo_R_Robot_X', 'Codo_R_Robot_Y', 'Codo_R_Robot_Z', 'green', '^'),
-    'Wrist': ('Muneca_R_Robot_X', 'Muneca_R_Robot_Y', 'Muneca_R_Robot_Z', 'orange', 'd'),
+    'Shoulder': ('Shoulder_R_Robot_X', 'Shoulder_R_Robot_Y', 'Shoulder_R_Robot_Z', 'blue', 's'),
+    'Elbow': ('Elbow_R_Robot_X', 'Elbow_R_Robot_Y', 'Elbow_R_Robot_Z', 'green', '^'),
+    'Wrist': ('Wrist_R_Robot_X', 'Wrist_R_Robot_Y', 'Wrist_R_Robot_Z', 'orange', 'd'),
     'TCP': ('TCP_R_Robot_X', 'TCP_R_Robot_Y', 'TCP_R_Robot_Z', 'purple', 'x')
 }
 

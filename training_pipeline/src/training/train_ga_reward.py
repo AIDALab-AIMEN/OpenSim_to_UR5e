@@ -13,10 +13,18 @@ import torch
 import json
 import mujoco
 
+import sys
+
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+SRC_DIR = os.path.abspath(os.path.join(SCRIPT_DIR, ".."))
+sys.path.insert(0, SRC_DIR)
+for sub in ["environment", "dataset", "training"]:
+    sys.path.insert(0, os.path.join(SRC_DIR, sub))
+
 from trajectory_dataset import load_expert_trajectories
 from ur5e_rl_env import Ur5eRLEnv
 
-MODEL_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "environment_definition", "right_ur5e_gripper_2fg7.xml")
+MODEL_PATH = os.path.abspath(os.path.join(SRC_DIR, "environment", "environment_definition", "right_ur5e_gripper_2fg7.xml"))
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RESULTS_DIR = os.environ.get("UR_RL_RESULTS_DIR", os.path.join(BASE_DIR, "results"))
@@ -232,9 +240,14 @@ def main():
     args = parser.parse_args()
     phase = args.phase
 
+    DIR_MODELS = os.path.join(RESULTS_DIR, "trained_models")
+    DIR_METRICS = os.path.join(RESULTS_DIR, "metrics_and_logs")
+    os.makedirs(DIR_MODELS, exist_ok=True)
+    os.makedirs(DIR_METRICS, exist_ok=True)
+
     print(f"--- Analytical Calibration (Phase 2) for: {phase.upper()} ---")
 
-    base_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../data/expert_trajectories_dataset/")
+    base_dir = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../../data/expert_trajectories_dataset/"))
     csv_pattern = os.path.join(base_dir, "**", f"{phase}_*.csv")
     demos = load_expert_trajectories(csv_pattern)
 
@@ -242,7 +255,10 @@ def main():
         print(f"No expert trajectory demonstrations found for phase {phase}.")
         return
 
-    reward_net_path = os.path.join(RESULTS_DIR, f"AIRL_{phase}_reward_net.pt")
+    reward_net_path = os.path.join(DIR_MODELS, f"AIRL_{phase}_reward_net.pt")
+    if not os.path.exists(reward_net_path):
+        reward_net_path = os.path.join(RESULTS_DIR, f"AIRL_{phase}_reward_net.pt")
+
     reward_net = None
     if os.path.exists(reward_net_path):
         try:
@@ -252,13 +268,13 @@ def main():
             print(f"Error loading IRL network: {e}")
 
     irl_stats = calibrate_irl_stats(demos, reward_net)
-    irl_stats_path = os.path.join(RESULTS_DIR, f"irl_stats_{phase}.json")
+    irl_stats_path = os.path.join(DIR_METRICS, f"irl_stats_{phase}.json")
     with open(irl_stats_path, 'w') as f:
         json.dump(irl_stats, f, indent=2)
 
     best_weights = calibrate_weights_analytically(demos, reward_net, irl_stats)
 
-    out_file = os.path.join(RESULTS_DIR, f"best_reward_weights_ga_{phase}.txt")
+    out_file = os.path.join(DIR_METRICS, f"best_reward_weights_ga_{phase}.txt")
     np.savetxt(out_file, best_weights, header="w_obj, w_smooth, w_pred, w_irl")
     print(f"\nSaved reward weights to: {out_file}")
 

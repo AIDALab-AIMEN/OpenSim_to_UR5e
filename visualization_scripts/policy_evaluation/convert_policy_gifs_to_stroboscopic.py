@@ -86,7 +86,15 @@ def process_gif(gif_path, bg_color=(255, 255, 255)):
     out_path = os.path.join(out_dir, f"{base_name}_stroboscopic.png")
     
     final_img_pil.save(out_path)
-    print(f"✓ Image saved to: {out_path}\n")
+    print(f"✓ Image saved to: {out_path}")
+
+    parent_dir = os.path.dirname(out_dir)
+    plots_dir = os.path.join(parent_dir, "analysis_plots")
+    if os.path.exists(plots_dir):
+        alt_path = os.path.join(plots_dir, f"{base_name}_stroboscopic.png")
+        final_img_pil.save(alt_path)
+        print(f"✓ Also saved to analysis_plots: {alt_path}")
+    print()
 
 def find_gifs_in_folder(folder_path):
     """Recursively finds all .gif files in a folder."""

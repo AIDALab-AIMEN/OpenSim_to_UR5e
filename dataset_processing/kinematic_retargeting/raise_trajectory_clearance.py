@@ -18,7 +18,7 @@ def angle_between(v1, v2):
     return math.acos(cos_theta)
 
 def process_and_apply_offset():
-    base_dir = os.path.abspath(os.path.join(SCRIPT_DIR, "../opensim_ik/segmented_trajectories/joint_csv_transformed"))
+    base_dir = os.path.abspath(os.path.join(SCRIPT_DIR, "../opensim_ik/segmented_trajectories/robot_frame_csv"))
     target_files = ["displacing.csv", "picking.csv", "placing.csv"]
 
     discovered_files = 0

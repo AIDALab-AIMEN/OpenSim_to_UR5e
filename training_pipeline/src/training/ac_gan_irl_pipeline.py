@@ -26,11 +26,17 @@ except ImportError:
     print("Error: 'imitation' package is required. Install via `pip install imitation`.")
     exit(1)
 
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+SRC_DIR = os.path.abspath(os.path.join(SCRIPT_DIR, ".."))
+sys.path.insert(0, SRC_DIR)
+for sub in ["environment", "dataset", "training"]:
+    sys.path.insert(0, os.path.join(SRC_DIR, sub))
+
 from ur5e_rl_env import Ur5eRLEnv
 from trajectory_dataset import load_expert_trajectories
 
 # Directory and Environment Configurations
-MODEL_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "environment_definition", "right_ur5e_gripper_2fg7.xml")
+MODEL_PATH = os.path.abspath(os.path.join(SRC_DIR, "environment", "environment_definition", "right_ur5e_gripper_2fg7.xml"))
 ACTION_MODE = "velocity"
 RESULTS_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "results")
 os.makedirs(RESULTS_DIR, exist_ok=True)
@@ -95,7 +101,7 @@ def main():
     rng = np.random.default_rng(42)
 
     # 0. Load expert trajectories
-    base_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../data/expert_trajectories_dataset/")
+    base_dir = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../../data/expert_trajectories_dataset/"))
     csv_pattern = os.path.join(base_dir, "**", f"{phase}_*.csv")
     real_trajectories = load_expert_trajectories(csv_pattern)
     
