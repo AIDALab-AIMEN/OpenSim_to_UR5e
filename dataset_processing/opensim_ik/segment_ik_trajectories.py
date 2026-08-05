@@ -29,7 +29,7 @@ WORKSPACE = os.path.abspath(os.path.join(SCRIPT_DIR, "../.."))
 
 IK_BASE = os.path.join(
     WORKSPACE,
-    "dataset_processing/opensim_ik/full_trajectories/ik_full_trajectory_csv"
+    "dataset_processing/opensim_ik/full_trajectories/joint_csv"
 )
 CONFIG_PATH = os.path.join(SCRIPT_DIR, "config_real.json")
 CSV_FILENAME = "ik_kinematics_v3.csv"
@@ -254,11 +254,11 @@ def main():
     if not results:
         return
 
-    cfg = load_config(CONFIG_PATH) if os.path.exists(CONFIG_PATH) else {"archivos": []}
-    existing = {e.get("path", e.get("ruta", "")): e for e in cfg.get("archivos", [])}
+    cfg = load_config(CONFIG_PATH) if os.path.exists(CONFIG_PATH) else {"files": []}
+    existing = {e.get("path", ""): e for e in cfg.get("files", [])}
     for entry in results:
         existing[entry["path"]] = entry
-    cfg["archivos"] = list(existing.values())
+    cfg["files"] = list(existing.values())
     save_config(CONFIG_PATH, cfg)
     print("\nDone ✓")
 

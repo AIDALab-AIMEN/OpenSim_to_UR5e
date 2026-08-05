@@ -16,20 +16,20 @@ def get_points_for_frame(frame):
     """Extracts target robot joint points for a single frame."""
     P = np.zeros(3)
 
-    H_real      = np.array([frame['hombro_x'],               frame['hombro_y'],               frame['hombro_z']])
-    H_falso     = np.array([frame['hombro_falso_x'],         frame['hombro_falso_y'],         frame['hombro_falso_z']])
-    H_falso_rot = np.array([frame['hombro_falso_rotado_x'],  frame['hombro_falso_rotado_y'],  frame['hombro_falso_rotado_z']])
-    W           = np.array([frame['muñeca_x'],               frame['muñeca_y'],               frame['muñeca_z']])
+    H_real      = np.array([frame['shoulder_x'],               frame['shoulder_y'],               frame['shoulder_z']])
+    H_falso     = np.array([frame['auxiliar_shoulder_x'],         frame['auxiliar_shoulder_y'],         frame['auxiliar_shoulder_z']])
+    H_falso_rot = np.array([frame['auxiliar_vertical_shoulder_x'],  frame['auxiliar_vertical_shoulder_y'],  frame['auxiliar_vertical_shoulder_z']])
+    W           = np.array([frame['wrist_x'],               frame['wrist_y'],               frame['wrist_z']])
     TCP         = np.array([frame['tcp_x'],                  frame['tcp_y'],                  frame['tcp_z']])
 
-    H_rob   = np.array([frame['hombro_robot_x'],   frame['hombro_robot_y'],   frame['hombro_robot_z']])
+    H_rob   = np.array([frame['robot_shoulder_x'],   frame['robot_shoulder_y'],   frame['robot_shoulder_z']])
 
-    C_elevado   = np.array([frame.get('codo_elevado_x', frame['codo_robot_def_x']), frame.get('codo_elevado_y', frame['codo_robot_def_y']), frame.get('codo_elevado_z', frame['codo_robot_def_z'])])
-    W1_elevado  = np.array([frame.get('muñeca_1_elevada_x', frame['muñeca_1_gripper_x']), frame.get('muñeca_1_elevada_y', frame['muñeca_1_gripper_y']), frame.get('muñeca_1_elevada_z', frame['muñeca_1_gripper_z'])])
-    W2_elevado  = np.array([frame.get('muñeca_2_elevada_x', frame['muñeca_2_gripper_x']), frame.get('muñeca_2_elevada_y', frame['muñeca_2_gripper_y']), frame.get('muñeca_2_elevada_z', frame['muñeca_2_gripper_z'])])
-    W3_elevado  = np.array([frame.get('muñeca_3_elevada_x', frame['muñeca_3_gripper_x']), frame.get('muñeca_3_elevada_y', frame['muñeca_3_gripper_y']), frame.get('muñeca_3_elevada_z', frame['muñeca_3_gripper_z'])])
-    Tool0_elevado = np.array([frame.get('tool0_elevado_x', frame['tool0_robot_x']), frame.get('tool0_elevado_y', frame['tool0_robot_y']), frame.get('tool0_elevado_z', frame['tool0_robot_z'])])
-    TCP_elevado   = np.array([frame.get('tcp_elevado_x', frame['tcp_robot_objetivo_x']), frame.get('tcp_elevado_y', frame['tcp_robot_objetivo_y']), frame.get('tcp_elevado_z', frame['tcp_robot_objetivo_z'])])
+    C_elevado   = np.array([frame.get('elbow_elevated_x', frame['robot_elbow_def_x']), frame.get('elbow_elevated_y', frame['robot_elbow_def_y']), frame.get('elbow_elevated_z', frame['robot_elbow_def_z'])])
+    W1_elevado  = np.array([frame.get('wrist_1_elevated_x', frame['gripper_wrist_1_x']), frame.get('wrist_1_elevated_y', frame['gripper_wrist_1_y']), frame.get('wrist_1_elevated_z', frame['gripper_wrist_1_z'])])
+    W2_elevado  = np.array([frame.get('wrist_2_elevated_x', frame['gripper_wrist_2_x']), frame.get('wrist_2_elevated_y', frame['gripper_wrist_2_y']), frame.get('wrist_2_elevated_z', frame['gripper_wrist_2_z'])])
+    W3_elevado  = np.array([frame.get('wrist_3_elevated_x', frame['gripper_wrist_3_x']), frame.get('wrist_3_elevated_y', frame['gripper_wrist_3_y']), frame.get('wrist_3_elevated_z', frame['gripper_wrist_3_z'])])
+    Tool0_elevado = np.array([frame.get('tool0_elevated_x', frame['robot_tool0_x']), frame.get('tool0_elevated_y', frame['robot_tool0_y']), frame.get('tool0_elevated_z', frame['robot_tool0_z'])])
+    TCP_elevado   = np.array([frame.get('tcp_elevated_x', frame['robot_tcp_target_x']), frame.get('tcp_elevated_y', frame['robot_tcp_target_y']), frame.get('tcp_elevated_z', frame['robot_tcp_target_z'])])
 
     W_mag = np.linalg.norm(W)
     if W_mag > 1e-6:

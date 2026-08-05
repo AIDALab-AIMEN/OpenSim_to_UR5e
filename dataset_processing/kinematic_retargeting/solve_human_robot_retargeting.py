@@ -4,7 +4,7 @@ import os
 import random
 import shutil
 
-from core.project_point_onto_plane import find_point_on_plane, encontrar_punto_en_plano
+from core.project_point_onto_plane import find_point_on_plane
 
 # ── Math Utilities ────────────────────────────────────────────────────────────
 def dist(a, b):
@@ -48,7 +48,7 @@ def step0_scale_factor(rows):
 # =============================================================================
 # STEP 1 – Virtual Shoulder Intersection (Circle Intersection on P-W-S Plane)
 # =============================================================================
-def step1_false_shoulder(P, W, S, l1_max, l2_max):
+def step1_auxiliar_shoulder(P, W, S, l1_max, l2_max):
     """
     Returns S_new: point on P-W-S plane maximizing reach while maintaining
     |P->S_new| = l1_max and |S_new->W| = l2_max.
@@ -208,34 +208,34 @@ def step7_final_elbow(H_rob, W1_final, C_rob):
 
 FIELDNAMES = [
     'Time', 'pelvis_x', 'pelvis_y', 'pelvis_z',
-    'hombro_x', 'hombro_y', 'hombro_z',
-    'hombro_falso_x', 'hombro_falso_y', 'hombro_falso_z',
-    'hombro_falso_rotado_x', 'hombro_falso_rotado_y', 'hombro_falso_rotado_z',
-    'muñeca_x', 'muñeca_y', 'muñeca_z', 'tcp_x', 'tcp_y', 'tcp_z',
-    'tcp_rotado_x', 'tcp_rotado_y', 'tcp_rotado_z',
-    'vector_muñeca_tcp_x', 'vector_muñeca_tcp_y', 'vector_muñeca_tcp_z',
-    'vector_muñeca_tcp_rotado_x', 'vector_muñeca_tcp_rotado_y', 'vector_muñeca_tcp_rotado_z',
+    'shoulder_x', 'shoulder_y', 'shoulder_z',
+    'auxiliar_shoulder_x', 'auxiliar_shoulder_y', 'auxiliar_shoulder_z',
+    'auxiliar_vertical_shoulder_x', 'auxiliar_vertical_shoulder_y', 'auxiliar_vertical_shoulder_z',
+    'wrist_x', 'wrist_y', 'wrist_z', 'tcp_x', 'tcp_y', 'tcp_z',
+    'tcp_vertical_x', 'tcp_vertical_y', 'tcp_vertical_z',
+    'vector_wrist_tcp_x', 'vector_wrist_tcp_y', 'vector_wrist_tcp_z',
+    'vector_wrist_tcp_vertical_x', 'vector_wrist_tcp_vertical_y', 'vector_wrist_tcp_vertical_z',
     'comp_tcp_u', 'comp_tcp_v', 'comp_tcp_n',
     'theta_uv_rad', 'theta_uv_deg', 'theta_perp_rad', 'theta_perp_deg',
     'theta_u_from_v_rad', 'theta_u_from_v_deg',
-    'hombro_robot_x', 'hombro_robot_y', 'hombro_robot_z',
-    'codo_robot_x', 'codo_robot_y', 'codo_robot_z',
-    'muñeca_1_robot_x', 'muñeca_1_robot_y', 'muñeca_1_robot_z',
-    'muñeca_2_robot_x', 'muñeca_2_robot_y', 'muñeca_2_robot_z',
-    'muñeca_3_robot_x', 'muñeca_3_robot_y', 'muñeca_3_robot_z',
-    'tcp_robot_ik_x', 'tcp_robot_ik_y', 'tcp_robot_ik_z',
-    'tcp_robot_objetivo_x', 'tcp_robot_objetivo_y', 'tcp_robot_objetivo_z',
-    'traslacion_muñecas_x', 'traslacion_muñecas_y', 'traslacion_muñecas_z',
-    'muñeca_1_robot_final_x', 'muñeca_1_robot_final_y', 'muñeca_1_robot_final_z',
-    'muñeca_2_robot_final_x', 'muñeca_2_robot_final_y', 'muñeca_2_robot_final_z',
-    'muñeca_3_robot_final_x', 'muñeca_3_robot_final_y', 'muñeca_3_robot_final_z',
-    'codo_robot_rotado_x', 'codo_robot_rotado_y', 'codo_robot_rotado_z',
-    'tool0_robot_x', 'tool0_robot_y', 'tool0_robot_z',
-    'muñeca_1_gripper_x', 'muñeca_1_gripper_y', 'muñeca_1_gripper_z',
-    'muñeca_2_gripper_x', 'muñeca_2_gripper_y', 'muñeca_2_gripper_z',
-    'muñeca_3_gripper_x', 'muñeca_3_gripper_y', 'muñeca_3_gripper_z',
-    'codo_robot_def_x', 'codo_robot_def_y', 'codo_robot_def_z',
-    'traslacion_muñecas_def_x', 'traslacion_muñecas_def_y', 'traslacion_muñecas_def_z',
+    'robot_shoulder_x', 'robot_shoulder_y', 'robot_shoulder_z',
+    'robot_elbow_x', 'robot_elbow_y', 'robot_elbow_z',
+    'robot_wrist_1_x', 'robot_wrist_1_y', 'robot_wrist_1_z',
+    'robot_wrist_2_x', 'robot_wrist_2_y', 'robot_wrist_2_z',
+    'robot_wrist_3_x', 'robot_wrist_3_y', 'robot_wrist_3_z',
+    'robot_tcp_ik_x', 'robot_tcp_ik_y', 'robot_tcp_ik_z',
+    'robot_tcp_target_x', 'robot_tcp_target_y', 'robot_tcp_target_z',
+    'wrist_translation_x', 'wrist_translation_y', 'wrist_translation_z',
+    'robot_wrist_1_final_x', 'robot_wrist_1_final_y', 'robot_wrist_1_final_z',
+    'robot_wrist_2_final_x', 'robot_wrist_2_final_y', 'robot_wrist_2_final_z',
+    'robot_wrist_3_final_x', 'robot_wrist_3_final_y', 'robot_wrist_3_final_z',
+    'robot_elbow_rotated_x', 'robot_elbow_rotated_y', 'robot_elbow_rotated_z',
+    'robot_tool0_x', 'robot_tool0_y', 'robot_tool0_z',
+    'gripper_wrist_1_x', 'gripper_wrist_1_y', 'gripper_wrist_1_z',
+    'gripper_wrist_2_x', 'gripper_wrist_2_y', 'gripper_wrist_2_z',
+    'gripper_wrist_3_x', 'gripper_wrist_3_y', 'gripper_wrist_3_z',
+    'robot_elbow_def_x', 'robot_elbow_def_y', 'robot_elbow_def_z',
+    'wrist_translation_def_x', 'wrist_translation_def_y', 'wrist_translation_def_z',
 ]
 
 def calculate_correction(input_file, output_file):
@@ -254,7 +254,7 @@ def calculate_correction(input_file, output_file):
             S = (float(row['Hombro_R_Robot_X']), float(row['Hombro_R_Robot_Y']), float(row['Hombro_R_Robot_Z']))
             TCP = (float(row['TCP_R_Robot_X']), float(row['TCP_R_Robot_Y']), float(row['TCP_R_Robot_Z']))
 
-            S_new, u, v, d = step1_false_shoulder(P, W, S, l1_max, l2_max)
+            S_new, u, v, d = step1_auxiliar_shoulder(P, W, S, l1_max, l2_max)
             S_new_rot, TCP_rot, V_tcp, V_tcp_rot, c_u, c_v, c_n, n_vert = \
                 step2_rotate_to_vertical(P, W, S, TCP, S_new, u, v, d)
             tuv, tudeg, tp, tpdeg, tfv, tfdeg = step3_tcp_angles(c_u, c_v, c_n)
@@ -279,36 +279,36 @@ def calculate_correction(input_file, output_file):
             row_dict = {
                 'Time': row['Time'],
                 'pelvis_x': 0.0, 'pelvis_y': 0.0, 'pelvis_z': 0.0,
-                'hombro_x': r(S, 0), 'hombro_y': r(S, 1), 'hombro_z': r(S, 2),
-                'hombro_falso_x': r(S_new, 0), 'hombro_falso_y': r(S_new, 1), 'hombro_falso_z': r(S_new, 2),
-                'hombro_falso_rotado_x': r(S_new_rot, 0), 'hombro_falso_rotado_y': r(S_new_rot, 1), 'hombro_falso_rotado_z': r(S_new_rot, 2),
-                'muñeca_x': r(W, 0), 'muñeca_y': r(W, 1), 'muñeca_z': r(W, 2),
+                'shoulder_x': r(S, 0), 'shoulder_y': r(S, 1), 'shoulder_z': r(S, 2),
+                'auxiliar_shoulder_x': r(S_new, 0), 'auxiliar_shoulder_y': r(S_new, 1), 'auxiliar_shoulder_z': r(S_new, 2),
+                'auxiliar_vertical_shoulder_x': r(S_new_rot, 0), 'auxiliar_vertical_shoulder_y': r(S_new_rot, 1), 'auxiliar_vertical_shoulder_z': r(S_new_rot, 2),
+                'wrist_x': r(W, 0), 'wrist_y': r(W, 1), 'wrist_z': r(W, 2),
                 'tcp_x': r(TCP, 0), 'tcp_y': r(TCP, 1), 'tcp_z': r(TCP, 2),
-                'tcp_rotado_x': r(TCP_rot, 0), 'tcp_rotado_y': r(TCP_rot, 1), 'tcp_rotado_z': r(TCP_rot, 2),
-                'vector_muñeca_tcp_x': V_tcp[0], 'vector_muñeca_tcp_y': V_tcp[1], 'vector_muñeca_tcp_z': V_tcp[2],
-                'vector_muñeca_tcp_rotado_x': V_tcp_rot[0], 'vector_muñeca_tcp_rotado_y': V_tcp_rot[1], 'vector_muñeca_tcp_rotado_z': V_tcp_rot[2],
+                'tcp_vertical_x': r(TCP_rot, 0), 'tcp_vertical_y': r(TCP_rot, 1), 'tcp_vertical_z': r(TCP_rot, 2),
+                'vector_wrist_tcp_x': V_tcp[0], 'vector_wrist_tcp_y': V_tcp[1], 'vector_wrist_tcp_z': V_tcp[2],
+                'vector_wrist_tcp_vertical_x': V_tcp_rot[0], 'vector_wrist_tcp_vertical_y': V_tcp_rot[1], 'vector_wrist_tcp_vertical_z': V_tcp_rot[2],
                 'comp_tcp_u': c_u, 'comp_tcp_v': c_v, 'comp_tcp_n': c_n,
                 'theta_uv_rad': tuv, 'theta_uv_deg': tudeg,
                 'theta_perp_rad': tp, 'theta_perp_deg': tpdeg,
                 'theta_u_from_v_rad': tfv, 'theta_u_from_v_deg': tfdeg,
-                'hombro_robot_x': r(H_rob, 0), 'hombro_robot_y': r(H_rob, 1), 'hombro_robot_z': r(H_rob, 2),
-                'codo_robot_x': r(C_rob, 0), 'codo_robot_y': r(C_rob, 1), 'codo_robot_z': r(C_rob, 2),
-                'muñeca_1_robot_x': r(W1_rob, 0), 'muñeca_1_robot_y': r(W1_rob, 1), 'muñeca_1_robot_z': r(W1_rob, 2),
-                'muñeca_2_robot_x': r(W2_rob, 0), 'muñeca_2_robot_y': r(W2_rob, 1), 'muñeca_2_robot_z': r(W2_rob, 2),
-                'muñeca_3_robot_x': r(W3_rob, 0), 'muñeca_3_robot_y': r(W3_rob, 1), 'muñeca_3_robot_z': r(W3_rob, 2),
-                'tcp_robot_ik_x': r(TCP_ik, 0), 'tcp_robot_ik_y': r(TCP_ik, 1), 'tcp_robot_ik_z': r(TCP_ik, 2),
-                'tcp_robot_objetivo_x': r(TCP_ref, 0), 'tcp_robot_objetivo_y': r(TCP_ref, 1), 'tcp_robot_objetivo_z': r(TCP_ref, 2),
-                'traslacion_muñecas_x': delta[0], 'traslacion_muñecas_y': delta[1], 'traslacion_muñecas_z': delta[2],
-                'muñeca_1_robot_final_x': r(W1f, 0), 'muñeca_1_robot_final_y': r(W1f, 1), 'muñeca_1_robot_final_z': r(W1f, 2),
-                'muñeca_2_robot_final_x': r(W2f, 0), 'muñeca_2_robot_final_y': r(W2f, 1), 'muñeca_2_robot_final_z': r(W2f, 2),
-                'muñeca_3_robot_final_x': r(W3f, 0), 'muñeca_3_robot_final_y': r(W3f, 1), 'muñeca_3_robot_final_z': r(W3f, 2),
-                'codo_robot_rotado_x': r(C_rot, 0), 'codo_robot_rotado_y': r(C_rot, 1), 'codo_robot_rotado_z': r(C_rot, 2),
-                'tool0_robot_x': r(tool0_target, 0), 'tool0_robot_y': r(tool0_target, 1), 'tool0_robot_z': r(tool0_target, 2),
-                'muñeca_1_gripper_x': r(W1_def, 0), 'muñeca_1_gripper_y': r(W1_def, 1), 'muñeca_1_gripper_z': r(W1_def, 2),
-                'muñeca_2_gripper_x': r(W2_def, 0), 'muñeca_2_gripper_y': r(W2_def, 1), 'muñeca_2_gripper_z': r(W2_def, 2),
-                'muñeca_3_gripper_x': r(W3_def, 0), 'muñeca_3_gripper_y': r(W3_def, 1), 'muñeca_3_gripper_z': r(W3_def, 2),
-                'codo_robot_def_x': r(C_def, 0), 'codo_robot_def_y': r(C_def, 1), 'codo_robot_def_z': r(C_def, 2),
-                'traslacion_muñecas_def_x': delta_def[0], 'traslacion_muñecas_def_y': delta_def[1], 'traslacion_muñecas_def_z': delta_def[2],
+                'robot_shoulder_x': r(H_rob, 0), 'robot_shoulder_y': r(H_rob, 1), 'robot_shoulder_z': r(H_rob, 2),
+                'robot_elbow_x': r(C_rob, 0), 'robot_elbow_y': r(C_rob, 1), 'robot_elbow_z': r(C_rob, 2),
+                'robot_wrist_1_x': r(W1_rob, 0), 'robot_wrist_1_y': r(W1_rob, 1), 'robot_wrist_1_z': r(W1_rob, 2),
+                'robot_wrist_2_x': r(W2_rob, 0), 'robot_wrist_2_y': r(W2_rob, 1), 'robot_wrist_2_z': r(W2_rob, 2),
+                'robot_wrist_3_x': r(W3_rob, 0), 'robot_wrist_3_y': r(W3_rob, 1), 'robot_wrist_3_z': r(W3_rob, 2),
+                'robot_tcp_ik_x': r(TCP_ik, 0), 'robot_tcp_ik_y': r(TCP_ik, 1), 'robot_tcp_ik_z': r(TCP_ik, 2),
+                'robot_tcp_target_x': r(TCP_ref, 0), 'robot_tcp_target_y': r(TCP_ref, 1), 'robot_tcp_target_z': r(TCP_ref, 2),
+                'wrist_translation_x': delta[0], 'wrist_translation_y': delta[1], 'wrist_translation_z': delta[2],
+                'robot_wrist_1_final_x': r(W1f, 0), 'robot_wrist_1_final_y': r(W1f, 1), 'robot_wrist_1_final_z': r(W1f, 2),
+                'robot_wrist_2_final_x': r(W2f, 0), 'robot_wrist_2_final_y': r(W2f, 1), 'robot_wrist_2_final_z': r(W2f, 2),
+                'robot_wrist_3_final_x': r(W3f, 0), 'robot_wrist_3_final_y': r(W3f, 1), 'robot_wrist_3_final_z': r(W3f, 2),
+                'robot_elbow_rotated_x': r(C_rot, 0), 'robot_elbow_rotated_y': r(C_rot, 1), 'robot_elbow_rotated_z': r(C_rot, 2),
+                'robot_tool0_x': r(tool0_target, 0), 'robot_tool0_y': r(tool0_target, 1), 'robot_tool0_z': r(tool0_target, 2),
+                'gripper_wrist_1_x': r(W1_def, 0), 'gripper_wrist_1_y': r(W1_def, 1), 'gripper_wrist_1_z': r(W1_def, 2),
+                'gripper_wrist_2_x': r(W2_def, 0), 'gripper_wrist_2_y': r(W2_def, 1), 'gripper_wrist_2_z': r(W2_def, 2),
+                'gripper_wrist_3_x': r(W3_def, 0), 'gripper_wrist_3_y': r(W3_def, 1), 'gripper_wrist_3_z': r(W3_def, 2),
+                'robot_elbow_def_x': r(C_def, 0), 'robot_elbow_def_y': r(C_def, 1), 'robot_elbow_def_z': r(C_def, 2),
+                'wrist_translation_def_x': delta_def[0], 'wrist_translation_def_y': delta_def[1], 'wrist_translation_def_z': delta_def[2],
             }
             writer.writerow(row_dict)
 
@@ -344,10 +344,10 @@ if __name__ == '__main__':
                 file_names = [f"{v_dir}/ik_kinematics_v3.csv"]
 
             for file_name in file_names:
-                ruta = os.path.join(base_input_path, file_name)
-                ruta_aux = os.path.join(auxiliary_path, file_name)
+                input_file_path = os.path.join(base_input_path, file_name)
+                auxiliary_file_path = os.path.join(auxiliary_path, file_name)
 
-                if not os.path.exists(ruta):
+                if not os.path.exists(input_file_path):
                     continue
 
-                calculate_correction(ruta, ruta_aux)
+                calculate_correction(input_file_path, auxiliary_file_path)

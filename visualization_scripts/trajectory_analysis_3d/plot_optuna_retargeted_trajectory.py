@@ -10,13 +10,13 @@ def load_data(filepath):
         return [{k: float(v) for k, v in row.items()} for row in csv.DictReader(f)]
 
 def get_points_for_frame(ref_frame, opt_frame):
-    H_ref   = np.array([ref_frame.get('hombro_robot_x', 0), ref_frame.get('hombro_robot_y', 0), ref_frame.get('hombro_robot_z', 0)])
-    C_ref   = np.array([ref_frame.get('codo_robot_def_x', 0), ref_frame.get('codo_robot_def_y', 0), ref_frame.get('codo_robot_def_z', 0)])
-    W1_ref  = np.array([ref_frame.get('muñeca_1_gripper_x', 0), ref_frame.get('muñeca_1_gripper_y', 0), ref_frame.get('muñeca_1_gripper_z', 0)])
-    W2_ref  = np.array([ref_frame.get('muñeca_2_gripper_x', W1_ref[0]), ref_frame.get('muñeca_2_gripper_y', W1_ref[1]), ref_frame.get('muñeca_2_gripper_z', W1_ref[2])])
-    W3_ref  = np.array([ref_frame.get('muñeca_3_gripper_x', W2_ref[0]), ref_frame.get('muñeca_3_gripper_y', W2_ref[1]), ref_frame.get('muñeca_3_gripper_z', W2_ref[2])])
-    Tool_ref = np.array([ref_frame.get('tool0_robot_x', 0), ref_frame.get('tool0_robot_y', 0), ref_frame.get('tool0_robot_z', 0)])
-    TCP_ref = np.array([ref_frame.get('tcp_robot_objetivo_x', 0), ref_frame.get('tcp_robot_objetivo_y', 0), ref_frame.get('tcp_robot_objetivo_z', 0)])
+    H_ref   = np.array([ref_frame.get('robot_shoulder_x', 0), ref_frame.get('robot_shoulder_y', 0), ref_frame.get('robot_shoulder_z', 0)])
+    C_ref   = np.array([ref_frame.get('robot_elbow_def_x', 0), ref_frame.get('robot_elbow_def_y', 0), ref_frame.get('robot_elbow_def_z', 0)])
+    W1_ref  = np.array([ref_frame.get('gripper_wrist_1_x', 0), ref_frame.get('gripper_wrist_1_y', 0), ref_frame.get('gripper_wrist_1_z', 0)])
+    W2_ref  = np.array([ref_frame.get('gripper_wrist_2_x', W1_ref[0]), ref_frame.get('gripper_wrist_2_y', W1_ref[1]), ref_frame.get('gripper_wrist_2_z', W1_ref[2])])
+    W3_ref  = np.array([ref_frame.get('gripper_wrist_3_x', W2_ref[0]), ref_frame.get('gripper_wrist_3_y', W2_ref[1]), ref_frame.get('gripper_wrist_3_z', W2_ref[2])])
+    Tool_ref = np.array([ref_frame.get('robot_tool0_x', 0), ref_frame.get('robot_tool0_y', 0), ref_frame.get('robot_tool0_z', 0)])
+    TCP_ref = np.array([ref_frame.get('robot_tcp_target_x', 0), ref_frame.get('robot_tcp_target_y', 0), ref_frame.get('robot_tcp_target_z', 0)])
     
     H_opt   = np.array([opt_frame['Shoulder_X'], opt_frame['Shoulder_Y'], opt_frame['Shoulder_Z']])
     C_opt   = np.array([opt_frame['Elbow_X'], opt_frame['Elbow_Y'], opt_frame['Elbow_Z']])
@@ -79,7 +79,9 @@ if __name__ == '__main__':
         for idx in trial_versions:
             v_dir = f"v{idx:02d}"
             for traj in trajectories:
-                folder_dir = f"data/intermediate_retargeted_dataset/optuna_runs/{session}/{v_dir}"
+                folder_dir = f"data/intermediate_retargeted_dataset/optuna_runs/{session}/{v_dir}/{traj}"
+                if not os.path.exists(folder_dir):
+                    folder_dir = f"data/intermediate_retargeted_dataset/optuna_runs/{session}/{v_dir}"
                 
                 ref_file = os.path.join(folder_dir, f'{traj}.csv')
                 opt_file = find_latest_trajectory_file(folder_dir, traj)

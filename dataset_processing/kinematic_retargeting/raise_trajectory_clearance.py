@@ -36,7 +36,7 @@ def process_and_apply_offset():
                     with open(csv_file, mode='r', newline='', encoding='utf-8') as f:
                         reader = csv.DictReader(f)
                         fieldnames = reader.fieldnames
-                        if not fieldnames or 'tcp_robot_objetivo_z' not in fieldnames:
+                        if not fieldnames or 'robot_tcp_target_z' not in fieldnames:
                             continue
                         rows = list(reader)
 
@@ -48,7 +48,7 @@ def process_and_apply_offset():
 
                     for i, row in enumerate(rows):
                         try:
-                            tcp_z = float(row['tcp_robot_objetivo_z'])
+                            tcp_z = float(row['robot_tcp_target_z'])
                             if tcp_z < min_tcp_z:
                                 min_tcp_z = tcp_z
                                 min_row_idx = i
@@ -59,18 +59,18 @@ def process_and_apply_offset():
                         processed_files += 1
                         min_row = rows[min_row_idx]
 
-                        TCP_orig = get_pt(min_row, 'tcp_robot_objetivo')
+                        TCP_orig = get_pt(min_row, 'robot_tcp_target')
                         P = [0.0, 0.0, 0.0]
-                        H_hum = [float(min_row['hombro_x']), float(min_row['hombro_y']), float(min_row['hombro_z'])]
-                        M_hum = [float(min_row['muñeca_x']), float(min_row['muñeca_y']), float(min_row['muñeca_z'])]
+                        H_hum = [float(min_row['shoulder_x']), float(min_row['shoulder_y']), float(min_row['shoulder_z'])]
+                        M_hum = [float(min_row['wrist_x']), float(min_row['wrist_y']), float(min_row['wrist_z'])]
 
                         P_H = H_hum
                         H_M = [M_hum[j] - H_hum[j] for j in range(3)]
                         theta_hum = angle_between(P_H, H_M)
 
-                        H_rob = get_pt(min_row, 'hombro_robot')
-                        C_rot = get_pt(min_row, 'codo_robot_rotado')
-                        W1_orig = get_pt(min_row, 'muñeca_1_gripper')
+                        H_rob = get_pt(min_row, 'robot_shoulder')
+                        C_rot = get_pt(min_row, 'robot_elbow_rotated')
+                        W1_orig = get_pt(min_row, 'gripper_wrist_1')
 
                         R = csc.dist(P, TCP_orig)
                         if R == 0:
@@ -124,12 +124,12 @@ def process_and_apply_offset():
                         print(f"[{file}] min_z: {min_tcp_z:.3f}m | alpha_opt: {math.degrees(best_alpha):.2f}° | Z_new: {TCP_orig[2]+best_delta[2]:.3f}m | Min angle error: {math.degrees(min_error):.2f}°")
 
                         new_columns = [
-                            'tcp_elevado_x', 'tcp_elevado_y', 'tcp_elevado_z',
-                            'tool0_elevado_x', 'tool0_elevado_y', 'tool0_elevado_z',
-                            'muñeca_1_elevada_x', 'muñeca_1_elevada_y', 'muñeca_1_elevada_z',
-                            'muñeca_2_elevada_x', 'muñeca_2_elevada_y', 'muñeca_2_elevada_z',
-                            'muñeca_3_elevada_x', 'muñeca_3_elevada_y', 'muñeca_3_elevada_z',
-                            'codo_elevado_x', 'codo_elevado_y', 'codo_elevado_z'
+                            'tcp_elevated_x', 'tcp_elevated_y', 'tcp_elevated_z',
+                            'tool0_elevated_x', 'tool0_elevated_y', 'tool0_elevated_z',
+                            'wrist_1_elevated_x', 'wrist_1_elevated_y', 'wrist_1_elevated_z',
+                            'wrist_2_elevated_x', 'wrist_2_elevated_y', 'wrist_2_elevated_z',
+                            'wrist_3_elevated_x', 'wrist_3_elevated_y', 'wrist_3_elevated_z',
+                            'elbow_elevated_x', 'elbow_elevated_y', 'elbow_elevated_z'
                         ]
 
                         new_fieldnames = list(fieldnames)
@@ -139,27 +139,27 @@ def process_and_apply_offset():
 
                         for row in rows:
                             try:
-                                H_rob = get_pt(row, 'hombro_robot')
-                                C_rot = get_pt(row, 'codo_robot_rotado')
+                                H_rob = get_pt(row, 'robot_shoulder')
+                                C_rot = get_pt(row, 'robot_elbow_rotated')
 
-                                tcp_o = get_pt(row, 'tcp_robot_objetivo')
-                                tool0_o = get_pt(row, 'tool0_robot')
-                                w1_o = get_pt(row, 'muñeca_1_gripper')
-                                w2_o = get_pt(row, 'muñeca_2_gripper')
-                                w3_o = get_pt(row, 'muñeca_3_gripper')
+                                tcp_o = get_pt(row, 'robot_tcp_target')
+                                tool0_o = get_pt(row, 'robot_tool0')
+                                w1_o = get_pt(row, 'gripper_wrist_1')
+                                w2_o = get_pt(row, 'gripper_wrist_2')
+                                w3_o = get_pt(row, 'gripper_wrist_3')
 
-                                row['tcp_elevado_x'], row['tcp_elevado_y'], row['tcp_elevado_z'] = [tcp_o[j] + best_delta[j] for j in range(3)]
-                                row['tool0_elevado_x'], row['tool0_elevado_y'], row['tool0_elevado_z'] = [tool0_o[j] + best_delta[j] for j in range(3)]
+                                row['tcp_elevated_x'], row['tcp_elevated_y'], row['tcp_elevated_z'] = [tcp_o[j] + best_delta[j] for j in range(3)]
+                                row['tool0_elevated_x'], row['tool0_elevated_y'], row['tool0_elevated_z'] = [tool0_o[j] + best_delta[j] for j in range(3)]
 
                                 w1_elevada = [w1_o[j] + best_delta[j] for j in range(3)]
-                                row['muñeca_1_elevada_x'], row['muñeca_1_elevada_y'], row['muñeca_1_elevada_z'] = w1_elevada
+                                row['wrist_1_elevated_x'], row['wrist_1_elevated_y'], row['wrist_1_elevated_z'] = w1_elevada
 
-                                row['muñeca_2_elevada_x'], row['muñeca_2_elevada_y'], row['muñeca_2_elevada_z'] = [w2_o[j] + best_delta[j] for j in range(3)]
-                                row['muñeca_3_elevada_x'], row['muñeca_3_elevada_y'], row['muñeca_3_elevada_z'] = [w3_o[j] + best_delta[j] for j in range(3)]
+                                row['wrist_2_elevated_x'], row['wrist_2_elevated_y'], row['wrist_2_elevated_z'] = [w2_o[j] + best_delta[j] for j in range(3)]
+                                row['wrist_3_elevated_x'], row['wrist_3_elevated_y'], row['wrist_3_elevated_z'] = [w3_o[j] + best_delta[j] for j in range(3)]
 
                                 C_rot_elevado = [C_rot[j] + best_delta[j] for j in range(3)]
                                 C_def = csc.step7_final_elbow(H_rob, w1_elevada, C_rot_elevado)
-                                row['codo_elevado_x'], row['codo_elevado_y'], row['codo_elevado_z'] = C_def
+                                row['elbow_elevated_x'], row['elbow_elevated_y'], row['elbow_elevated_z'] = C_def
 
                             except (ValueError, TypeError, KeyError):
                                 for c in new_columns:
@@ -178,47 +178,48 @@ def process_and_apply_offset():
                         version = path_parts[-2]
                         filename = path_parts[-1]
 
+                        traj_name = filename.replace('.csv', '')
                         output_base_dir = os.path.abspath(os.path.join(SCRIPT_DIR, "../../data/intermediate_retargeted_dataset/optuna_runs"))
-                        output_dir = os.path.join(output_base_dir, session, version)
+                        output_dir = os.path.join(output_base_dir, session, version, traj_name)
                         os.makedirs(output_dir, exist_ok=True)
                         output_file_path = os.path.join(output_dir, filename)
 
                         output_fieldnames = [
                             'Time',
-                            'hombro_robot_x', 'hombro_robot_y', 'hombro_robot_z',
-                            'codo_robot_def_x', 'codo_robot_def_y', 'codo_robot_def_z',
-                            'muñeca_1_gripper_x', 'muñeca_1_gripper_y', 'muñeca_1_gripper_z',
-                            'muñeca_2_gripper_x', 'muñeca_2_gripper_y', 'muñeca_2_gripper_z',
-                            'muñeca_3_gripper_x', 'muñeca_3_gripper_y', 'muñeca_3_gripper_z',
-                            'tool0_robot_x', 'tool0_robot_y', 'tool0_robot_z',
-                            'tcp_robot_objetivo_x', 'tcp_robot_objetivo_y', 'tcp_robot_objetivo_z'
+                            'robot_shoulder_x', 'robot_shoulder_y', 'robot_shoulder_z',
+                            'robot_elbow_def_x', 'robot_elbow_def_y', 'robot_elbow_def_z',
+                            'gripper_wrist_1_x', 'gripper_wrist_1_y', 'gripper_wrist_1_z',
+                            'gripper_wrist_2_x', 'gripper_wrist_2_y', 'gripper_wrist_2_z',
+                            'gripper_wrist_3_x', 'gripper_wrist_3_y', 'gripper_wrist_3_z',
+                            'robot_tool0_x', 'robot_tool0_y', 'robot_tool0_z',
+                            'robot_tcp_target_x', 'robot_tcp_target_y', 'robot_tcp_target_z'
                         ]
 
                         output_rows = []
                         for r in rows:
                             out_row = {
                                 'Time': r.get('Time', ''),
-                                'hombro_robot_x': r.get('hombro_robot_x', ''),
-                                'hombro_robot_y': r.get('hombro_robot_y', ''),
-                                'hombro_robot_z': r.get('hombro_robot_z', ''),
-                                'codo_robot_def_x': r.get('codo_elevado_x', ''),
-                                'codo_robot_def_y': r.get('codo_elevado_y', ''),
-                                'codo_robot_def_z': r.get('codo_elevado_z', ''),
-                                'muñeca_1_gripper_x': r.get('muñeca_1_elevada_x', ''),
-                                'muñeca_1_gripper_y': r.get('muñeca_1_elevada_y', ''),
-                                'muñeca_1_gripper_z': r.get('muñeca_1_elevada_z', ''),
-                                'muñeca_2_gripper_x': r.get('muñeca_2_elevada_x', ''),
-                                'muñeca_2_gripper_y': r.get('muñeca_2_elevada_y', ''),
-                                'muñeca_2_gripper_z': r.get('muñeca_2_elevada_z', ''),
-                                'muñeca_3_gripper_x': r.get('muñeca_3_elevada_x', ''),
-                                'muñeca_3_gripper_y': r.get('muñeca_3_elevada_y', ''),
-                                'muñeca_3_gripper_z': r.get('muñeca_3_elevada_z', ''),
-                                'tool0_robot_x': r.get('tool0_elevado_x', ''),
-                                'tool0_robot_y': r.get('tool0_elevado_y', ''),
-                                'tool0_robot_z': r.get('tool0_elevado_z', ''),
-                                'tcp_robot_objetivo_x': r.get('tcp_elevado_x', ''),
-                                'tcp_robot_objetivo_y': r.get('tcp_elevado_y', ''),
-                                'tcp_robot_objetivo_z': r.get('tcp_elevado_z', ''),
+                                'robot_shoulder_x': r.get('robot_shoulder_x', ''),
+                                'robot_shoulder_y': r.get('robot_shoulder_y', ''),
+                                'robot_shoulder_z': r.get('robot_shoulder_z', ''),
+                                'robot_elbow_def_x': r.get('elbow_elevated_x', ''),
+                                'robot_elbow_def_y': r.get('elbow_elevated_y', ''),
+                                'robot_elbow_def_z': r.get('elbow_elevated_z', ''),
+                                'gripper_wrist_1_x': r.get('wrist_1_elevated_x', ''),
+                                'gripper_wrist_1_y': r.get('wrist_1_elevated_y', ''),
+                                'gripper_wrist_1_z': r.get('wrist_1_elevated_z', ''),
+                                'gripper_wrist_2_x': r.get('wrist_2_elevated_x', ''),
+                                'gripper_wrist_2_y': r.get('wrist_2_elevated_y', ''),
+                                'gripper_wrist_2_z': r.get('wrist_2_elevated_z', ''),
+                                'gripper_wrist_3_x': r.get('wrist_3_elevated_x', ''),
+                                'gripper_wrist_3_y': r.get('wrist_3_elevated_y', ''),
+                                'gripper_wrist_3_z': r.get('wrist_3_elevated_z', ''),
+                                'robot_tool0_x': r.get('tool0_elevated_x', ''),
+                                'robot_tool0_y': r.get('tool0_elevated_y', ''),
+                                'robot_tool0_z': r.get('tool0_elevated_z', ''),
+                                'robot_tcp_target_x': r.get('tcp_elevated_x', ''),
+                                'robot_tcp_target_y': r.get('tcp_elevated_y', ''),
+                                'robot_tcp_target_z': r.get('tcp_elevated_z', ''),
                             }
                             output_rows.append(out_row)
 

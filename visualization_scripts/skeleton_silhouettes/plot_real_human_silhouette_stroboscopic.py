@@ -12,12 +12,12 @@ def get_points_for_frame(frame):
     """Extracts real human joint points for a single frame."""
     P = np.zeros(3)
 
-    H_real = np.array([frame['hombro_x'], frame['hombro_y'], frame['hombro_z']])
-    W      = np.array([frame['muñeca_x'], frame['muñeca_y'], frame['muñeca_z']])
+    H_real = np.array([frame['shoulder_x'], frame['shoulder_y'], frame['shoulder_z']])
+    W      = np.array([frame['wrist_x'], frame['wrist_y'], frame['wrist_z']])
     TCP    = np.array([frame['tcp_x'],    frame['tcp_y'],    frame['tcp_z']])
 
     return {
-        'humano_real': np.vstack([P, H_real, W, TCP])
+        'real_human': np.vstack([P, H_real, W, TCP])
     }
 
 def setup_ax(ax):
@@ -35,12 +35,12 @@ if __name__ == '__main__':
             v_dir = f"v{i:02d}"
             for traj in trajectories:
                 script_dir = f"dataset_processing/opensim_ik/segmented_trajectories/cartesian_transformed/{session}/{v_dir}"
-                archivo_csv = os.path.join(script_dir, f'{traj}.csv')
+                csv_file = os.path.join(script_dir, f'{traj}.csv')
 
-                if not os.path.exists(archivo_csv):
+                if not os.path.exists(csv_file):
                     continue
 
-                data = load_data(archivo_csv)
+                data = load_data(csv_file)
 
                 fig = plt.figure(figsize=(8, 8))
                 fig.patch.set_alpha(0.0)
@@ -63,7 +63,7 @@ if __name__ == '__main__':
                         idx = num_frames - 1
 
                     pts = get_points_for_frame(data[idx])
-                    arr = pts['humano_real']
+                    arr = pts['real_human']
                     
                     alpha = min_alpha + (max_alpha - min_alpha) * (idx / max(1, num_frames - 1))
                     lw = 3.0 if idx == num_frames - 1 else 1.5

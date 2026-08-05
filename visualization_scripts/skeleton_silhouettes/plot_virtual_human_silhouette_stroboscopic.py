@@ -12,12 +12,12 @@ def get_points_for_frame(frame):
     """Extracts virtual human joint points for a single frame."""
     P = np.zeros(3)
 
-    H_falso_rot = np.array([frame['hombro_falso_rotado_x'],  frame['hombro_falso_rotado_y'],  frame['hombro_falso_rotado_z']])
-    W           = np.array([frame['muñeca_x'],               frame['muñeca_y'],               frame['muñeca_z']])
-    TCP_rot     = np.array([frame['tcp_rotado_x'],           frame['tcp_rotado_y'],           frame['tcp_rotado_z']])
+    H_falso_rot = np.array([frame['auxiliar_vertical_shoulder_x'],  frame['auxiliar_vertical_shoulder_y'],  frame['auxiliar_vertical_shoulder_z']])
+    W           = np.array([frame['wrist_x'],               frame['wrist_y'],               frame['wrist_z']])
+    TCP_rot     = np.array([frame['tcp_vertical_x'],           frame['tcp_vertical_y'],           frame['tcp_vertical_z']])
 
     return {
-        'humano_virtual': np.vstack([P, H_falso_rot, W, TCP_rot])
+        'virtual_human': np.vstack([P, H_falso_rot, W, TCP_rot])
     }
 
 def setup_ax(ax):
@@ -63,7 +63,7 @@ if __name__ == '__main__':
                         idx = num_frames - 1
 
                     pts = get_points_for_frame(data[idx])
-                    arr = pts['humano_virtual']
+                    arr = pts['virtual_human']
                     
                     alpha = min_alpha + (max_alpha - min_alpha) * (idx / max(1, num_frames - 1))
                     lw = 3.0 if idx == num_frames - 1 else 1.5

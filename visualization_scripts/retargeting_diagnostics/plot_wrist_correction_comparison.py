@@ -39,7 +39,7 @@ def step0_scale_factor(rows):
     k = L_robot / (l1_max + l2_max)
     return l1_max, l2_max, k
 
-def step1_false_shoulder(P, W, S, l1_max, l2_max):
+def step1_auxiliar_shoulder(P, W, S, l1_max, l2_max):
     PW = [w - p for p, w in zip(P, W)]
     d = dist(P, W)
     if d == 0:
@@ -173,7 +173,7 @@ def get_states(row, l1_max, l2_max, k_prop):
     S = (float(row['Hombro_R_Robot_X']), float(row['Hombro_R_Robot_Y']), float(row['Hombro_R_Robot_Z']))
     TCP = (float(row['TCP_R_Robot_X']), float(row['TCP_R_Robot_Y']), float(row['TCP_R_Robot_Z']))
 
-    S_new, u, v, d = step1_false_shoulder(P, W, S, l1_max, l2_max)
+    S_new, u, v, d = step1_auxiliar_shoulder(P, W, S, l1_max, l2_max)
     S_new_rot, TCP_rot, V_tcp, V_tcp_rot, c_u, c_v, c_n, n_vert = step2_rotate_to_vertical(P, W, S, TCP, S_new, u, v, d)
     H_rob, C_rob, W1_rob, u_fore = step4_robot_arm(P, S_new_rot, W)
 
@@ -271,11 +271,14 @@ if __name__ == '__main__':
                 traj_name = file_name.replace('.csv', '')
                 target_out_dir = os.path.join(output_dir, session, v_dir, traj_name)
                 os.makedirs(target_out_dir, exist_ok=True)
-                ruta = os.path.join(base_dir, session, v_dir, file_name)
-                if not os.path.exists(ruta):
-                    continue
-                traj_name = file_name.replace('.csv', '')
+                input_file_path = os.path.join(base_dir, session, v_dir, file_name)
+                if not os.path.exists(input_file_path):
+                    sub_path = os.path.join(base_dir, session, v_dir, traj_name, file_name)
+                    if os.path.exists(sub_path):
+                        input_file_path = sub_path
+                    else:
+                        continue
                 out_name_wrist = f"{traj_name}_{v_dir}_{session}_wrist.png"
                 out_path_wrist = os.path.join(target_out_dir, out_name_wrist)
                 print(f"Generating wrist comparison plot for {traj_name} {v_dir} {session}...")
-                generate_comparison_graphs(ruta, out_path_wrist)
+                generate_comparison_graphs(input_file_path, out_path_wrist)

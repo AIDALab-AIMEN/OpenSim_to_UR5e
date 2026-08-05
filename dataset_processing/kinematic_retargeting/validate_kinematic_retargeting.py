@@ -173,7 +173,7 @@ def extract_trajectory_data(csv_path):
     dt = df['Time'].iloc[1] - df['Time'].iloc[0] if len(df) > 1 else 0.01
     fs = 1.0 / dt
     
-    tcp_human = df[['tool0_robot_x', 'tool0_robot_y', 'tool0_robot_z']].values
+    tcp_human = df[['robot_tool0_x', 'robot_tool0_y', 'robot_tool0_z']].values
     vel_human = np.gradient(tcp_human, dt, axis=0)
     speed_human = np.linalg.norm(vel_human, axis=1)
     
@@ -187,11 +187,11 @@ def extract_trajectory_data(csv_path):
     return df, dt, fs, sparc_human, ldlj_human, peaks_human, vel_human_norm, tcp_human
 
 def find_best_initial_posture(row_initial, w_elbow, w_w1, w_tcp, device):
-    C_target = torch.tensor([row_initial['codo_robot_def_x'], row_initial['codo_robot_def_y'], row_initial['codo_robot_def_z']], device=device, dtype=torch.float32)
-    W1_target = torch.tensor([row_initial['muñeca_1_gripper_x'], row_initial['muñeca_1_gripper_y'], row_initial['muñeca_1_gripper_z']], device=device, dtype=torch.float32)
-    W2_target = torch.tensor([row_initial['muñeca_2_gripper_x'], row_initial['muñeca_2_gripper_y'], row_initial['muñeca_2_gripper_z']], device=device, dtype=torch.float32)
-    W3_target = torch.tensor([row_initial['muñeca_3_gripper_x'], row_initial['muñeca_3_gripper_y'], row_initial['muñeca_3_gripper_z']], device=device, dtype=torch.float32)
-    TCP_target = torch.tensor([row_initial['tcp_robot_objetivo_x'], row_initial['tcp_robot_objetivo_y'], row_initial['tcp_robot_objetivo_z']], device=device, dtype=torch.float32)
+    C_target = torch.tensor([row_initial['robot_elbow_def_x'], row_initial['robot_elbow_def_y'], row_initial['robot_elbow_def_z']], device=device, dtype=torch.float32)
+    W1_target = torch.tensor([row_initial['gripper_wrist_1_x'], row_initial['gripper_wrist_1_y'], row_initial['gripper_wrist_1_z']], device=device, dtype=torch.float32)
+    W2_target = torch.tensor([row_initial['gripper_wrist_2_x'], row_initial['gripper_wrist_2_y'], row_initial['gripper_wrist_2_z']], device=device, dtype=torch.float32)
+    W3_target = torch.tensor([row_initial['gripper_wrist_3_x'], row_initial['gripper_wrist_3_y'], row_initial['gripper_wrist_3_z']], device=device, dtype=torch.float32)
+    TCP_target = torch.tensor([row_initial['robot_tcp_target_x'], row_initial['robot_tcp_target_y'], row_initial['robot_tcp_target_z']], device=device, dtype=torch.float32)
     
     base_angle = torch.atan2(TCP_target[1], TCP_target[0]).item()
     seeds = torch.tensor([
@@ -258,7 +258,7 @@ def find_best_initial_posture(row_initial, w_elbow, w_w1, w_tcp, device):
 def objective(trial, csv_path):
     df, dt, fs, sparc_human, ldlj_human, peaks_human, vel_human_norm, tcp_human = extract_trajectory_data(csv_path)
     
-    w_elbow = trial.suggest_float('w_codo', 0.1, 5.0)
+    w_elbow = trial.suggest_float('w_elbow', 0.1, 5.0)
     w_w1 = trial.suggest_float('w_w1', 0.1, 5.0)
     w_tcp = trial.suggest_float('w_tcp', 1.0, 20.0) 
     w_reg = trial.suggest_float('w_reg', 0.001, 0.5) 
@@ -267,11 +267,11 @@ def objective(trial, csv_path):
     q_prev = find_best_initial_posture(df.iloc[0], w_elbow, w_w1, w_tcp, device)
     
     N = len(df)
-    C_target = torch.tensor(df[['codo_robot_def_x', 'codo_robot_def_y', 'codo_robot_def_z']].values, device=device, dtype=torch.float32)
-    W1_target = torch.tensor(df[['muñeca_1_gripper_x', 'muñeca_1_gripper_y', 'muñeca_1_gripper_z']].values, device=device, dtype=torch.float32)
-    W2_target = torch.tensor(df[['muñeca_2_gripper_x', 'muñeca_2_gripper_y', 'muñeca_2_gripper_z']].values, device=device, dtype=torch.float32)
-    W3_target = torch.tensor(df[['muñeca_3_gripper_x', 'muñeca_3_gripper_y', 'muñeca_3_gripper_z']].values, device=device, dtype=torch.float32)
-    TCP_target = torch.tensor(df[['tcp_robot_objetivo_x', 'tcp_robot_objetivo_y', 'tcp_robot_objetivo_z']].values, device=device, dtype=torch.float32)
+    C_target = torch.tensor(df[['robot_elbow_def_x', 'robot_elbow_def_y', 'robot_elbow_def_z']].values, device=device, dtype=torch.float32)
+    W1_target = torch.tensor(df[['gripper_wrist_1_x', 'gripper_wrist_1_y', 'gripper_wrist_1_z']].values, device=device, dtype=torch.float32)
+    W2_target = torch.tensor(df[['gripper_wrist_2_x', 'gripper_wrist_2_y', 'gripper_wrist_2_z']].values, device=device, dtype=torch.float32)
+    W3_target = torch.tensor(df[['gripper_wrist_3_x', 'gripper_wrist_3_y', 'gripper_wrist_3_z']].values, device=device, dtype=torch.float32)
+    TCP_target = torch.tensor(df[['robot_tcp_target_x', 'robot_tcp_target_y', 'robot_tcp_target_z']].values, device=device, dtype=torch.float32)
     
     q = torch.tensor(q_prev, device=device, dtype=torch.float32).unsqueeze(0).repeat(N, 1)
     q = torch.nn.Parameter(q)
@@ -361,11 +361,11 @@ def objective(trial, csv_path):
     
     trial.set_user_attr("delta_sparc", delta_sparc)
     trial.set_user_attr("delta_ldlj", delta_ldlj)
-    trial.set_user_attr("delta_picos", delta_peaks)
-    trial.set_user_attr("error_perfil", velocity_profile_error)
-    trial.set_user_attr("sparc_articular", joint_sparc)
-    trial.set_user_attr("error_espacial", arm_spatial_error_mm)
-    trial.set_user_attr("error_tcp", tcp_error_mm)
+    trial.set_user_attr("delta_peaks", delta_peaks)
+    trial.set_user_attr("profile_error", velocity_profile_error)
+    trial.set_user_attr("joint_sparc", joint_sparc)
+    trial.set_user_attr("spatial_error", arm_spatial_error_mm)
+    trial.set_user_attr("tcp_error", tcp_error_mm)
 
     print(f"Loss: {loss:5.1f} | SPARC: {sparc_robot:6.1f} ({delta_sparc:4.1f}) | Arm Error: {arm_spatial_error_mm:4.1f}mm | TCP Error: {tcp_error_mm:4.1f}mm | Peaks: {peaks_robot} | Joint SPARC: {joint_sparc:5.1f}")
     return loss
@@ -382,10 +382,10 @@ if __name__ == "__main__":
             file_names = [f"{v_dir}/displacing.csv", f"{v_dir}/picking.csv", f"{v_dir}/placing.csv"]
 
             for file_name in file_names:
-                archivo_csv = os.path.join(base_input_path, file_name)
-                if not os.path.exists(archivo_csv):
+                csv_file = os.path.join(base_input_path, file_name)
+                if not os.path.exists(csv_file):
                     continue
 
-                print(f"\n{'='*80}\nOPTIMIZING RETARGETED TRAJECTORY: {archivo_csv}\n{'='*80}")
+                print(f"\n{'='*80}\nOPTIMIZING RETARGETED TRAJECTORY: {csv_file}\n{'='*80}")
                 study = optuna.create_study(direction='minimize')
-                study.optimize(lambda trial: objective(trial, archivo_csv), n_trials=500, n_jobs=-1, callbacks=[BatchEarlyStoppingCallback(patience_batches=3)])
+                study.optimize(lambda trial: objective(trial, csv_file), n_trials=500, n_jobs=-1, callbacks=[BatchEarlyStoppingCallback(patience_batches=3)])

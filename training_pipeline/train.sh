@@ -168,7 +168,7 @@ for PHASE in "${PHASES[@]}"; do
     # Step 1: AIRL Training
     if $RUN_IRL; then
         log_step "[$PHASE] Step 1/4 — AIRL Training (Imitation with Train/Val Split)"
-        if python3 "$SRC/train_irl_imitation.py" --phase "$PHASE" --train_ratio "$TRAIN_RATIO" --seed "$SEED"; then
+        if python3 "$SRC/training/train_irl_imitation.py" --phase "$PHASE" --train_ratio "$TRAIN_RATIO" --seed "$SEED"; then
             echo -e "${GREEN}  ✓ AIRL (Train/Val) completed for $PHASE${NC}"
         else
             log_error "AIRL — phase $PHASE"
@@ -193,7 +193,7 @@ for PHASE in "${PHASES[@]}"; do
     if $RUN_GA && $PHASE_OK; then
         import_latest "AIRL_${PHASE}_reward_net.pt"
         log_step "[$PHASE] Step 2/4 — Reward Calibration (GA)"
-        if python3 "$SRC/train_ga_reward.py" --phase "$PHASE"; then
+        if python3 "$SRC/training/train_ga_reward.py" --phase "$PHASE"; then
             echo -e "${GREEN}  ✓ GA completed for $PHASE${NC}"
         else
             log_error "GA Reward — phase $PHASE"
@@ -208,7 +208,7 @@ for PHASE in "${PHASES[@]}"; do
         import_latest "irl_stats_${PHASE}.json"
         
         log_step "[$PHASE] Step 3/4 — RL Agent Training (PPO)"
-        if python3 "$SRC/train_rl_agent.py" --phase "$PHASE"; then
+        if python3 "$SRC/training/train_rl_agent.py" --phase "$PHASE"; then
             echo -e "${GREEN}  ✓ RL Agent completed for $PHASE${NC}"
         else
             log_error "RL Agent — phase $PHASE"

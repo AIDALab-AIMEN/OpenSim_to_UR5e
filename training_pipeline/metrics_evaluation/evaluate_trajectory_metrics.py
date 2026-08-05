@@ -397,9 +397,9 @@ def evaluate_all(dir_final: str, dir_definitivo: str, xml_path: str, save_csv: s
             reader2 = list(csv.DictReader(f_c2))
             t2 = [float(row['Time']) for row in reader2]
             dt2 = t2[1] - t2[0] if len(t2) > 1 else 0.01
-            tgt_pts = np.array([[float(row['tcp_robot_objetivo_x']), 
-                                 float(row['tcp_robot_objetivo_y']), 
-                                 float(row['tcp_robot_objetivo_z'])] for row in reader2])
+            tgt_pts = np.array([[float(row['robot_tcp_target_x']), 
+                                 float(row['robot_tcp_target_y']), 
+                                 float(row['robot_tcp_target_z'])] for row in reader2])
                                  
         q_curr = q_c1[0].copy()
         q_c2_raw = [q_curr.copy()]

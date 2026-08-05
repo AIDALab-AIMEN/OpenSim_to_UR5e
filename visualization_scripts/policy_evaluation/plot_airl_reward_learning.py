@@ -38,10 +38,14 @@ def get_results_folders(base_dir=DEFAULT_RESULTS_BASE):
 def load_reward_net(results_dir: str, phase: str):
     path = os.path.join(results_dir, f"AIRL_{phase}_reward_net.pt")
     if not os.path.exists(path):
-        raise FileNotFoundError(
-            f"AIRL model file not found ({path}).\n"
-            f"Ensure --results_dir is correct or AIRL training has been executed for phase '{phase}'."
-        )
+        sub_path = os.path.join(results_dir, "trained_models", f"AIRL_{phase}_reward_net.pt")
+        if os.path.exists(sub_path):
+            path = sub_path
+        else:
+            raise FileNotFoundError(
+                f"AIRL model file not found ({path} or {sub_path}).\n"
+                f"Ensure --results_dir is correct or AIRL training has been executed for phase '{phase}'."
+            )
     net = torch.load(path, map_location="cpu", weights_only=False)
     net.eval()
     return net
@@ -208,7 +212,7 @@ def main():
     print("Model loaded. Initializing evaluation environment...")
     
     from ur5e_rl_env import Ur5eRLEnv
-    model_path = os.path.join(UR_RL_SRC, "environment_definition", "right_ur5e_gripper_2fg7.xml")
+    model_path = os.path.join(UR_RL_SRC, "environment", "environment_definition", "right_ur5e_gripper_2fg7.xml")
     env = Ur5eRLEnv(model_path=model_path, action_mode="position")
 
     plt.style.use("dark_background")

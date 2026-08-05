@@ -18,42 +18,42 @@ def get_points_for_frame(frame):
     P = np.zeros(3)
 
     # ── Human Kinematic Chain ───────────────────────────────────────────
-    H_real      = np.array([frame['hombro_x'],               frame['hombro_y'],               frame['hombro_z']])
-    H_falso     = np.array([frame['hombro_falso_x'],         frame['hombro_falso_y'],         frame['hombro_falso_z']])
-    H_falso_rot = np.array([frame['hombro_falso_rotado_x'],  frame['hombro_falso_rotado_y'],  frame['hombro_falso_rotado_z']])
-    W           = np.array([frame['muñeca_x'],               frame['muñeca_y'],               frame['muñeca_z']])
+    H_real      = np.array([frame['shoulder_x'],               frame['shoulder_y'],               frame['shoulder_z']])
+    H_falso     = np.array([frame['auxiliar_shoulder_x'],         frame['auxiliar_shoulder_y'],         frame['auxiliar_shoulder_z']])
+    H_falso_rot = np.array([frame['auxiliar_vertical_shoulder_x'],  frame['auxiliar_vertical_shoulder_y'],  frame['auxiliar_vertical_shoulder_z']])
+    W           = np.array([frame['wrist_x'],               frame['wrist_y'],               frame['wrist_z']])
     TCP         = np.array([frame['tcp_x'],                  frame['tcp_y'],                  frame['tcp_z']])
-    TCP_rot     = np.array([frame['tcp_rotado_x'],           frame['tcp_rotado_y'],           frame['tcp_rotado_z']])
+    TCP_rot     = np.array([frame['tcp_vertical_x'],           frame['tcp_vertical_y'],           frame['tcp_vertical_z']])
 
     # ── Initial Robot Chain ─────────────────────────────────────────────
-    H_rob   = np.array([frame['hombro_robot_x'],   frame['hombro_robot_y'],   frame['hombro_robot_z']])
-    C_rob   = np.array([frame['codo_robot_x'],     frame['codo_robot_y'],     frame['codo_robot_z']])
-    W1_rob  = np.array([frame['muñeca_1_robot_x'], frame['muñeca_1_robot_y'], frame['muñeca_1_robot_z']])
-    W2_rob  = np.array([frame['muñeca_2_robot_x'], frame['muñeca_2_robot_y'], frame['muñeca_2_robot_z']])
-    W3_rob  = np.array([frame['muñeca_3_robot_x'], frame['muñeca_3_robot_y'], frame['muñeca_3_robot_z']])
-    TCP_ik  = np.array([frame['tcp_robot_ik_x'],   frame['tcp_robot_ik_y'],   frame['tcp_robot_ik_z']])
+    H_rob   = np.array([frame['robot_shoulder_x'],   frame['robot_shoulder_y'],   frame['robot_shoulder_z']])
+    C_rob   = np.array([frame['robot_elbow_x'],     frame['robot_elbow_y'],     frame['robot_elbow_z']])
+    W1_rob  = np.array([frame['robot_wrist_1_x'], frame['robot_wrist_1_y'], frame['robot_wrist_1_z']])
+    W2_rob  = np.array([frame['robot_wrist_2_x'], frame['robot_wrist_2_y'], frame['robot_wrist_2_z']])
+    W3_rob  = np.array([frame['robot_wrist_3_x'], frame['robot_wrist_3_y'], frame['robot_wrist_3_z']])
+    TCP_ik  = np.array([frame['robot_tcp_ik_x'],   frame['robot_tcp_ik_y'],   frame['robot_tcp_ik_z']])
 
     # ── Final Robot Chain (Arm Only) ────────────────────────────────────
-    C_rot   = np.array([frame['codo_robot_rotado_x'],    frame['codo_robot_rotado_y'],    frame['codo_robot_rotado_z']])
-    W1f     = np.array([frame['muñeca_1_robot_final_x'], frame['muñeca_1_robot_final_y'], frame['muñeca_1_robot_final_z']])
-    W2f     = np.array([frame['muñeca_2_robot_final_x'], frame['muñeca_2_robot_final_y'], frame['muñeca_2_robot_final_z']])
-    W3f     = np.array([frame['muñeca_3_robot_final_x'], frame['muñeca_3_robot_final_y'], frame['muñeca_3_robot_final_z']])
-    TCP_ref = np.array([frame['tcp_robot_objetivo_x'], frame['tcp_robot_objetivo_y'], frame['tcp_robot_objetivo_z']])
+    C_rot   = np.array([frame['robot_elbow_rotated_x'],    frame['robot_elbow_rotated_y'],    frame['robot_elbow_rotated_z']])
+    W1f     = np.array([frame['robot_wrist_1_final_x'], frame['robot_wrist_1_final_y'], frame['robot_wrist_1_final_z']])
+    W2f     = np.array([frame['robot_wrist_2_final_x'], frame['robot_wrist_2_final_y'], frame['robot_wrist_2_final_z']])
+    W3f     = np.array([frame['robot_wrist_3_final_x'], frame['robot_wrist_3_final_y'], frame['robot_wrist_3_final_z']])
+    TCP_ref = np.array([frame['robot_tcp_target_x'], frame['robot_tcp_target_y'], frame['robot_tcp_target_z']])
 
     # ── Final Robot Chain (Arm + Gripper) ───────────────────────────────
-    C_final   = np.array([frame['codo_robot_def_x'],    frame['codo_robot_def_y'],    frame['codo_robot_def_z']])
-    W1_gripper     = np.array([frame['muñeca_1_gripper_x'],   frame['muñeca_1_gripper_y'],   frame['muñeca_1_gripper_z']])
-    W2_gripper     = np.array([frame['muñeca_2_gripper_x'],   frame['muñeca_2_gripper_y'],   frame['muñeca_2_gripper_z']])
-    W3_gripper     = np.array([frame['muñeca_3_gripper_x'],   frame['muñeca_3_gripper_y'],   frame['muñeca_3_gripper_z']])
-    Tool0 = np.array([frame['tool0_robot_x'], frame['tool0_robot_y'], frame['tool0_robot_z']])
+    C_final   = np.array([frame['robot_elbow_def_x'],    frame['robot_elbow_def_y'],    frame['robot_elbow_def_z']])
+    W1_gripper     = np.array([frame['gripper_wrist_1_x'],   frame['gripper_wrist_1_y'],   frame['gripper_wrist_1_z']])
+    W2_gripper     = np.array([frame['gripper_wrist_2_x'],   frame['gripper_wrist_2_y'],   frame['gripper_wrist_2_z']])
+    W3_gripper     = np.array([frame['gripper_wrist_3_x'],   frame['gripper_wrist_3_y'],   frame['gripper_wrist_3_z']])
+    Tool0 = np.array([frame['robot_tool0_x'], frame['robot_tool0_y'], frame['robot_tool0_z']])
 
     # ── Elevated Final Robot Chain ──────────────────────────────────────
-    C_elevado   = np.array([frame.get('codo_elevado_x', frame['codo_robot_def_x']), frame.get('codo_elevado_y', frame['codo_robot_def_y']), frame.get('codo_elevado_z', frame['codo_robot_def_z'])])
-    W1_elevado  = np.array([frame.get('muñeca_1_elevada_x', frame['muñeca_1_gripper_x']), frame.get('muñeca_1_elevada_y', frame['muñeca_1_gripper_y']), frame.get('muñeca_1_elevada_z', frame['muñeca_1_gripper_z'])])
-    W2_elevado  = np.array([frame.get('muñeca_2_elevada_x', frame['muñeca_2_gripper_x']), frame.get('muñeca_2_elevada_y', frame['muñeca_2_gripper_y']), frame.get('muñeca_2_elevada_z', frame['muñeca_2_gripper_z'])])
-    W3_elevado  = np.array([frame.get('muñeca_3_elevada_x', frame['muñeca_3_gripper_x']), frame.get('muñeca_3_elevada_y', frame['muñeca_3_gripper_y']), frame.get('muñeca_3_elevada_z', frame['muñeca_3_gripper_z'])])
-    Tool0_elevado = np.array([frame.get('tool0_elevado_x', frame['tool0_robot_x']), frame.get('tool0_elevado_y', frame['tool0_robot_y']), frame.get('tool0_elevado_z', frame['tool0_robot_z'])])
-    TCP_elevado   = np.array([frame.get('tcp_elevado_x', frame['tcp_robot_objetivo_x']), frame.get('tcp_elevado_y', frame['tcp_robot_objetivo_y']), frame.get('tcp_elevado_z', frame['tcp_robot_objetivo_z'])])
+    C_elevado   = np.array([frame.get('elbow_elevated_x', frame['robot_elbow_def_x']), frame.get('elbow_elevated_y', frame['robot_elbow_def_y']), frame.get('elbow_elevated_z', frame['robot_elbow_def_z'])])
+    W1_elevado  = np.array([frame.get('wrist_1_elevated_x', frame['gripper_wrist_1_x']), frame.get('wrist_1_elevated_y', frame['gripper_wrist_1_y']), frame.get('wrist_1_elevated_z', frame['gripper_wrist_1_z'])])
+    W2_elevado  = np.array([frame.get('wrist_2_elevated_x', frame['gripper_wrist_2_x']), frame.get('wrist_2_elevated_y', frame['gripper_wrist_2_y']), frame.get('wrist_2_elevated_z', frame['gripper_wrist_2_z'])])
+    W3_elevado  = np.array([frame.get('wrist_3_elevated_x', frame['gripper_wrist_3_x']), frame.get('wrist_3_elevated_y', frame['gripper_wrist_3_y']), frame.get('wrist_3_elevated_z', frame['gripper_wrist_3_z'])])
+    Tool0_elevado = np.array([frame.get('tool0_elevated_x', frame['robot_tool0_x']), frame.get('tool0_elevated_y', frame['robot_tool0_y']), frame.get('tool0_elevated_z', frame['robot_tool0_z'])])
+    TCP_elevado   = np.array([frame.get('tcp_elevated_x', frame['robot_tcp_target_x']), frame.get('tcp_elevated_y', frame['robot_tcp_target_y']), frame.get('tcp_elevated_z', frame['robot_tcp_target_z'])])
 
     W_mag = np.linalg.norm(W)
     if W_mag > 1e-6:
@@ -109,20 +109,20 @@ def get_points_for_frame(frame):
         TCP_elevado_d = TCP_elevado
 
     pts_rot = {
-        'humano_real':  np.vstack([P, H_real_rot, W, TCP_rot]),
-        'humano_falso': np.vstack([P, H_falso_rot, W, TCP_rot]),
-        'robot_inicial':      np.vstack([P, H_rob, C_rob,  W1_rob, W2_rob, W3_rob, TCP_ik]),
-        'robot_final_sin_gripper':      np.vstack([P, H_rob, C_rot,  W1f,    W2f,    W3f,    Tool0]),
-        'robot_final_con_gripper':      np.vstack([P, H_rob, C_final,  W1_gripper,    W2_gripper,    W3_gripper,  Tool0,  TCP_ref]),
-        'robot_final_elevado':          np.vstack([P, H_rob, C_elevado, W1_elevado, W2_elevado, W3_elevado, Tool0_elevado, TCP_elevado]),
+        'real_human':  np.vstack([P, H_real_rot, W, TCP_rot]),
+        'false_human': np.vstack([P, H_falso_rot, W, TCP_rot]),
+        'initial_robot':      np.vstack([P, H_rob, C_rob,  W1_rob, W2_rob, W3_rob, TCP_ik]),
+        'final_robot_no_gripper':      np.vstack([P, H_rob, C_rot,  W1f,    W2f,    W3f,    Tool0]),
+        'final_robot_with_gripper':      np.vstack([P, H_rob, C_final,  W1_gripper,    W2_gripper,    W3_gripper,  Tool0,  TCP_ref]),
+        'elevated_final_robot':          np.vstack([P, H_rob, C_elevado, W1_elevado, W2_elevado, W3_elevado, Tool0_elevado, TCP_elevado]),
     }
     pts_orig = {
-        'humano_real':  np.vstack([P, H_real, W, TCP]),
-        'humano_falso': np.vstack([P, H_falso, W, TCP]),
-        'robot_inicial':      np.vstack([P, H_rob_d, C_rob_d,  W1_rob_d, W2_rob_d, W3_rob_d, TCP_ik_d]),
-        'robot_final_sin_gripper':      np.vstack([P, H_rob_d, C_rot_d,  W1f_d,    W2f_d,    W3f_d,    Tool0_d]),
-        'robot_final_con_gripper':      np.vstack([P, H_rob_d, C_final_d,  W1_gripper_d,    W2_gripper_d,    W3_gripper_d,  Tool0_d,  TCP_ref_d]),
-        'robot_final_elevado':          np.vstack([P, H_rob_d, C_elevado_d, W1_elevado_d, W2_elevado_d, W3_elevado_d, Tool0_elevado_d, TCP_elevado_d]),
+        'real_human':  np.vstack([P, H_real, W, TCP]),
+        'false_human': np.vstack([P, H_falso, W, TCP]),
+        'initial_robot':      np.vstack([P, H_rob_d, C_rob_d,  W1_rob_d, W2_rob_d, W3_rob_d, TCP_ik_d]),
+        'final_robot_no_gripper':      np.vstack([P, H_rob_d, C_rot_d,  W1f_d,    W2f_d,    W3f_d,    Tool0_d]),
+        'final_robot_with_gripper':      np.vstack([P, H_rob_d, C_final_d,  W1_gripper_d,    W2_gripper_d,    W3_gripper_d,  Tool0_d,  TCP_ref_d]),
+        'elevated_final_robot':          np.vstack([P, H_rob_d, C_elevado_d, W1_elevado_d, W2_elevado_d, W3_elevado_d, Tool0_elevado_d, TCP_elevado_d]),
     }
     return pts_rot, pts_orig
 
@@ -164,7 +164,7 @@ def make_lines(ax):
     return lines
 
 def update_lines(lines, pts):
-    names = ['humano_real', 'humano_falso', 'robot_inicial', 'robot_final_con_gripper', 'robot_final_sin_gripper', 'robot_final_elevado']
+    names = ['real_human', 'false_human', 'initial_robot', 'final_robot_with_gripper', 'final_robot_no_gripper', 'elevated_final_robot']
     for line, name in zip(lines, names):
         arr = pts[name]
         line.set_data(arr[:, 0], arr[:, 1])
@@ -178,12 +178,12 @@ if __name__ == '__main__':
             v_dir = f"v{i:02d}"
             for traj in trajectories:
                 script_dir = f"dataset_processing/opensim_ik/segmented_trajectories/cartesian_transformed/{session}/{v_dir}"
-                archivo_csv = os.path.join(script_dir, f'{traj}.csv')
+                csv_file = os.path.join(script_dir, f'{traj}.csv')
 
-                if not os.path.exists(archivo_csv):
+                if not os.path.exists(csv_file):
                     continue
 
-                data = load_data(archivo_csv)
+                data = load_data(csv_file)
 
                 fig = plt.figure(figsize=(8, 8))
                 ax2 = fig.add_subplot(projection='3d')

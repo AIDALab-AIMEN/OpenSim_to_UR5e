@@ -116,8 +116,6 @@ def find_point_on_plane(a, b, d, d_prime, u, c=None):
     else:
         return x1, x2
 
-# Alias for backwards compatibility
-encontrar_punto_en_plano = find_point_on_plane
 
 def verify_solution(x, a, b, d, d_prime, u):
     """Verifies that point x satisfies all geometric constraints."""
