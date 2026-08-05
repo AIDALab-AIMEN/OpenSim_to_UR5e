@@ -99,7 +99,7 @@ if __name__ == '__main__':
                     lw = 3.0 if idx == num_frames - 1 else 1.5
                     
                     ax2.plot(arr[:, 0], arr[:, 1], arr[:, 2], 
-                             marker='s', linestyle='--', color='cornflowerblue', 
+                             marker='s', linestyle='-', color='cornflowerblue', 
                              linewidth=lw, alpha=alpha, markersize=4)
                              
                     if is_last:

@@ -72,6 +72,9 @@ def find_latest_trajectory_file(base_dir, traj_name):
     return max(files, key=os.path.getmtime)
 
 if __name__ == '__main__':
+    script_dir = os.path.dirname(os.path.abspath(__file__))
+    repo_root = os.path.abspath(os.path.join(script_dir, "../.."))
+
     recording_sessions = {"session_20260408": range(1, 16), "session_20260504": range(1, 86)}
     trajectories = ["picking", "displacing", "placing"]
 
@@ -79,9 +82,9 @@ if __name__ == '__main__':
         for idx in trial_versions:
             v_dir = f"v{idx:02d}"
             for traj in trajectories:
-                folder_dir = f"data/intermediate_retargeted_dataset/optuna_runs/{session}/{v_dir}/{traj}"
+                folder_dir = os.path.join(repo_root, "data", "intermediate_retargeted_dataset", "optuna_runs", session, v_dir, traj)
                 if not os.path.exists(folder_dir):
-                    folder_dir = f"data/intermediate_retargeted_dataset/optuna_runs/{session}/{v_dir}"
+                    folder_dir = os.path.join(repo_root, "data", "intermediate_retargeted_dataset", "optuna_runs", session, v_dir)
                 
                 ref_file = os.path.join(folder_dir, f'{traj}.csv')
                 opt_file = find_latest_trajectory_file(folder_dir, traj)
@@ -107,8 +110,11 @@ if __name__ == '__main__':
                 fig.subplots_adjust(left=0.02, right=0.98, bottom=0.02, top=0.98)
                 ani = animation.FuncAnimation(fig, animate, frames=min_len, interval=50, blit=False)
                 
+                out_dir = os.path.join(repo_root, "generated_figures", "sessions", session, v_dir, "skeleton_silhouettes", traj)
+                os.makedirs(out_dir, exist_ok=True)
+
                 out_name = os.path.basename(opt_file).replace('.csv', '_animation.gif')
-                out_path = os.path.join(folder_dir, out_name)
+                out_path = os.path.join(out_dir, out_name)
                 
                 ani.save(out_path, writer='pillow', fps=20)
                 plt.close(fig)

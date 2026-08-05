@@ -111,6 +111,7 @@ build_run_flags() {
         --volume="/tmp/.X11-unix:/tmp/.X11-unix:rw"
         --volume="${WORKSPACE_DIR}/data:/home/drims/data"
         --volume="${WORKSPACE_DIR}/dataset_processing:/home/drims/dataset_processing"
+        --volume="${WORKSPACE_DIR}/generated_figures:/home/drims/generated_figures"
         --volume="${WORKSPACE_DIR}/visualization_scripts:/home/drims/visualization_scripts"
         --volume="${WORKSPACE_DIR}/training_pipeline:/home/drims/training_pipeline"
         --group-add video

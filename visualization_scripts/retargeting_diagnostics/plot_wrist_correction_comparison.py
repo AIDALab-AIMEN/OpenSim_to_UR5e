@@ -281,5 +281,5 @@ if __name__ == '__main__':
                         continue
                 out_name_wrist = f"{traj_name}_{v_dir}_{session}_wrist.png"
                 out_path_wrist = os.path.join(target_out_dir, out_name_wrist)
-                print(f"Generating wrist comparison plot for {traj_name} {v_dir} {session}...")
+                print(f"Generating plot for {traj_name} V{idx} {session}...")
                 generate_comparison_graphs(input_file_path, out_path_wrist)

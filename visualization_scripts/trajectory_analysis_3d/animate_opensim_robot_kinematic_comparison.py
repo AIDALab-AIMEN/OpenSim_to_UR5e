@@ -94,7 +94,7 @@ def animate_trajectory(csv_file: str, out_dir: str, session: str, v_dir: str, pa
     anim = FuncAnimation(fig, animate, frames=num_frames, interval=1000/fps, blit=False)
 
     os.makedirs(out_dir, exist_ok=True)
-    out_file = os.path.join(out_dir, f'animation_3d_{part}.gif')
+    out_file = os.path.join(out_dir, f'trajectory_{part}.gif')
     
     print(f"  Rendering 3D animation ({num_frames} frames) -> {out_file}")
     writer = PillowWriter(fps=fps)
@@ -128,7 +128,7 @@ if __name__ == '__main__':
                     continue
 
                 found_any = True
-                out_dir = os.path.join(repo_root, "generated_figures", "sessions", session, v_dir, "trajectory_analysis_3d", "segmented_trajectory")
+                out_dir = os.path.join(repo_root, "generated_figures", "sessions", session, v_dir, "trajectory_analysis_3d", part)
                 animate_trajectory(csv_file, out_dir, session, v_dir, part)
 
     if not found_any:

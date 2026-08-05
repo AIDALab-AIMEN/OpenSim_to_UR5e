@@ -263,5 +263,5 @@ if __name__ == '__main__':
                         continue
                 out_name_tcp = f"{traj_name}_{v_dir}_{session}_tcp.png"
                 out_path_tcp = os.path.join(target_out_dir, out_name_tcp)
-                print(f"Generating comparison plot for {traj_name} {v_dir} {session}...")
+                print(f"Generating plot for {traj_name} V{idx} {session}...")
                 generate_comparison_graphs(input_file_path, out_path_tcp)

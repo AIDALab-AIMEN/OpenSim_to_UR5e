@@ -2,28 +2,29 @@
 """
 plot_airl_reward_learning.py
 ============================
-Generates diagnostic plots analyzing the trained AIRL BasicRewardNet for a given motion phase (picking, displacing, placing).
+Generates formal diagnostic plots analyzing the trained AIRL BasicRewardNet for a given motion phase (picking, displacing, placing).
+Uses real expert demonstrations and forward kinematics to accurately plot spatial reward profiles, reward landscapes, and discriminative gap distributions.
 
 Usage:
-    python3 visualization_scripts/policy_evaluation/plot_airl_reward_learning.py --results_dir "training_pipeline/results/FAIEMA Results" --phase displacing
+    python3 visualization_scripts/policy_evaluation/plot_airl_reward_learning.py --phase displacing
 """
 
 import argparse
-import glob
 import os
 import sys
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.gridspec as gridspec
-import matplotlib.pyplot as plt
-from matplotlib.colors import LinearSegmentedColormap
 import numpy as np
 import torch
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import matplotlib.gridspec as gridspec
+from matplotlib.colors import LinearSegmentedColormap
 
 SCRIPT_DIR  = os.path.dirname(os.path.abspath(__file__))
 BASE_DIR    = os.path.abspath(os.path.join(SCRIPT_DIR, "../.."))
 UR_RL_SRC   = os.path.join(BASE_DIR, "training_pipeline", "src")
 DEFAULT_RESULTS_BASE = os.path.join(BASE_DIR, "training_pipeline", "results")
+
 sys.path.insert(0, UR_RL_SRC)
 for sub in ["environment", "dataset", "training"]:
     sys.path.insert(0, os.path.join(UR_RL_SRC, sub))
@@ -90,94 +91,128 @@ def load_expert_obs(phase: str, max_rows: int = 5000) -> np.ndarray | None:
         all_obs = all_obs[idx]
     return all_obs
 
-def fig_reward_vs_distance(net, ax, phase: str, env):
-    distances = np.linspace(0.0, 0.5, 200)
-    target_pos = np.array([0.4, 0.0, 0.3], dtype=np.float32)
-    
-    rewards = []
-    for d in distances:
-        tcp_pos = target_pos + np.array([d, 0.0, 0.0], dtype=np.float32)
-        try:
-            qpos, success = env.mj.solve_ik(tcp_pos)
-            if not success:
-                qpos = np.zeros(6, dtype=np.float32)
-        except Exception:
-            qpos = np.zeros(6, dtype=np.float32)
-            
-        obs = np.concatenate([qpos, tcp_pos, target_pos]).astype(np.float32)
-        r = score(net, obs[None, :])[0]
-        rewards.append(r)
+def compute_tcp_positions(obs_batch, env):
+    """Calculates actual Cartesian TCP positions using MuJoCo Forward Kinematics."""
+    import mujoco
+    tcp_positions = []
+    target_positions = []
+    for obs in obs_batch:
+        qpos = obs[:6]
+        target = obs[9:12]
         
-    rewards = np.array(rewards)
-    
-    ax.plot(distances * 100, rewards, color="#00E676", linewidth=2.5, label=r"Predicted $R_\psi(s)$")
-    ax.axvline(x=2.0, color="#FF5252", linestyle="--", alpha=0.7, label="Success Threshold (2 cm)")
-    
-    ax.set_title("AIRL Reward vs. Target Distance", fontsize=12, fontweight="bold", pad=12)
-    ax.set_xlabel("Euclidean Distance to Target [cm]", fontsize=10)
-    ax.set_ylabel(r"Learned Reward $R_\psi(s)$", fontsize=10)
-    ax.grid(True, linestyle=":", alpha=0.4)
-    ax.legend(frameon=True, facecolor="#1E1E1E", edgecolor="none")
-    ax.set_facecolor("#121212")
+        for i, (jid, qadr) in enumerate(env.joint_info):
+            env.data.qpos[qadr] = qpos[i]
+        mujoco.mj_kinematics(env.model, env.data)
+        
+        tcp_pos = env._get_tcp_pos()
+        tcp_positions.append(tcp_pos)
+        target_positions.append(target)
+    return np.array(tcp_positions), np.array(target_positions)
 
-def fig_reward_surface_xz(net, ax, phase: str, env):
-    target_pos = np.array([0.4, 0.0, 0.3], dtype=np.float32)
-    x_range = np.linspace(0.1, 0.7, 80)
-    z_range = np.linspace(0.0, 0.6, 80)
-    X, Z = np.meshgrid(x_range, z_range)
-    
-    grid_obs = []
-    for z in z_range:
-        for x in x_range:
-            tcp_pos = np.array([x, 0.0, z], dtype=np.float32)
-            try:
-                qpos, success = env.mj.solve_ik(tcp_pos)
-                if not success:
-                    qpos = np.zeros(6, dtype=np.float32)
-            except Exception:
-                qpos = np.zeros(6, dtype=np.float32)
-                
-            obs = np.concatenate([qpos, tcp_pos, target_pos]).astype(np.float32)
-            grid_obs.append(obs)
-            
-    grid_obs = np.array(grid_obs)
-    R = score(net, grid_obs).reshape(len(z_range), len(x_range))
-    
-    cmap = LinearSegmentedColormap.from_list("custom_heat", ["#0D47A1", "#1976D2", "#00E676", "#FFEA00"])
-    im = ax.pcolormesh(X, Z, R, shading="auto", cmap=cmap)
-    
-    ax.scatter(target_pos[0], target_pos[2], color="#FF1744", s=120, marker="*",
-               edgecolors="white", linewidth=1.5, label="Target Position", zorder=5)
-               
-    ax.set_title("Reward Landscape (XZ Plane)", fontsize=12, fontweight="bold", pad=12)
-    ax.set_xlabel("X Position [m]", fontsize=10)
-    ax.set_ylabel("Z Position [m]", fontsize=10)
-    ax.set_facecolor("#121212")
-    
-    cbar = plt.colorbar(im, ax=ax, fraction=0.046, pad=0.04)
-    cbar.set_label(r"Reward $R_\psi(s)$", fontsize=9)
-    ax.legend(frameon=True, facecolor="#1E1E1E", edgecolor="none", loc="upper right")
-
-def fig_reward_distribution(net, ax, phase: str):
+def fig_reward_vs_distance(net, ax, phase: str, env, obs_dim: int = 12):
+    """Plot 1: Spatial Reward Profile vs Euclidean distance to target."""
     expert_obs = load_expert_obs(phase)
+    if expert_obs is None or len(expert_obs) == 0:
+        ax.set_title("No expert demonstrations found", color="red")
+        ax.set_facecolor("#0D1117")
+        return
+
+    traj = expert_obs[:1000, :obs_dim].astype(np.float32)
+    rewards = score(net, traj)
     
-    if expert_obs is not None:
-        r_expert = score(net, expert_obs)
-    else:
-        r_expert = np.random.normal(loc=2.0, scale=0.5, size=1000)
+    tcp_pos, target_pos = compute_tcp_positions(traj, env)
+    distances = np.linalg.norm(tcp_pos - target_pos, axis=1)
+    
+    sort_idx = np.argsort(distances)
+    distances = distances[sort_idx]
+    rewards = rewards[sort_idx]
+    
+    ax.plot(distances, rewards, color="#4FC3F7", linewidth=2.5, alpha=0.9, label=r"AIRL $R_\psi(s)$")
+    ax.axvline(0.08, color="#EF9A9A", linestyle="--", linewidth=1.5, label="Success Threshold (8 cm)")
+    ax.set_xlabel("Distance TCP → Target (m)", fontsize=11)
+    ax.set_ylabel("AIRL Reward (raw)", fontsize=11)
+    ax.set_title("IRL Reward vs Distance to Target", fontsize=12, fontweight="bold")
+    ax.legend(fontsize=9)
+    ax.invert_xaxis()
+    ax.grid(alpha=0.3)
+    ax.set_facecolor("#0D1117")
+
+def fig_reward_surface_xz(net, ax, phase: str, env, obs_dim: int = 12):
+    """Plot 2: 2D Reward Landscape (XZ plane)."""
+    import scipy.interpolate
+    expert_obs = load_expert_obs(phase)
+    if expert_obs is None or len(expert_obs) == 0:
+        return
+
+    obs_batch = expert_obs.copy()
+    np.random.seed(42)
+    noise = np.random.normal(0, 0.4, size=obs_batch[:, :6].shape)
+    obs_batch[:, :6] += noise
+    obs_batch = np.vstack([obs_batch, expert_obs])
+    
+    rewards = score(net, obs_batch)
+    tcp_pos, target_pos = compute_tcp_positions(obs_batch, env)
+    
+    X = tcp_pos[:, 0]
+    Z = tcp_pos[:, 2]
+    target_x = target_pos[0, 0]
+    target_z = target_pos[0, 2]
+    
+    xi = np.linspace(X.min(), X.max(), 100)
+    zi = np.linspace(Z.min(), Z.max(), 100)
+    xi, zi = np.meshgrid(xi, zi)
+    
+    try:
+        ri = scipy.interpolate.griddata((X, Z), rewards, (xi, zi), method='cubic')
+        cmap = LinearSegmentedColormap.from_list("airl", ["#1a1a2e", "#4FC3F7", "#E1F5FE"])
+        im = ax.contourf(xi, zi, ri, levels=30, cmap=cmap)
+        plt.colorbar(im, ax=ax, label="AIRL Reward")
+    except Exception:
+        im = ax.scatter(X, Z, c=rewards, cmap="viridis", s=10)
+        plt.colorbar(im, ax=ax)
         
-    rand_obs = np.random.uniform(-1.0, 1.0, size=(1000, 12))
-    r_rand = score(net, rand_obs)
-    
-    ax.hist(r_expert, bins=40, alpha=0.7, color="#00E676", label="Expert Demonstrations", density=True)
-    ax.hist(r_rand, bins=40, alpha=0.6, color="#FF5252", label="Random States (Out of dist.)", density=True)
-    
-    ax.set_title("Assigned Reward Distribution", fontsize=12, fontweight="bold", pad=12)
-    ax.set_xlabel(r"Reward Value $R_\psi(s)$", fontsize=10)
-    ax.set_ylabel("Probability Density", fontsize=10)
-    ax.grid(True, linestyle=":", alpha=0.4)
-    ax.legend(frameon=True, facecolor="#1E1E1E", edgecolor="none")
-    ax.set_facecolor("#121212")
+    ax.scatter([target_x], [target_z], color="#EF9A9A", s=120, zorder=5, label="Target", marker="*")
+    ax.set_xlabel("TCP X Position (m)", fontsize=11)
+    ax.set_ylabel("TCP Z Position (m)", fontsize=11)
+    ax.set_title("AIRL Reward Landscape (XZ plane)", fontsize=12, fontweight="bold")
+    ax.legend(fontsize=9)
+    ax.set_facecolor("#0D1117")
+
+def fig_reward_distribution(net, ax, phase: str, obs_dim: int = 12):
+    """Plot 3: Discriminative Capacity (Histogram & Discriminative Gap)."""
+    expert_obs = load_expert_obs(phase)
+    if expert_obs is not None and expert_obs.shape[1] >= obs_dim:
+        expert_obs = expert_obs[:, :obs_dim].astype(np.float32)
+        r_expert = score(net, expert_obs)
+        ax.hist(r_expert, bins=50, color="#4FC3F7", alpha=0.75,
+                label="Expert Demos", density=True)
+        has_expert = True
+        
+        N_bad = len(expert_obs)
+        obs_bad = expert_obs.copy()
+        np.random.seed(99)
+        obs_bad[:, :6] += np.random.normal(0, 0.25, size=(N_bad, 6))
+        
+        r_bad = score(net, obs_bad)
+        ax.hist(r_bad, bins=50, color="#EF5350", alpha=0.75,
+                label="Degraded Trajectories", density=True)
+    else:
+        has_expert = False
+        ax.set_title("No expert data", color="red")
+
+    ax.set_xlabel("AIRL Reward (raw)", fontsize=11)
+    ax.set_ylabel("Density", fontsize=11)
+    ax.set_title("Reward Distribution: Expert vs Degraded", fontsize=12, fontweight="bold")
+    ax.legend(fontsize=9)
+    ax.grid(alpha=0.3)
+    ax.set_facecolor("#0D1117")
+
+    if has_expert:
+        gap = float(np.mean(r_expert) - np.mean(r_bad))
+        ax.text(0.97, 0.95, f"Discriminative Gap: {gap:+.3f}",
+                transform=ax.transAxes, ha="right", va="top",
+                color="white", fontsize=9,
+                bbox=dict(boxstyle="round,pad=0.3", fc="#263238", ec="#4FC3F7"))
 
 def main():
     parser = argparse.ArgumentParser(description="Formal Visualization of AIRL Experimental Results")
@@ -201,7 +236,8 @@ def main():
             
         selected = None
         for fdir in folders:
-            if os.path.exists(os.path.join(fdir, f"AIRL_{phase}_reward_net.pt")):
+            if os.path.exists(os.path.join(fdir, f"AIRL_{phase}_reward_net.pt")) or \
+               os.path.exists(os.path.join(fdir, "trained_models", f"AIRL_{phase}_reward_net.pt")):
                 selected = fdir
                 break
         if selected is None:
@@ -211,7 +247,7 @@ def main():
 
     print(f"Loading AIRL_{phase}_reward_net.pt from {results_dir} ...")
     net = load_reward_net(results_dir, phase)
-    print("Model loaded. Initializing evaluation environment...")
+    print("Model loaded. Initializing kinematic evaluation environment...")
     
     from ur5e_rl_env import Ur5eRLEnv
     model_path = os.path.join(UR_RL_SRC, "environment", "environment_definition", "right_ur5e_gripper_2fg7.xml")
@@ -228,7 +264,7 @@ def main():
     ax2 = fig.add_subplot(gs[0, 1])
     ax3 = fig.add_subplot(gs[0, 2])
 
-    print("Generating Plot 1 (Reward vs. Distance)...")
+    print("Generating Plot 1 (Reward vs Distance)...")
     fig_reward_vs_distance(net, ax1, phase, env)
     
     print("Generating Plot 2 (2D XZ Surface)...")

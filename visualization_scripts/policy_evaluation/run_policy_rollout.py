@@ -130,7 +130,7 @@ def run_single_rollout(policy_path, phase="displacing", episodes=1, save_gif=Non
                 
                 # Automatically generate corresponding stroboscopic image from the recorded GIF
                 try:
-                    from convert_policy_gifs_to_stroboscopic import process_gif
+                    from core.convert_policy_gifs_to_stroboscopic import process_gif
                     process_gif(save_gif)
                 except Exception as e_strobe:
                     print(f"  ⚠️ Error generating stroboscopic image for {save_gif}: {e_strobe}")
