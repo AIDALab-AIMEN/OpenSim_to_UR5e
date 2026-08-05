@@ -382,7 +382,7 @@ def objective(trial, csv_path):
 # ---------------------------------------------------------------------------
 # 5. EVALUATE BEST WEIGHTS AND EXPORT RESULTS
 # ---------------------------------------------------------------------------
-def evaluate_best_weights(csv_path, best_params, best_loss, best_custom_trial, output_dir, traj_name):
+def evaluate_best_weights(csv_path, best_params, best_loss, best_custom_trial, optuna_output_dir, expert_output_dir, traj_name):
     df, dt, fs, sparc_human, ldlj_human, peaks_human, vel_human_norm, tcp_human = extract_trajectory_data(csv_path)
     
     w_elbow = best_params['w_elbow']
@@ -471,15 +471,18 @@ def evaluate_best_weights(csv_path, best_params, best_loss, best_custom_trial, o
         Tool0_np = Tool0_real.cpu().numpy()
         TCP_np = tcp_gripper.cpu().numpy()
 
-    os.makedirs(output_dir, exist_ok=True)
+    os.makedirs(optuna_output_dir, exist_ok=True)
+    os.makedirs(expert_output_dir, exist_ok=True)
     timestamp = datetime.datetime.now().strftime('%Y-%m-%d_%H-%M-%S')
 
     trajectory_data = []
+    compact_trajectory_data = []
     for index in range(N):
         row = df.iloc[index]
+        t_val = row.get('Time', index * dt)
         frame_data = {
             'Frame': index,
-            'Time': row.get('Time', index * dt),
+            'Time': t_val,
             'q0': q_np[index][0], 'q1': q_np[index][1], 'q2': q_np[index][2],
             'q3': q_np[index][3], 'q4': q_np[index][4], 'q5': q_np[index][5],
             'Base_X': Base_np[index][0], 'Base_Y': Base_np[index][1], 'Base_Z': Base_np[index][2],
@@ -493,28 +496,42 @@ def evaluate_best_weights(csv_path, best_params, best_loss, best_custom_trial, o
         }
         trajectory_data.append(frame_data)
 
-    # Export trajectory CSV
+        compact_frame_data = {
+            'Time': t_val,
+            'q0': q_np[index][0], 'q1': q_np[index][1], 'q2': q_np[index][2],
+            'q3': q_np[index][3], 'q4': q_np[index][4], 'q5': q_np[index][5]
+        }
+        compact_trajectory_data.append(compact_frame_data)
+
+    # 1. Export full 32-column trajectory CSV to optuna_runs
     df_trajectory = pd.DataFrame(trajectory_data)
-    csv_out_file = os.path.join(output_dir, f"{traj_name}_robot_trajectory_{timestamp}.csv")
-    df_trajectory.to_csv(csv_out_file, index=False)
-    print(f"\n✓ Joint and Cartesian trajectory saved to: {csv_out_file}")
+    csv_optuna_file = os.path.join(optuna_output_dir, f"{traj_name}_robot_trajectory_{timestamp}.csv")
+    df_trajectory.to_csv(csv_optuna_file, index=False)
+    print(f"\n✓ Full Joint and Cartesian trajectory (32 cols) saved to: {csv_optuna_file}")
+
+    # 2. Export compact 7-column trajectory CSV to expert_trajectories_dataset
+    df_compact = pd.DataFrame(compact_trajectory_data)
+    csv_expert_file = os.path.join(expert_output_dir, f"{traj_name}_robot_trajectory_{timestamp}.csv")
+    df_compact.to_csv(csv_expert_file, index=False)
+    print(f"✓ Compact expert joint trajectory (7 cols) saved to: {csv_expert_file}")
 
     # Compute a posteriori 2/3 Power Law
     tcp_robot_final = np.array([[t['TCP_X'], t['TCP_Y'], t['TCP_Z']] for t in trajectory_data])
     slope_23, r_sq_23 = calculate_power_law(tcp_robot_final, dt)
 
-    # Export TXT endpoint files for RL dataset loader
+    # Export TXT endpoint files for RL dataset loader to expert_trajectories_dataset
     tcp_init = TCP_np[0]
     tcp_target = TCP_np[-1]
-    txt_init_path = os.path.join(output_dir, f"tcp_initial_cartesian_{traj_name}.txt")
-    txt_target_path = os.path.join(output_dir, f"tcp_objective_cartesian_{traj_name}.txt")
+    txt_init_path = os.path.join(expert_output_dir, f"tcp_initial_cartesian_{traj_name}.txt")
+    txt_target_path = os.path.join(expert_output_dir, f"tcp_objective_cartesian_{traj_name}.txt")
     with open(txt_init_path, 'w') as f:
         f.write(f"{tcp_init[0]:.6f},{tcp_init[1]:.6f},{tcp_init[2]:.6f}")
     with open(txt_target_path, 'w') as f:
         f.write(f"{tcp_target[0]:.6f},{tcp_target[1]:.6f},{tcp_target[2]:.6f}")
+    print(f"✓ Cartesian TCP endpoint files saved to: {expert_output_dir}")
 
-    # Export summary TXT report
-    txt_file = os.path.join(output_dir, f"{traj_name}_results_{timestamp}.txt")
+    # Export summary TXT report to optuna_runs
+    txt_file = os.path.join(optuna_output_dir, f"{traj_name}_results_{timestamp}.txt")
     with open(txt_file, 'w') as f:
         f.write("=== BEST OPTUNA WEIGHTS ===\n")
         for k, v in best_params.items():
@@ -543,23 +560,26 @@ def evaluate_best_weights(csv_path, best_params, best_loss, best_custom_trial, o
         f.write(f"{datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n")
     print(f"✓ Summary report saved to: {txt_file}")
 
-    # Export diagnostic plot figure
-    plt.figure(figsize=(10, 5))
-    plt.plot(np.array(errors_elbow) * 1000, label="Elbow Error (mm)", color='coral')
-    plt.plot(np.array(errors_w1) * 1000, label="Wrist 1 Error (mm)", color='steelblue')
-    plt.plot(np.array(errors_w2) * 1000, label="Wrist 2 Error (mm)", color='cyan')
-    plt.plot(np.array(errors_w3) * 1000, label="Wrist 3 Error (mm)", color='deepskyblue')
-    plt.plot(np.array(errors_tcp) * 1000, label="TCP Error (mm)", color='green', linestyle='--')
-    plt.title("Kinematic Gap Evolution (Optimized Weights)")
-    plt.xlabel("Frame")
-    plt.ylabel("Euclidean Error (mm)")
-    plt.xlim(0, len(df))
+    # Export diagnostic plot figure to optuna_runs
+    plt.figure(figsize=(10, 4.8))
+    plt.plot(np.array(errors_elbow) * 1000, label="Elbow Error (mm)", color='coral', linewidth=2)
+    plt.plot(np.array(errors_w1) * 1000, label="W1 Error (mm)", color='steelblue', linewidth=2)
+    plt.plot(np.array(errors_w2) * 1000, label="W2 Error (mm)", color='cyan', linewidth=2)
+    plt.plot(np.array(errors_w3) * 1000, label="W3 Error (mm)", color='deepskyblue', linewidth=2)
+    plt.plot(np.array(errors_tcp) * 1000, label="TCP Error (mm)", color='green', linestyle='--', linewidth=2)
+    plt.title("Kinematic Gap Evolution (Optimized Weights)", fontsize=13, pad=31)
+    plt.xlabel("Frame", fontsize=11)
+    plt.ylabel("Euclidean Error (mm)", fontsize=11)
+    plt.xticks(fontsize=9.5)
+    plt.yticks(fontsize=9.5)
+    plt.xlim(0, len(df) - 1 if len(df) > 1 else 1)
     plt.ylim(bottom=0)
-    plt.legend()
+    plt.legend(loc='lower center', bbox_to_anchor=(0.5, 1.018), ncol=5, frameon=True, fontsize=9.5)
     plt.grid(alpha=0.3)
+    plt.subplots_adjust(left=0.064, right=0.966, top=0.848, bottom=0.125)
     
-    plot_file = os.path.join(output_dir, f"{traj_name}_plot_optimized_{timestamp}.png")
-    plt.savefig(plot_file, dpi=300, bbox_inches='tight')
+    plot_file = os.path.join(optuna_output_dir, f"{traj_name}_optimized_plot_{timestamp}.png")
+    plt.savefig(plot_file, dpi=300)
     plt.close()
     print(f"✓ Optimized error plot saved to: {plot_file}")
 
@@ -572,7 +592,8 @@ if __name__ == "__main__":
     
     for session, trial_versions in recording_sessions.items():
         base_input_path = f"data/intermediate_retargeted_dataset/optuna_runs/{session}"
-        base_output_path = f"data/expert_trajectories_dataset/{session}"
+        base_optuna_output_path = f"data/intermediate_retargeted_dataset/optuna_runs/{session}"
+        base_expert_output_path = f"data/expert_trajectories_dataset/{session}"
 
         for idx in trial_versions:
             v_dir = f"v{idx:02d}"
@@ -585,7 +606,8 @@ if __name__ == "__main__":
                 if not os.path.exists(csv_file):
                     continue
 
-                output_dir = os.path.join(base_output_path, v_dir, traj)
+                optuna_output_dir = os.path.join(base_optuna_output_path, v_dir, traj)
+                expert_output_dir = os.path.join(base_expert_output_path, v_dir, traj)
 
                 print(f"\n{'='*80}")
                 print(f"PROCESSING & OPTIMIZING TRAJECTORY: {csv_file}")
@@ -619,4 +641,4 @@ if __name__ == "__main__":
                 print(f"Selected Trial Loss: {best_custom_trial.value:.4f}")
                 print(f"Arm Spatial Error: {best_custom_trial.user_attrs.get('spatial_error', 0):.2f} mm")
 
-                evaluate_best_weights(csv_file, best_params, best_custom_trial.value, best_custom_trial, output_dir, traj)
+                evaluate_best_weights(csv_file, best_params, best_custom_trial.value, best_custom_trial, optuna_output_dir, expert_output_dir, traj)
