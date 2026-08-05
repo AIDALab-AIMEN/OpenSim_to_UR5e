@@ -1,9 +1,9 @@
 === BEST WEIGHTS ===
-w_codo: 0.5019
+w_elbow: 0.5019
 w_w1: 3.9294
 w_tcp: 8.1598
 w_reg: 0.0017
-Mejor Loss: 26.4247
+Best Loss: 26.4247
 
 === BIOMECHANICAL METRICS (Robot vs Human) ===
 Delta SPARC: 0.0029
