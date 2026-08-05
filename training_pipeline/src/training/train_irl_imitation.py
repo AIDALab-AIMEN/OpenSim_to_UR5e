@@ -246,7 +246,7 @@ def main():
         print(f"Error running analysis plots: {e}")
 
     print("\nGenerating training GIF...")
-    gif_script = os.path.join(REPO_ROOT, "visualization_scripts", "policy_evaluation", "convert_policy_gifs_to_stroboscopic.py")
+    gif_script = os.path.join(REPO_ROOT, "visualization_scripts", "policy_evaluation", "core", "convert_policy_gifs_to_stroboscopic.py")
     try:
         subprocess.run([sys.executable, gif_script, "--results_dir", RESULTS_DIR, "--phase", phase], check=True)
     except Exception as e:

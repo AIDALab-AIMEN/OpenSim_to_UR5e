@@ -86,7 +86,7 @@ def process_gif(gif_path, out_path=None, num_ghosts=12, min_alpha=0.45, max_alph
     ymax = min(h, cy + crop_h // 2)
 
     cropped_scene = final_img_uint8[ymin:ymax, xmin:xmax]
-    final_pil = Image.fromarray(cropped_scene, 'RGB')
+    final_pil = Image.fromarray(cropped_scene)
 
     if not out_path:
         gif_dir = os.path.dirname(gif_path)
@@ -140,11 +140,16 @@ def main():
     if args.gifs:
         gifs_to_process = args.gifs
     else:
-        folders = get_results_folders(args.results_dir)
-        if not folders:
-            print(f"No results folders found in: {args.results_dir}")
-            return
-        selected_folders = folders if args.all else [folders[0]]
+        # If args.results_dir is directly a run folder containing GIFs or standard subfolders
+        if len(find_gifs_in_folder(args.results_dir, phase=args.phase)) > 0 or \
+           any(os.path.exists(os.path.join(args.results_dir, sub)) for sub in ["simulation_animations", "trained_models"]):
+            selected_folders = [args.results_dir]
+        else:
+            folders = get_results_folders(args.results_dir)
+            if not folders:
+                print(f"No results folders found in: {args.results_dir}")
+                return
+            selected_folders = folders if args.all else [folders[0]]
 
         for fdir in selected_folders:
             gifs_in_folder = find_gifs_in_folder(fdir, phase=args.phase)
