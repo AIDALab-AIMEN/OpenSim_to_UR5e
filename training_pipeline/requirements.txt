@@ -1,0 +1,33 @@
+# =====================================================================
+# requirements.txt — UR_RL_Training
+# Pipeline of Imitation + Reinforcement Learning for UR5e (State-Only, AIRL+PPO/SAC)
+# =====================================================================
+
+# ── Scientific Core ─────────────────────────────────────────────────
+# numpy <2 required: stable-baselines3 and imitation require it
+numpy>=1.24,<2
+scipy>=1.8
+matplotlib
+
+# ── Simulation ────────────────────────────────────────────────────────
+mujoco>=3.0
+
+# ── Deep Learning ─────────────────────────────────────────────────────
+# Install PyTorch with CUDA support from https://pytorch.org/get-started/locally/
+# CPU-only example:  pip install torch torchvision torchaudio
+# CUDA 12.x example: pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu121
+torch>=2.0
+torchvision
+torchaudio
+
+# ── Gymnasium Environment ─────────────────────────────────────────────
+gymnasium>=0.29
+
+# ── Stable-Baselines3 (PPO, SAC, vectorization) ───────────────────────
+stable-baselines3>=2.0
+
+# ── Imitation Learning (AIRL, Trajectory, BasicRewardNet) ────────────
+imitation>=1.0
+
+# ── Tensorboard (Training logs) ──────────────────────────────
+tensorboard>=2.14

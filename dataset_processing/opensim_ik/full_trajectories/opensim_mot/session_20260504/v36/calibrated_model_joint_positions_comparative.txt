@@ -1,0 +1,88 @@
+================================================================================
+JOINT AND TCP POSITION EXTRACTION SUMMARY
+Model File: calibrated_model.osim
+================================================================================
+
+COORDINATE FRAME CONVENTIONS:
+----------------------------------------
+OPENSIM (Original):
+  • X: Forward
+  • Y: Up
+  • Z: Right
+
+ROBOT (Transformed):
+  • X: Left
+  • Y: Backward
+  • Z: Up
+  • Transform: (X, Y, Z)_robot = (-Z_osim, -X_osim, Y_osim)
+
+================================================================================
+POSITIONS PER JOINT
+================================================================================
+
+Pelvis:
+  OPENSIM:
+    X: 0.000000 m
+    Y: 0.930000 m
+    Z: 0.000000 m
+
+  ROBOT:
+    X: -0.000000 m
+    Y: -0.000000 m
+    Z: 0.930000 m
+
+Torso:
+  OPENSIM:
+    X: -0.114852 m
+    Y: 1.013295 m
+    Z: 0.000000 m
+
+  ROBOT:
+    X: -0.000000 m
+    Y: 0.114852 m
+    Z: 1.013295 m
+
+Shoulder_R:
+  OPENSIM:
+    X: -0.111697 m
+    Y: 1.403795 m
+    Z: 0.214548 m
+
+  ROBOT:
+    X: -0.214548 m
+    Y: 0.111697 m
+    Z: 1.403795 m
+
+Elbow_R:
+  OPENSIM:
+    X: -0.098553 m
+    Y: 1.117522 m
+    Z: 0.204953 m
+
+  ROBOT:
+    X: -0.204953 m
+    Y: 0.098553 m
+    Z: 1.117522 m
+
+Wrist_R:
+  OPENSIM:
+    X: -0.114077 m
+    Y: 0.868674 m
+    Z: 0.244646 m
+
+  ROBOT:
+    X: -0.244646 m
+    Y: 0.114077 m
+    Z: 0.868674 m
+
+TCP_R:
+  OPENSIM:
+    X: -0.059077 m
+    Y: 0.778674 m
+    Z: 0.244646 m
+
+  ROBOT:
+    X: -0.244646 m
+    Y: 0.059077 m
+    Z: 0.778674 m
+

@@ -1,0 +1,2062 @@
+{
+    "files": [
+        {
+            "path": "full_trajectories/joint_csv/session_20260408/v01/ik_kinematics_v3.mot",
+            "name": "full_trajectories/joint_csv/session_20260408/v01/ik_kinematics_v3.mot",
+            "segments": [
+                {
+                    "start": 6.99,
+                    "end": 7.99,
+                    "name": "picking"
+                },
+                {
+                    "start": 7.99,
+                    "end": 8.87,
+                    "name": "displacing"
+                },
+                {
+                    "start": 8.87,
+                    "end": 10.12,
+                    "name": "placing"
+                }
+            ]
+        },
+        {
+            "path": "full_trajectories/joint_csv/session_20260408/v02/ik_kinematics_v3.mot",
+            "name": "full_trajectories/joint_csv/session_20260408/v02/ik_kinematics_v3.mot",
+            "segments": [
+                {
+                    "start": 8.27,
+                    "end": 9.64,
+                    "name": "picking"
+                },
+                {
+                    "start": 9.64,
+                    "end": 10.48,
+                    "name": "displacing"
+                },
+                {
+                    "start": 10.48,
+                    "end": 11.18,
+                    "name": "placing"
+                }
+            ]
+        },
+        {
+            "path": "full_trajectories/joint_csv/session_20260408/v03/ik_kinematics_v3.mot",
+            "name": "full_trajectories/joint_csv/session_20260408/v03/ik_kinematics_v3.mot",
+            "segments": [
+                {
+                    "start": 8.21,
+                    "end": 9.33,
+                    "name": "picking"
+                },
+                {
+                    "start": 9.33,
+                    "end": 10.07,
+                    "name": "displacing"
+                },
+                {
+                    "start": 10.07,
+                    "end": 10.81,
+                    "name": "placing"
+                }
+            ]
+        },
+        {
+            "path": "full_trajectories/joint_csv/session_20260408/v04/ik_kinematics_v3.mot",
+            "name": "full_trajectories/joint_csv/session_20260408/v04/ik_kinematics_v3.mot",
+            "segments": [
+                {
+                    "start": 7.18,
+                    "end": 8.59,
+                    "name": "picking"
+                },
+                {
+                    "start": 8.59,
+                    "end": 9.27,
+                    "name": "displacing"
+                },
+                {
+                    "start": 9.27,
+                    "end": 10.25,
+                    "name": "placing"
+                }
+            ]
+        },
+        {
+            "path": "full_trajectories/joint_csv/session_20260408/v05/ik_kinematics_v3.mot",
+            "name": "full_trajectories/joint_csv/session_20260408/v05/ik_kinematics_v3.mot",
+            "segments": [
+                {
+                    "start": 7.98,
+                    "end": 9.22,
+                    "name": "picking"
+                },
+                {
+                    "start": 9.22,
+                    "end": 10.09,
+                    "name": "displacing"
+                },
+                {
+                    "start": 10.09,
+                    "end": 11.36,
+                    "name": "placing"
+                }
+            ]
+        },
+        {
+            "path": "full_trajectories/joint_csv/session_20260408/v06/ik_kinematics_v3.mot",
+            "name": "full_trajectories/joint_csv/session_20260408/v06/ik_kinematics_v3.mot",
+            "segments": [
+                {
+                    "start": 7.56,
+                    "end": 8.63,
+                    "name": "picking"
+                },
+                {
+                    "start": 8.63,
+                    "end": 9.32,
+                    "name": "displacing"
+                },
+                {
+                    "start": 9.32,
+                    "end": 10.48,
+                    "name": "placing"
+                }
+            ]
+        },
+        {
+            "path": "full_trajectories/joint_csv/session_20260408/v07/ik_kinematics_v3.mot",
+            "name": "full_trajectories/joint_csv/session_20260408/v07/ik_kinematics_v3.mot",
+            "segments": [
+                {
+                    "start": 6.19,
+                    "end": 7.4,
+                    "name": "picking"
+                },
+                {
+                    "start": 7.4,
+                    "end": 8.05,
+                    "name": "displacing"
+                },
+                {
+                    "start": 8.05,
+                    "end": 9.07,
+                    "name": "placing"
+                }
+            ]
+        },
+        {
+            "path": "full_trajectories/joint_csv/session_20260408/v08/ik_kinematics_v3.mot",
+            "name": "full_trajectories/joint_csv/session_20260408/v08/ik_kinematics_v3.mot",
+            "segments": [
+                {
+                    "start": 6.63,
+                    "end": 7.66,
+                    "name": "picking"
+                },
+                {
+                    "start": 7.66,
+                    "end": 8.41,
+                    "name": "displacing"
+                },
+                {
+                    "start": 8.41,
+                    "end": 9.53,
+                    "name": "placing"
+                }
+            ]
+        },
+        {
+            "path": "full_trajectories/joint_csv/session_20260408/v09/ik_kinematics_v3.mot",
+            "name": "full_trajectories/joint_csv/session_20260408/v09/ik_kinematics_v3.mot",
+            "segments": [
+                {
+                    "start": 7.26,
+                    "end": 8.54,
+                    "name": "picking"
+                },
+                {
+                    "start": 8.54,
+                    "end": 9.37,
+                    "name": "displacing"
+                },
+                {
+                    "start": 9.37,
+                    "end": 10.11,
+                    "name": "placing"
+                }
+            ]
+        },
+        {
+            "path": "full_trajectories/joint_csv/session_20260408/v10/ik_kinematics_v3.mot",
+            "name": "full_trajectories/joint_csv/session_20260408/v10/ik_kinematics_v3.mot",
+            "segments": [
+                {
+                    "start": 6.23,
+                    "end": 7.25,
+                    "name": "picking"
+                },
+                {
+                    "start": 7.25,
+                    "end": 8.04,
+                    "name": "displacing"
+                },
+                {
+                    "start": 8.04,
+                    "end": 8.88,
+                    "name": "placing"
+                }
+            ]
+        },
+        {
+            "path": "full_trajectories/joint_csv/session_20260408/v11/ik_kinematics_v3.mot",
+            "name": "full_trajectories/joint_csv/session_20260408/v11/ik_kinematics_v3.mot",
+            "segments": [
+                {
+                    "start": 6.56,
+                    "end": 7.72,
+                    "name": "picking"
+                },
+                {
+                    "start": 7.72,
+                    "end": 8.38,
+                    "name": "displacing"
+                },
+                {
+                    "start": 8.38,
+                    "end": 9.45,
+                    "name": "placing"
+                }
+            ]
+        },
+        {
+            "path": "full_trajectories/joint_csv/session_20260408/v12/ik_kinematics_v3.mot",
+            "name": "full_trajectories/joint_csv/session_20260408/v12/ik_kinematics_v3.mot",
+            "segments": [
+                {
+                    "start": 8.22,
+                    "end": 9.31,
+                    "name": "picking"
+                },
+                {
+                    "start": 9.31,
+                    "end": 10.24,
+                    "name": "displacing"
+                },
+                {
+                    "start": 10.24,
+                    "end": 11.34,
+                    "name": "placing"
+                }
+            ]
+        },
+        {
+            "path": "full_trajectories/joint_csv/session_20260408/v13/ik_kinematics_v3.mot",
+            "name": "full_trajectories/joint_csv/session_20260408/v13/ik_kinematics_v3.mot",
+            "segments": [
+                {
+                    "start": 8.64,
+                    "end": 9.89,
+                    "name": "picking"
+                },
+                {
+                    "start": 9.89,
+                    "end": 10.52,
+                    "name": "displacing"
+                },
+                {
+                    "start": 10.52,
+                    "end": 11.53,
+                    "name": "placing"
+                }
+            ]
+        },
+        {
+            "path": "full_trajectories/joint_csv/session_20260408/v14/ik_kinematics_v3.mot",
+            "name": "full_trajectories/joint_csv/session_20260408/v14/ik_kinematics_v3.mot",
+            "segments": [
+                {
+                    "start": 7.35,
+                    "end": 8.43,
+                    "name": "picking"
+                },
+                {
+                    "start": 8.43,
+                    "end": 9.22,
+                    "name": "displacing"
+                },
+                {
+                    "start": 9.22,
+                    "end": 10.3,
+                    "name": "placing"
+                }
+            ]
+        },
+        {
+            "path": "full_trajectories/joint_csv/session_20260408/v15/ik_kinematics_v3.mot",
+            "name": "full_trajectories/joint_csv/session_20260408/v15/ik_kinematics_v3.mot",
+            "segments": [
+                {
+                    "start": 7.59,
+                    "end": 8.9,
+                    "name": "picking"
+                },
+                {
+                    "start": 8.9,
+                    "end": 9.62,
+                    "name": "displacing"
+                },
+                {
+                    "start": 9.62,
+                    "end": 10.9,
+                    "name": "placing"
+                }
+            ]
+        },
+        {
+            "path": "full_trajectories/joint_csv/session_20260504/v01/ik_kinematics_v3.mot",
+            "name": "full_trajectories/joint_csv/session_20260504/v01/ik_kinematics_v3.mot",
+            "segments": [
+                {
+                    "start": 7.81,
+                    "end": 9.11,
+                    "name": "picking"
+                },
+                {
+                    "start": 9.11,
+                    "end": 10.39,
+                    "name": "displacing"
+                },
+                {
+                    "start": 10.39,
+                    "end": 11.68,
+                    "name": "placing"
+                }
+            ]
+        },
+        {
+            "path": "full_trajectories/joint_csv/session_20260504/v02/ik_kinematics_v3.mot",
+            "name": "full_trajectories/joint_csv/session_20260504/v02/ik_kinematics_v3.mot",
+            "segments": [
+                {
+                    "start": 5.69,
+                    "end": 6.94,
+                    "name": "picking"
+                },
+                {
+                    "start": 6.94,
+                    "end": 7.92,
+                    "name": "displacing"
+                },
+                {
+                    "start": 7.92,
+                    "end": 9.24,
+                    "name": "placing"
+                }
+            ]
+        },
+        {
+            "path": "full_trajectories/joint_csv/session_20260504/v03/ik_kinematics_v3.mot",
+            "name": "full_trajectories/joint_csv/session_20260504/v03/ik_kinematics_v3.mot",
+            "segments": [
+                {
+                    "start": 7.99,
+                    "end": 9.33,
+                    "name": "picking"
+                },
+                {
+                    "start": 9.33,
+                    "end": 10.09,
+                    "name": "displacing"
+                },
+                {
+                    "start": 10.09,
+                    "end": 11.29,
+                    "name": "placing"
+                }
+            ]
+        },
+        {
+            "path": "full_trajectories/joint_csv/session_20260504/v04/ik_kinematics_v3.mot",
+            "name": "full_trajectories/joint_csv/session_20260504/v04/ik_kinematics_v3.mot",
+            "segments": [
+                {
+                    "start": 8.34,
+                    "end": 9.38,
+                    "name": "picking"
+                },
+                {
+                    "start": 9.38,
+                    "end": 10.19,
+                    "name": "displacing"
+                },
+                {
+                    "start": 10.19,
+                    "end": 11.93,
+                    "name": "placing"
+                }
+            ]
+        },
+        {
+            "path": "full_trajectories/joint_csv/session_20260504/v05/ik_kinematics_v3.mot",
+            "name": "full_trajectories/joint_csv/session_20260504/v05/ik_kinematics_v3.mot",
+            "segments": [
+                {
+                    "start": 8.43,
+                    "end": 9.77,
+                    "name": "picking"
+                },
+                {
+                    "start": 9.77,
+                    "end": 10.47,
+                    "name": "displacing"
+                },
+                {
+                    "start": 10.47,
+                    "end": 11.49,
+                    "name": "placing"
+                }
+            ]
+        },
+        {
+            "path": "full_trajectories/joint_csv/session_20260504/v06/ik_kinematics_v3.mot",
+            "name": "full_trajectories/joint_csv/session_20260504/v06/ik_kinematics_v3.mot",
+            "segments": [
+                {
+                    "start": 7.7,
+                    "end": 8.8,
+                    "name": "picking"
+                },
+                {
+                    "start": 8.8,
+                    "end": 9.64,
+                    "name": "displacing"
+                },
+                {
+                    "start": 9.64,
+                    "end": 11.44,
+                    "name": "placing"
+                }
+            ]
+        },
+        {
+            "path": "full_trajectories/joint_csv/session_20260504/v07/ik_kinematics_v3.mot",
+            "name": "full_trajectories/joint_csv/session_20260504/v07/ik_kinematics_v3.mot",
+            "segments": [
+                {
+                    "start": 7.87,
+                    "end": 9.24,
+                    "name": "picking"
+                },
+                {
+                    "start": 9.24,
+                    "end": 10.01,
+                    "name": "displacing"
+                },
+                {
+                    "start": 10.01,
+                    "end": 11.03,
+                    "name": "placing"
+                }
+            ]
+        },
+        {
+            "path": "full_trajectories/joint_csv/session_20260504/v08/ik_kinematics_v3.mot",
+            "name": "full_trajectories/joint_csv/session_20260504/v08/ik_kinematics_v3.mot",
+            "segments": [
+                {
+                    "start": 7.42,
+                    "end": 8.55,
+                    "name": "picking"
+                },
+                {
+                    "start": 8.55,
+                    "end": 9.44,
+                    "name": "displacing"
+                },
+                {
+                    "start": 9.44,
+                    "end": 10.26,
+                    "name": "placing"
+                }
+            ]
+        },
+        {
+            "path": "full_trajectories/joint_csv/session_20260504/v09/ik_kinematics_v3.mot",
+            "name": "full_trajectories/joint_csv/session_20260504/v09/ik_kinematics_v3.mot",
+            "segments": [
+                {
+                    "start": 8.19,
+                    "end": 9.4,
+                    "name": "picking"
+                },
+                {
+                    "start": 9.4,
+                    "end": 10.08,
+                    "name": "displacing"
+                },
+                {
+                    "start": 10.08,
+                    "end": 11.01,
+                    "name": "placing"
+                }
+            ]
+        },
+        {
+            "path": "full_trajectories/joint_csv/session_20260504/v10/ik_kinematics_v3.mot",
+            "name": "full_trajectories/joint_csv/session_20260504/v10/ik_kinematics_v3.mot",
+            "segments": [
+                {
+                    "start": 8.69,
+                    "end": 9.8,
+                    "name": "picking"
+                },
+                {
+                    "start": 9.8,
+                    "end": 10.86,
+                    "name": "displacing"
+                },
+                {
+                    "start": 10.86,
+                    "end": 11.84,
+                    "name": "placing"
+                }
+            ]
+        },
+        {
+            "path": "full_trajectories/joint_csv/session_20260504/v11/ik_kinematics_v3.mot",
+            "name": "full_trajectories/joint_csv/session_20260504/v11/ik_kinematics_v3.mot",
+            "segments": [
+                {
+                    "start": 7.8,
+                    "end": 9.09,
+                    "name": "picking"
+                },
+                {
+                    "start": 9.09,
+                    "end": 9.88,
+                    "name": "displacing"
+                },
+                {
+                    "start": 9.88,
+                    "end": 11.22,
+                    "name": "placing"
+                }
+            ]
+        },
+        {
+            "path": "full_trajectories/joint_csv/session_20260504/v12/ik_kinematics_v3.mot",
+            "name": "full_trajectories/joint_csv/session_20260504/v12/ik_kinematics_v3.mot",
+            "segments": [
+                {
+                    "start": 7.07,
+                    "end": 8.14,
+                    "name": "picking"
+                },
+                {
+                    "start": 8.14,
+                    "end": 8.98,
+                    "name": "displacing"
+                },
+                {
+                    "start": 8.98,
+                    "end": 10.1,
+                    "name": "placing"
+                }
+            ]
+        },
+        {
+            "path": "full_trajectories/joint_csv/session_20260504/v13/ik_kinematics_v3.mot",
+            "name": "full_trajectories/joint_csv/session_20260504/v13/ik_kinematics_v3.mot",
+            "segments": [
+                {
+                    "start": 10.04,
+                    "end": 11.29,
+                    "name": "picking"
+                },
+                {
+                    "start": 11.29,
+                    "end": 12.07,
+                    "name": "displacing"
+                },
+                {
+                    "start": 12.07,
+                    "end": 13.18,
+                    "name": "placing"
+                }
+            ]
+        },
+        {
+            "path": "full_trajectories/joint_csv/session_20260504/v14/ik_kinematics_v3.mot",
+            "name": "full_trajectories/joint_csv/session_20260504/v14/ik_kinematics_v3.mot",
+            "segments": [
+                {
+                    "start": 7.07,
+                    "end": 8.29,
+                    "name": "picking"
+                },
+                {
+                    "start": 8.29,
+                    "end": 9.2,
+                    "name": "displacing"
+                },
+                {
+                    "start": 9.2,
+                    "end": 10.72,
+                    "name": "placing"
+                }
+            ]
+        },
+        {
+            "path": "full_trajectories/joint_csv/session_20260504/v15/ik_kinematics_v3.mot",
+            "name": "full_trajectories/joint_csv/session_20260504/v15/ik_kinematics_v3.mot",
+            "segments": [
+                {
+                    "start": 7.13,
+                    "end": 8.48,
+                    "name": "picking"
+                },
+                {
+                    "start": 8.48,
+                    "end": 9.29,
+                    "name": "displacing"
+                },
+                {
+                    "start": 9.29,
+                    "end": 10.7,
+                    "name": "placing"
+                }
+            ]
+        },
+        {
+            "path": "full_trajectories/joint_csv/session_20260504/v16/ik_kinematics_v3.mot",
+            "name": "full_trajectories/joint_csv/session_20260504/v16/ik_kinematics_v3.mot",
+            "segments": [
+                {
+                    "start": 6.88,
+                    "end": 8.01,
+                    "name": "picking"
+                },
+                {
+                    "start": 8.01,
+                    "end": 8.93,
+                    "name": "displacing"
+                },
+                {
+                    "start": 8.93,
+                    "end": 9.84,
+                    "name": "placing"
+                }
+            ]
+        },
+        {
+            "path": "full_trajectories/joint_csv/session_20260504/v17/ik_kinematics_v3.mot",
+            "name": "full_trajectories/joint_csv/session_20260504/v17/ik_kinematics_v3.mot",
+            "segments": [
+                {
+                    "start": 6.48,
+                    "end": 7.85,
+                    "name": "picking"
+                },
+                {
+                    "start": 7.85,
+                    "end": 8.77,
+                    "name": "displacing"
+                },
+                {
+                    "start": 8.77,
+                    "end": 10.05,
+                    "name": "placing"
+                }
+            ]
+        },
+        {
+            "path": "full_trajectories/joint_csv/session_20260504/v18/ik_kinematics_v3.mot",
+            "name": "full_trajectories/joint_csv/session_20260504/v18/ik_kinematics_v3.mot",
+            "segments": [
+                {
+                    "start": 6.06,
+                    "end": 7.25,
+                    "name": "picking"
+                },
+                {
+                    "start": 7.25,
+                    "end": 8.05,
+                    "name": "displacing"
+                },
+                {
+                    "start": 8.05,
+                    "end": 9.47,
+                    "name": "placing"
+                }
+            ]
+        },
+        {
+            "path": "full_trajectories/joint_csv/session_20260504/v19/ik_kinematics_v3.mot",
+            "name": "full_trajectories/joint_csv/session_20260504/v19/ik_kinematics_v3.mot",
+            "segments": [
+                {
+                    "start": 8.31,
+                    "end": 9.66,
+                    "name": "picking"
+                },
+                {
+                    "start": 9.66,
+                    "end": 10.81,
+                    "name": "displacing"
+                },
+                {
+                    "start": 10.81,
+                    "end": 11.88,
+                    "name": "placing"
+                }
+            ]
+        },
+        {
+            "path": "full_trajectories/joint_csv/session_20260504/v20/ik_kinematics_v3.mot",
+            "name": "full_trajectories/joint_csv/session_20260504/v20/ik_kinematics_v3.mot",
+            "segments": [
+                {
+                    "start": 8.49,
+                    "end": 9.71,
+                    "name": "picking"
+                },
+                {
+                    "start": 9.71,
+                    "end": 10.63,
+                    "name": "displacing"
+                },
+                {
+                    "start": 10.63,
+                    "end": 12.12,
+                    "name": "placing"
+                }
+            ]
+        },
+        {
+            "path": "full_trajectories/joint_csv/session_20260504/v21/ik_kinematics_v3.mot",
+            "name": "full_trajectories/joint_csv/session_20260504/v21/ik_kinematics_v3.mot",
+            "segments": [
+                {
+                    "start": 8.97,
+                    "end": 10.18,
+                    "name": "picking"
+                },
+                {
+                    "start": 10.18,
+                    "end": 10.95,
+                    "name": "displacing"
+                },
+                {
+                    "start": 10.95,
+                    "end": 12.35,
+                    "name": "placing"
+                }
+            ]
+        },
+        {
+            "path": "full_trajectories/joint_csv/session_20260504/v22/ik_kinematics_v3.mot",
+            "name": "full_trajectories/joint_csv/session_20260504/v22/ik_kinematics_v3.mot",
+            "segments": [
+                {
+                    "start": 6.34,
+                    "end": 7.47,
+                    "name": "picking"
+                },
+                {
+                    "start": 7.47,
+                    "end": 8.31,
+                    "name": "displacing"
+                },
+                {
+                    "start": 8.31,
+                    "end": 9.74,
+                    "name": "placing"
+                }
+            ]
+        },
+        {
+            "path": "full_trajectories/joint_csv/session_20260504/v23/ik_kinematics_v3.mot",
+            "name": "full_trajectories/joint_csv/session_20260504/v23/ik_kinematics_v3.mot",
+            "segments": [
+                {
+                    "start": 7.96,
+                    "end": 9.24,
+                    "name": "picking"
+                },
+                {
+                    "start": 9.24,
+                    "end": 10.08,
+                    "name": "displacing"
+                },
+                {
+                    "start": 10.08,
+                    "end": 11.44,
+                    "name": "placing"
+                }
+            ]
+        },
+        {
+            "path": "full_trajectories/joint_csv/session_20260504/v24/ik_kinematics_v3.mot",
+            "name": "full_trajectories/joint_csv/session_20260504/v24/ik_kinematics_v3.mot",
+            "segments": [
+                {
+                    "start": 6.9,
+                    "end": 8.12,
+                    "name": "picking"
+                },
+                {
+                    "start": 8.12,
+                    "end": 9.78,
+                    "name": "displacing"
+                },
+                {
+                    "start": 9.78,
+                    "end": 10.06,
+                    "name": "placing"
+                }
+            ]
+        },
+        {
+            "path": "full_trajectories/joint_csv/session_20260504/v25/ik_kinematics_v3.mot",
+            "name": "full_trajectories/joint_csv/session_20260504/v25/ik_kinematics_v3.mot",
+            "segments": [
+                {
+                    "start": 7.18,
+                    "end": 8.42,
+                    "name": "picking"
+                },
+                {
+                    "start": 8.42,
+                    "end": 9.26,
+                    "name": "displacing"
+                },
+                {
+                    "start": 9.26,
+                    "end": 10.24,
+                    "name": "placing"
+                }
+            ]
+        },
+        {
+            "path": "full_trajectories/joint_csv/session_20260504/v26/ik_kinematics_v3.mot",
+            "name": "full_trajectories/joint_csv/session_20260504/v26/ik_kinematics_v3.mot",
+            "segments": [
+                {
+                    "start": 7.8,
+                    "end": 9.06,
+                    "name": "picking"
+                },
+                {
+                    "start": 9.06,
+                    "end": 9.74,
+                    "name": "displacing"
+                },
+                {
+                    "start": 9.74,
+                    "end": 11.16,
+                    "name": "placing"
+                }
+            ]
+        },
+        {
+            "path": "full_trajectories/joint_csv/session_20260504/v27/ik_kinematics_v3.mot",
+            "name": "full_trajectories/joint_csv/session_20260504/v27/ik_kinematics_v3.mot",
+            "segments": [
+                {
+                    "start": 6.88,
+                    "end": 8.09,
+                    "name": "picking"
+                },
+                {
+                    "start": 8.09,
+                    "end": 8.84,
+                    "name": "displacing"
+                },
+                {
+                    "start": 8.84,
+                    "end": 10.65,
+                    "name": "placing"
+                }
+            ]
+        },
+        {
+            "path": "full_trajectories/joint_csv/session_20260504/v28/ik_kinematics_v3.mot",
+            "name": "full_trajectories/joint_csv/session_20260504/v28/ik_kinematics_v3.mot",
+            "segments": [
+                {
+                    "start": 8.92,
+                    "end": 10.15,
+                    "name": "picking"
+                },
+                {
+                    "start": 10.15,
+                    "end": 10.97,
+                    "name": "displacing"
+                },
+                {
+                    "start": 10.97,
+                    "end": 12.68,
+                    "name": "placing"
+                }
+            ]
+        },
+        {
+            "path": "full_trajectories/joint_csv/session_20260504/v29/ik_kinematics_v3.mot",
+            "name": "full_trajectories/joint_csv/session_20260504/v29/ik_kinematics_v3.mot",
+            "segments": [
+                {
+                    "start": 8.97,
+                    "end": 10.29,
+                    "name": "picking"
+                },
+                {
+                    "start": 10.29,
+                    "end": 10.97,
+                    "name": "displacing"
+                },
+                {
+                    "start": 10.97,
+                    "end": 12.23,
+                    "name": "placing"
+                }
+            ]
+        },
+        {
+            "path": "full_trajectories/joint_csv/session_20260504/v31/ik_kinematics_v3.mot",
+            "name": "full_trajectories/joint_csv/session_20260504/v31/ik_kinematics_v3.mot",
+            "segments": [
+                {
+                    "start": 7.45,
+                    "end": 8.49,
+                    "name": "picking"
+                },
+                {
+                    "start": 8.49,
+                    "end": 9.18,
+                    "name": "displacing"
+                },
+                {
+                    "start": 9.18,
+                    "end": 10.51,
+                    "name": "placing"
+                }
+            ]
+        },
+        {
+            "path": "full_trajectories/joint_csv/session_20260504/v32/ik_kinematics_v3.mot",
+            "name": "full_trajectories/joint_csv/session_20260504/v32/ik_kinematics_v3.mot",
+            "segments": [
+                {
+                    "start": 10.75,
+                    "end": 12.06,
+                    "name": "picking"
+                },
+                {
+                    "start": 12.06,
+                    "end": 12.76,
+                    "name": "displacing"
+                },
+                {
+                    "start": 12.76,
+                    "end": 13.98,
+                    "name": "placing"
+                }
+            ]
+        },
+        {
+            "path": "full_trajectories/joint_csv/session_20260504/v33/ik_kinematics_v3.mot",
+            "name": "full_trajectories/joint_csv/session_20260504/v33/ik_kinematics_v3.mot",
+            "segments": [
+                {
+                    "start": 9.17,
+                    "end": 10.47,
+                    "name": "picking"
+                },
+                {
+                    "start": 10.47,
+                    "end": 11.23,
+                    "name": "displacing"
+                },
+                {
+                    "start": 11.23,
+                    "end": 12.38,
+                    "name": "placing"
+                }
+            ]
+        },
+        {
+            "path": "full_trajectories/joint_csv/session_20260504/v34/ik_kinematics_v3.mot",
+            "name": "full_trajectories/joint_csv/session_20260504/v34/ik_kinematics_v3.mot",
+            "segments": [
+                {
+                    "start": 8.17,
+                    "end": 9.37,
+                    "name": "picking"
+                },
+                {
+                    "start": 9.37,
+                    "end": 10.05,
+                    "name": "displacing"
+                },
+                {
+                    "start": 10.05,
+                    "end": 11.47,
+                    "name": "placing"
+                }
+            ]
+        },
+        {
+            "path": "full_trajectories/joint_csv/session_20260504/v35/ik_kinematics_v3.mot",
+            "name": "full_trajectories/joint_csv/session_20260504/v35/ik_kinematics_v3.mot",
+            "segments": [
+                {
+                    "start": 8.34,
+                    "end": 9.59,
+                    "name": "picking"
+                },
+                {
+                    "start": 9.59,
+                    "end": 10.38,
+                    "name": "displacing"
+                },
+                {
+                    "start": 10.38,
+                    "end": 11.89,
+                    "name": "placing"
+                }
+            ]
+        },
+        {
+            "path": "full_trajectories/joint_csv/session_20260504/v36/ik_kinematics_v3.mot",
+            "name": "full_trajectories/joint_csv/session_20260504/v36/ik_kinematics_v3.mot",
+            "segments": [
+                {
+                    "start": 7.38,
+                    "end": 8.67,
+                    "name": "picking"
+                },
+                {
+                    "start": 8.67,
+                    "end": 9.51,
+                    "name": "displacing"
+                },
+                {
+                    "start": 9.51,
+                    "end": 10.94,
+                    "name": "placing"
+                }
+            ]
+        },
+        {
+            "path": "full_trajectories/joint_csv/session_20260504/v37/ik_kinematics_v3.mot",
+            "name": "full_trajectories/joint_csv/session_20260504/v37/ik_kinematics_v3.mot",
+            "segments": [
+                {
+                    "start": 8.24,
+                    "end": 9.52,
+                    "name": "picking"
+                },
+                {
+                    "start": 9.52,
+                    "end": 10.35,
+                    "name": "displacing"
+                },
+                {
+                    "start": 10.35,
+                    "end": 11.47,
+                    "name": "placing"
+                }
+            ]
+        },
+        {
+            "path": "full_trajectories/joint_csv/session_20260504/v38/ik_kinematics_v3.mot",
+            "name": "full_trajectories/joint_csv/session_20260504/v38/ik_kinematics_v3.mot",
+            "segments": [
+                {
+                    "start": 8.33,
+                    "end": 9.79,
+                    "name": "picking"
+                },
+                {
+                    "start": 9.79,
+                    "end": 10.56,
+                    "name": "displacing"
+                },
+                {
+                    "start": 10.56,
+                    "end": 11.45,
+                    "name": "placing"
+                }
+            ]
+        },
+        {
+            "path": "full_trajectories/joint_csv/session_20260504/v40/ik_kinematics_v3.mot",
+            "name": "full_trajectories/joint_csv/session_20260504/v40/ik_kinematics_v3.mot",
+            "segments": [
+                {
+                    "start": 9.47,
+                    "end": 10.92,
+                    "name": "picking"
+                },
+                {
+                    "start": 10.92,
+                    "end": 11.77,
+                    "name": "displacing"
+                },
+                {
+                    "start": 11.77,
+                    "end": 12.84,
+                    "name": "placing"
+                }
+            ]
+        },
+        {
+            "path": "full_trajectories/joint_csv/session_20260504/v41/ik_kinematics_v3.mot",
+            "name": "full_trajectories/joint_csv/session_20260504/v41/ik_kinematics_v3.mot",
+            "segments": [
+                {
+                    "start": 9.98,
+                    "end": 11.35,
+                    "name": "picking"
+                },
+                {
+                    "start": 11.35,
+                    "end": 12.13,
+                    "name": "displacing"
+                },
+                {
+                    "start": 12.13,
+                    "end": 12.79,
+                    "name": "placing"
+                }
+            ]
+        },
+        {
+            "path": "full_trajectories/joint_csv/session_20260504/v42/ik_kinematics_v3.mot",
+            "name": "full_trajectories/joint_csv/session_20260504/v42/ik_kinematics_v3.mot",
+            "segments": [
+                {
+                    "start": 6.88,
+                    "end": 7.98,
+                    "name": "picking"
+                },
+                {
+                    "start": 7.98,
+                    "end": 8.61,
+                    "name": "displacing"
+                },
+                {
+                    "start": 8.61,
+                    "end": 9.84,
+                    "name": "placing"
+                }
+            ]
+        },
+        {
+            "path": "full_trajectories/joint_csv/session_20260504/v43/ik_kinematics_v3.mot",
+            "name": "full_trajectories/joint_csv/session_20260504/v43/ik_kinematics_v3.mot",
+            "segments": [
+                {
+                    "start": 7.59,
+                    "end": 8.87,
+                    "name": "picking"
+                },
+                {
+                    "start": 8.87,
+                    "end": 9.64,
+                    "name": "displacing"
+                },
+                {
+                    "start": 9.64,
+                    "end": 11.28,
+                    "name": "placing"
+                }
+            ]
+        },
+        {
+            "path": "full_trajectories/joint_csv/session_20260504/v44/ik_kinematics_v3.mot",
+            "name": "full_trajectories/joint_csv/session_20260504/v44/ik_kinematics_v3.mot",
+            "segments": [
+                {
+                    "start": 8.22,
+                    "end": 9.39,
+                    "name": "picking"
+                },
+                {
+                    "start": 9.39,
+                    "end": 10.12,
+                    "name": "displacing"
+                },
+                {
+                    "start": 10.12,
+                    "end": 11.27,
+                    "name": "placing"
+                }
+            ]
+        },
+        {
+            "path": "full_trajectories/joint_csv/session_20260504/v45/ik_kinematics_v3.mot",
+            "name": "full_trajectories/joint_csv/session_20260504/v45/ik_kinematics_v3.mot",
+            "segments": [
+                {
+                    "start": 7.77,
+                    "end": 9.08,
+                    "name": "picking"
+                },
+                {
+                    "start": 9.08,
+                    "end": 9.88,
+                    "name": "displacing"
+                },
+                {
+                    "start": 9.88,
+                    "end": 11.2,
+                    "name": "placing"
+                }
+            ]
+        },
+        {
+            "path": "full_trajectories/joint_csv/session_20260504/v46/ik_kinematics_v3.mot",
+            "name": "full_trajectories/joint_csv/session_20260504/v46/ik_kinematics_v3.mot",
+            "segments": [
+                {
+                    "start": 9.54,
+                    "end": 10.65,
+                    "name": "picking"
+                },
+                {
+                    "start": 10.65,
+                    "end": 11.47,
+                    "name": "displacing"
+                },
+                {
+                    "start": 11.47,
+                    "end": 12.34,
+                    "name": "placing"
+                }
+            ]
+        },
+        {
+            "path": "full_trajectories/joint_csv/session_20260504/v47/ik_kinematics_v3.mot",
+            "name": "full_trajectories/joint_csv/session_20260504/v47/ik_kinematics_v3.mot",
+            "segments": [
+                {
+                    "start": 7.83,
+                    "end": 9.13,
+                    "name": "picking"
+                },
+                {
+                    "start": 9.13,
+                    "end": 9.85,
+                    "name": "displacing"
+                },
+                {
+                    "start": 9.85,
+                    "end": 10.61,
+                    "name": "placing"
+                }
+            ]
+        },
+        {
+            "path": "full_trajectories/joint_csv/session_20260504/v48/ik_kinematics_v3.mot",
+            "name": "full_trajectories/joint_csv/session_20260504/v48/ik_kinematics_v3.mot",
+            "segments": [
+                {
+                    "start": 6.96,
+                    "end": 7.95,
+                    "name": "picking"
+                },
+                {
+                    "start": 7.95,
+                    "end": 8.71,
+                    "name": "displacing"
+                },
+                {
+                    "start": 8.71,
+                    "end": 9.96,
+                    "name": "placing"
+                }
+            ]
+        },
+        {
+            "path": "full_trajectories/joint_csv/session_20260504/v49/ik_kinematics_v3.mot",
+            "name": "full_trajectories/joint_csv/session_20260504/v49/ik_kinematics_v3.mot",
+            "segments": [
+                {
+                    "start": 6.36,
+                    "end": 7.74,
+                    "name": "picking"
+                },
+                {
+                    "start": 7.74,
+                    "end": 8.39,
+                    "name": "displacing"
+                },
+                {
+                    "start": 8.39,
+                    "end": 9.74,
+                    "name": "placing"
+                }
+            ]
+        },
+        {
+            "path": "full_trajectories/joint_csv/session_20260504/v50/ik_kinematics_v3.mot",
+            "name": "full_trajectories/joint_csv/session_20260504/v50/ik_kinematics_v3.mot",
+            "segments": [
+                {
+                    "start": 6.97,
+                    "end": 8.72,
+                    "name": "picking"
+                },
+                {
+                    "start": 8.72,
+                    "end": 10.28,
+                    "name": "displacing"
+                },
+                {
+                    "start": 10.28,
+                    "end": 10.28,
+                    "name": "placing"
+                }
+            ]
+        },
+        {
+            "path": "full_trajectories/joint_csv/session_20260504/v51/ik_kinematics_v3.mot",
+            "name": "full_trajectories/joint_csv/session_20260504/v51/ik_kinematics_v3.mot",
+            "segments": [
+                {
+                    "start": 10.1,
+                    "end": 11.32,
+                    "name": "picking"
+                },
+                {
+                    "start": 11.32,
+                    "end": 12.1,
+                    "name": "displacing"
+                },
+                {
+                    "start": 12.1,
+                    "end": 12.79,
+                    "name": "placing"
+                }
+            ]
+        },
+        {
+            "path": "full_trajectories/joint_csv/session_20260504/v52/ik_kinematics_v3.mot",
+            "name": "full_trajectories/joint_csv/session_20260504/v52/ik_kinematics_v3.mot",
+            "segments": [
+                {
+                    "start": 8.2,
+                    "end": 9.34,
+                    "name": "picking"
+                },
+                {
+                    "start": 9.34,
+                    "end": 10.01,
+                    "name": "displacing"
+                },
+                {
+                    "start": 10.01,
+                    "end": 10.82,
+                    "name": "placing"
+                }
+            ]
+        },
+        {
+            "path": "full_trajectories/joint_csv/session_20260504/v53/ik_kinematics_v3.mot",
+            "name": "full_trajectories/joint_csv/session_20260504/v53/ik_kinematics_v3.mot",
+            "segments": [
+                {
+                    "start": 7.59,
+                    "end": 8.69,
+                    "name": "picking"
+                },
+                {
+                    "start": 8.69,
+                    "end": 9.49,
+                    "name": "displacing"
+                },
+                {
+                    "start": 9.49,
+                    "end": 10.68,
+                    "name": "placing"
+                }
+            ]
+        },
+        {
+            "path": "full_trajectories/joint_csv/session_20260504/v54/ik_kinematics_v3.mot",
+            "name": "full_trajectories/joint_csv/session_20260504/v54/ik_kinematics_v3.mot",
+            "segments": [
+                {
+                    "start": 8.23,
+                    "end": 9.27,
+                    "name": "picking"
+                },
+                {
+                    "start": 9.27,
+                    "end": 10.17,
+                    "name": "displacing"
+                },
+                {
+                    "start": 10.17,
+                    "end": 11.35,
+                    "name": "placing"
+                }
+            ]
+        },
+        {
+            "path": "full_trajectories/joint_csv/session_20260504/v55/ik_kinematics_v3.mot",
+            "name": "full_trajectories/joint_csv/session_20260504/v55/ik_kinematics_v3.mot",
+            "segments": [
+                {
+                    "start": 7.58,
+                    "end": 8.87,
+                    "name": "picking"
+                },
+                {
+                    "start": 8.87,
+                    "end": 9.64,
+                    "name": "displacing"
+                },
+                {
+                    "start": 9.64,
+                    "end": 10.63,
+                    "name": "placing"
+                }
+            ]
+        },
+        {
+            "path": "full_trajectories/joint_csv/session_20260504/v56/ik_kinematics_v3.mot",
+            "name": "full_trajectories/joint_csv/session_20260504/v56/ik_kinematics_v3.mot",
+            "segments": [
+                {
+                    "start": 9.0,
+                    "end": 10.15,
+                    "name": "picking"
+                },
+                {
+                    "start": 10.15,
+                    "end": 11.04,
+                    "name": "displacing"
+                },
+                {
+                    "start": 11.04,
+                    "end": 11.79,
+                    "name": "placing"
+                }
+            ]
+        },
+        {
+            "path": "full_trajectories/joint_csv/session_20260504/v57/ik_kinematics_v3.mot",
+            "name": "full_trajectories/joint_csv/session_20260504/v57/ik_kinematics_v3.mot",
+            "segments": [
+                {
+                    "start": 10.45,
+                    "end": 11.62,
+                    "name": "picking"
+                },
+                {
+                    "start": 11.62,
+                    "end": 12.52,
+                    "name": "displacing"
+                },
+                {
+                    "start": 12.52,
+                    "end": 13.2,
+                    "name": "placing"
+                }
+            ]
+        },
+        {
+            "path": "full_trajectories/joint_csv/session_20260504/v58/ik_kinematics_v3.mot",
+            "name": "full_trajectories/joint_csv/session_20260504/v58/ik_kinematics_v3.mot",
+            "segments": [
+                {
+                    "start": 6.76,
+                    "end": 7.82,
+                    "name": "picking"
+                },
+                {
+                    "start": 7.82,
+                    "end": 8.69,
+                    "name": "displacing"
+                },
+                {
+                    "start": 8.69,
+                    "end": 10.24,
+                    "name": "placing"
+                }
+            ]
+        },
+        {
+            "path": "full_trajectories/joint_csv/session_20260504/v59/ik_kinematics_v3.mot",
+            "name": "full_trajectories/joint_csv/session_20260504/v59/ik_kinematics_v3.mot",
+            "segments": [
+                {
+                    "start": 7.43,
+                    "end": 8.61,
+                    "name": "picking"
+                },
+                {
+                    "start": 8.61,
+                    "end": 9.47,
+                    "name": "displacing"
+                },
+                {
+                    "start": 9.47,
+                    "end": 10.41,
+                    "name": "placing"
+                }
+            ]
+        },
+        {
+            "path": "full_trajectories/joint_csv/session_20260504/v60/ik_kinematics_v3.mot",
+            "name": "full_trajectories/joint_csv/session_20260504/v60/ik_kinematics_v3.mot",
+            "segments": [
+                {
+                    "start": 8.22,
+                    "end": 9.22,
+                    "name": "picking"
+                },
+                {
+                    "start": 9.22,
+                    "end": 9.93,
+                    "name": "displacing"
+                },
+                {
+                    "start": 9.93,
+                    "end": 11.42,
+                    "name": "placing"
+                }
+            ]
+        },
+        {
+            "path": "full_trajectories/joint_csv/session_20260504/v61/ik_kinematics_v3.mot",
+            "name": "full_trajectories/joint_csv/session_20260504/v61/ik_kinematics_v3.mot",
+            "segments": [
+                {
+                    "start": 6.69,
+                    "end": 7.97,
+                    "name": "picking"
+                },
+                {
+                    "start": 7.97,
+                    "end": 8.69,
+                    "name": "displacing"
+                },
+                {
+                    "start": 8.69,
+                    "end": 10.22,
+                    "name": "placing"
+                }
+            ]
+        },
+        {
+            "path": "full_trajectories/joint_csv/session_20260504/v62/ik_kinematics_v3.mot",
+            "name": "full_trajectories/joint_csv/session_20260504/v62/ik_kinematics_v3.mot",
+            "segments": [
+                {
+                    "start": 7.68,
+                    "end": 8.76,
+                    "name": "picking"
+                },
+                {
+                    "start": 8.76,
+                    "end": 9.54,
+                    "name": "displacing"
+                },
+                {
+                    "start": 9.54,
+                    "end": 11.02,
+                    "name": "placing"
+                }
+            ]
+        },
+        {
+            "path": "full_trajectories/joint_csv/session_20260504/v63/ik_kinematics_v3.mot",
+            "name": "full_trajectories/joint_csv/session_20260504/v63/ik_kinematics_v3.mot",
+            "segments": [
+                {
+                    "start": 7.66,
+                    "end": 8.98,
+                    "name": "picking"
+                },
+                {
+                    "start": 8.98,
+                    "end": 9.76,
+                    "name": "displacing"
+                },
+                {
+                    "start": 9.76,
+                    "end": 11.29,
+                    "name": "placing"
+                }
+            ]
+        },
+        {
+            "path": "full_trajectories/joint_csv/session_20260504/v64/ik_kinematics_v3.mot",
+            "name": "full_trajectories/joint_csv/session_20260504/v64/ik_kinematics_v3.mot",
+            "segments": [
+                {
+                    "start": 7.0,
+                    "end": 8.14,
+                    "name": "picking"
+                },
+                {
+                    "start": 8.14,
+                    "end": 8.89,
+                    "name": "displacing"
+                },
+                {
+                    "start": 8.89,
+                    "end": 10.45,
+                    "name": "placing"
+                }
+            ]
+        },
+        {
+            "path": "full_trajectories/joint_csv/session_20260504/v65/ik_kinematics_v3.mot",
+            "name": "full_trajectories/joint_csv/session_20260504/v65/ik_kinematics_v3.mot",
+            "segments": [
+                {
+                    "start": 7.84,
+                    "end": 9.26,
+                    "name": "picking"
+                },
+                {
+                    "start": 9.26,
+                    "end": 10.09,
+                    "name": "displacing"
+                },
+                {
+                    "start": 10.09,
+                    "end": 11.54,
+                    "name": "placing"
+                }
+            ]
+        },
+        {
+            "path": "full_trajectories/joint_csv/session_20260504/v66/ik_kinematics_v3.mot",
+            "name": "full_trajectories/joint_csv/session_20260504/v66/ik_kinematics_v3.mot",
+            "segments": [
+                {
+                    "start": 8.29,
+                    "end": 9.39,
+                    "name": "picking"
+                },
+                {
+                    "start": 9.39,
+                    "end": 10.2,
+                    "name": "displacing"
+                },
+                {
+                    "start": 10.2,
+                    "end": 11.7,
+                    "name": "placing"
+                }
+            ]
+        },
+        {
+            "path": "full_trajectories/joint_csv/session_20260504/v67/ik_kinematics_v3.mot",
+            "name": "full_trajectories/joint_csv/session_20260504/v67/ik_kinematics_v3.mot",
+            "segments": [
+                {
+                    "start": 6.56,
+                    "end": 7.8,
+                    "name": "picking"
+                },
+                {
+                    "start": 7.8,
+                    "end": 8.57,
+                    "name": "displacing"
+                },
+                {
+                    "start": 8.57,
+                    "end": 10.13,
+                    "name": "placing"
+                }
+            ]
+        },
+        {
+            "path": "full_trajectories/joint_csv/session_20260504/v68/ik_kinematics_v3.mot",
+            "name": "full_trajectories/joint_csv/session_20260504/v68/ik_kinematics_v3.mot",
+            "segments": [
+                {
+                    "start": 9.29,
+                    "end": 10.37,
+                    "name": "picking"
+                },
+                {
+                    "start": 10.37,
+                    "end": 11.14,
+                    "name": "displacing"
+                },
+                {
+                    "start": 11.14,
+                    "end": 12.6,
+                    "name": "placing"
+                }
+            ]
+        },
+        {
+            "path": "full_trajectories/joint_csv/session_20260504/v69/ik_kinematics_v3.mot",
+            "name": "full_trajectories/joint_csv/session_20260504/v69/ik_kinematics_v3.mot",
+            "segments": [
+                {
+                    "start": 10.24,
+                    "end": 11.59,
+                    "name": "picking"
+                },
+                {
+                    "start": 11.59,
+                    "end": 12.4,
+                    "name": "displacing"
+                },
+                {
+                    "start": 12.4,
+                    "end": 14.16,
+                    "name": "placing"
+                }
+            ]
+        },
+        {
+            "path": "full_trajectories/joint_csv/session_20260504/v70/ik_kinematics_v3.mot",
+            "name": "full_trajectories/joint_csv/session_20260504/v70/ik_kinematics_v3.mot",
+            "segments": [
+                {
+                    "start": 8.61,
+                    "end": 9.69,
+                    "name": "picking"
+                },
+                {
+                    "start": 9.69,
+                    "end": 10.41,
+                    "name": "displacing"
+                },
+                {
+                    "start": 10.41,
+                    "end": 11.93,
+                    "name": "placing"
+                }
+            ]
+        },
+        {
+            "path": "full_trajectories/joint_csv/session_20260504/v71/ik_kinematics_v3.mot",
+            "name": "full_trajectories/joint_csv/session_20260504/v71/ik_kinematics_v3.mot",
+            "segments": [
+                {
+                    "start": 9.57,
+                    "end": 10.86,
+                    "name": "picking"
+                },
+                {
+                    "start": 10.86,
+                    "end": 11.62,
+                    "name": "displacing"
+                },
+                {
+                    "start": 11.62,
+                    "end": 12.89,
+                    "name": "placing"
+                }
+            ]
+        },
+        {
+            "path": "full_trajectories/joint_csv/session_20260504/v72/ik_kinematics_v3.mot",
+            "name": "full_trajectories/joint_csv/session_20260504/v72/ik_kinematics_v3.mot",
+            "segments": [
+                {
+                    "start": 8.01,
+                    "end": 9.01,
+                    "name": "picking"
+                },
+                {
+                    "start": 9.01,
+                    "end": 9.81,
+                    "name": "displacing"
+                },
+                {
+                    "start": 9.81,
+                    "end": 11.13,
+                    "name": "placing"
+                }
+            ]
+        },
+        {
+            "path": "full_trajectories/joint_csv/session_20260504/v73/ik_kinematics_v3.mot",
+            "name": "full_trajectories/joint_csv/session_20260504/v73/ik_kinematics_v3.mot",
+            "segments": [
+                {
+                    "start": 7.92,
+                    "end": 9.26,
+                    "name": "picking"
+                },
+                {
+                    "start": 9.26,
+                    "end": 10.05,
+                    "name": "displacing"
+                },
+                {
+                    "start": 10.05,
+                    "end": 11.5,
+                    "name": "placing"
+                }
+            ]
+        },
+        {
+            "path": "full_trajectories/joint_csv/session_20260504/v74/ik_kinematics_v3.mot",
+            "name": "full_trajectories/joint_csv/session_20260504/v74/ik_kinematics_v3.mot",
+            "segments": [
+                {
+                    "start": 7.4,
+                    "end": 8.59,
+                    "name": "picking"
+                },
+                {
+                    "start": 8.59,
+                    "end": 9.34,
+                    "name": "displacing"
+                },
+                {
+                    "start": 9.34,
+                    "end": 10.85,
+                    "name": "placing"
+                }
+            ]
+        },
+        {
+            "path": "full_trajectories/joint_csv/session_20260504/v75/ik_kinematics_v3.mot",
+            "name": "full_trajectories/joint_csv/session_20260504/v75/ik_kinematics_v3.mot",
+            "segments": [
+                {
+                    "start": 11.45,
+                    "end": 12.8,
+                    "name": "picking"
+                },
+                {
+                    "start": 12.8,
+                    "end": 13.59,
+                    "name": "displacing"
+                },
+                {
+                    "start": 13.59,
+                    "end": 14.99,
+                    "name": "placing"
+                }
+            ]
+        },
+        {
+            "path": "full_trajectories/joint_csv/session_20260504/v76/ik_kinematics_v3.mot",
+            "name": "full_trajectories/joint_csv/session_20260504/v76/ik_kinematics_v3.mot",
+            "segments": [
+                {
+                    "start": 8.0,
+                    "end": 9.11,
+                    "name": "picking"
+                },
+                {
+                    "start": 9.11,
+                    "end": 9.78,
+                    "name": "displacing"
+                },
+                {
+                    "start": 9.78,
+                    "end": 11.12,
+                    "name": "placing"
+                }
+            ]
+        },
+        {
+            "path": "full_trajectories/joint_csv/session_20260504/v77/ik_kinematics_v3.mot",
+            "name": "full_trajectories/joint_csv/session_20260504/v77/ik_kinematics_v3.mot",
+            "segments": [
+                {
+                    "start": 9.45,
+                    "end": 11.0,
+                    "name": "picking"
+                },
+                {
+                    "start": 11.0,
+                    "end": 11.87,
+                    "name": "displacing"
+                },
+                {
+                    "start": 11.87,
+                    "end": 13.18,
+                    "name": "placing"
+                }
+            ]
+        },
+        {
+            "path": "full_trajectories/joint_csv/session_20260504/v78/ik_kinematics_v3.mot",
+            "name": "full_trajectories/joint_csv/session_20260504/v78/ik_kinematics_v3.mot",
+            "segments": [
+                {
+                    "start": 9.61,
+                    "end": 10.68,
+                    "name": "picking"
+                },
+                {
+                    "start": 10.68,
+                    "end": 11.48,
+                    "name": "displacing"
+                },
+                {
+                    "start": 11.48,
+                    "end": 12.83,
+                    "name": "placing"
+                }
+            ]
+        },
+        {
+            "path": "full_trajectories/joint_csv/session_20260504/v79/ik_kinematics_v3.mot",
+            "name": "full_trajectories/joint_csv/session_20260504/v79/ik_kinematics_v3.mot",
+            "segments": [
+                {
+                    "start": 9.65,
+                    "end": 11.01,
+                    "name": "picking"
+                },
+                {
+                    "start": 11.01,
+                    "end": 11.74,
+                    "name": "displacing"
+                },
+                {
+                    "start": 11.74,
+                    "end": 13.65,
+                    "name": "placing"
+                }
+            ]
+        },
+        {
+            "path": "full_trajectories/joint_csv/session_20260504/v80/ik_kinematics_v3.mot",
+            "name": "full_trajectories/joint_csv/session_20260504/v80/ik_kinematics_v3.mot",
+            "segments": [
+                {
+                    "start": 15.18,
+                    "end": 16.29,
+                    "name": "picking"
+                },
+                {
+                    "start": 16.29,
+                    "end": 17.01,
+                    "name": "displacing"
+                },
+                {
+                    "start": 17.01,
+                    "end": 18.27,
+                    "name": "placing"
+                }
+            ]
+        },
+        {
+            "path": "full_trajectories/joint_csv/session_20260504/v81/ik_kinematics_v3.mot",
+            "name": "full_trajectories/joint_csv/session_20260504/v81/ik_kinematics_v3.mot",
+            "segments": [
+                {
+                    "start": 8.25,
+                    "end": 9.74,
+                    "name": "picking"
+                },
+                {
+                    "start": 9.74,
+                    "end": 10.52,
+                    "name": "displacing"
+                },
+                {
+                    "start": 10.52,
+                    "end": 11.68,
+                    "name": "placing"
+                }
+            ]
+        },
+        {
+            "path": "full_trajectories/joint_csv/session_20260504/v82/ik_kinematics_v3.mot",
+            "name": "full_trajectories/joint_csv/session_20260504/v82/ik_kinematics_v3.mot",
+            "segments": [
+                {
+                    "start": 11.44,
+                    "end": 12.51,
+                    "name": "picking"
+                },
+                {
+                    "start": 12.51,
+                    "end": 13.24,
+                    "name": "displacing"
+                },
+                {
+                    "start": 13.24,
+                    "end": 15.08,
+                    "name": "placing"
+                }
+            ]
+        },
+        {
+            "path": "full_trajectories/joint_csv/session_20260504/v83/ik_kinematics_v3.mot",
+            "name": "full_trajectories/joint_csv/session_20260504/v83/ik_kinematics_v3.mot",
+            "segments": [
+                {
+                    "start": 8.39,
+                    "end": 9.86,
+                    "name": "picking"
+                },
+                {
+                    "start": 9.86,
+                    "end": 10.59,
+                    "name": "displacing"
+                },
+                {
+                    "start": 10.59,
+                    "end": 12.03,
+                    "name": "placing"
+                }
+            ]
+        },
+        {
+            "path": "full_trajectories/joint_csv/session_20260504/v84/ik_kinematics_v3.mot",
+            "name": "full_trajectories/joint_csv/session_20260504/v84/ik_kinematics_v3.mot",
+            "segments": [
+                {
+                    "start": 8.98,
+                    "end": 10.33,
+                    "name": "picking"
+                },
+                {
+                    "start": 10.33,
+                    "end": 11.15,
+                    "name": "displacing"
+                },
+                {
+                    "start": 11.15,
+                    "end": 13.06,
+                    "name": "placing"
+                }
+            ]
+        },
+        {
+            "path": "full_trajectories/joint_csv/session_20260504/v85/ik_kinematics_v3.mot",
+            "name": "full_trajectories/joint_csv/session_20260504/v85/ik_kinematics_v3.mot",
+            "segments": [
+                {
+                    "start": 8.88,
+                    "end": 10.12,
+                    "name": "picking"
+                },
+                {
+                    "start": 10.12,
+                    "end": 10.98,
+                    "name": "displacing"
+                },
+                {
+                    "start": 10.98,
+                    "end": 12.25,
+                    "name": "placing"
+                }
+            ]
+        }
+    ]
+}

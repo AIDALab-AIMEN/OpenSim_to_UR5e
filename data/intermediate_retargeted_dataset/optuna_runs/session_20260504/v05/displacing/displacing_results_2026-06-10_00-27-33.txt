@@ -1,0 +1,26 @@
+=== BEST WEIGHTS ===
+w_elbow: 4.9988
+w_w1: 1.0704
+w_tcp: 1.0009
+w_reg: 0.0361
+Best Loss: 52.6040
+
+=== BIOMECHANICAL METRICS (Robot vs Human) ===
+Delta SPARC: 0.0258
+Delta LDLJ:  0.0031
+Delta Peaks: 0.0
+L2 Profile Error: 0.0019
+Joint SPARC: -8.5818
+Two-Thirds Power Law (Observed Slope): 0.4449 (R^2 = 0.8109)
+  *(Ideal biomechanical target is ~0.333)*
+
+=== MEAN ERRORS (mm) ===
+Shoulder:   0.000 mm
+Elbow:     16.150 mm
+Wrist 1: 21.315 mm
+Wrist 2: 108.583 mm
+Wrist 3: 44.447 mm
+TCP/Flange:66.324 mm
+
+=== EXECUTION DATE AND TIME ===
+2026-06-10_00:27:33
